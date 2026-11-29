@@ -100,8 +100,8 @@ jobs:
       - name: Upload the Microsoft Store package
         uses: actions/upload-artifact@v7
         with:
-          name: store-package
-          path: artifacts/Telemavix-*.msixupload
+          path: artifacts/Telemavix-${{ steps.version.outputs.version }}-store.msixupload
+          archive: false
           if-no-files-found: error
           retention-days: 30
 

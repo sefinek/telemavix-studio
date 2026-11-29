@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Stamp the build
         shell: bash
@@ -54,7 +56,9 @@ jobs:
 
       - name: Read the release notes
         shell: pwsh
-        run: ./Telemavix.Build/Get-ReleaseNotes.ps1 -Version '${{ steps.version.outputs.version }}' | Set-Content "$env:RUNNER_TEMP\release-notes.md" -Encoding utf8NoBOM
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./Telemavix.Build/Get-ReleaseNotes.ps1 -Version $env:VERSION | Set-Content "$env:RUNNER_TEMP\release-notes.md" -Encoding utf8NoBOM
 
       - name: Upload the release notes
         uses: actions/upload-artifact@v7
@@ -85,7 +89,18 @@ jobs:
           if (-not (Test-Path "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe")) { throw 'ISCC.exe not found after installing Inno Setup' }
 
       - name: Build packages
-        run: dotnet run --project Telemavix.Build -- --iscc "${{ runner.temp }}\InnoSetup7\ISCC.exe"
+        shell: pwsh
+        run: dotnet run --project Telemavix.Build -- --iscc "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe"
+
+      - name: Check the produced files
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $expected = @('win-x64', 'win-arm64' | ForEach-Object { "Telemavix-$env:VERSION-$_-setup.exe" })
+          $expected += "Telemavix-$env:VERSION-store.msixupload"
+          $missing = $expected | Where-Object { -not (Test-Path "artifacts/$_") }
+          if ($missing) { throw "Missing packages: $($missing -join ', ')" }
 
       - name: Upload packages
         uses: actions/upload-artifact@v7
@@ -131,6 +146,7 @@ jobs:
       - name: Checkout the shared actions
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: .github/actions
           path: repo
 
@@ -144,7 +160,8 @@ jobs:
           $archive = Get-ChildItem packages -Filter '*-${{ matrix.package }}-self-contained.zip' | Select-Object -First 1
           Expand-Archive $archive.FullName -DestinationPath app
           $exe = Get-ChildItem app -Recurse -Filter Telemavix.exe | Select-Object -First 1
-          $process = Start-Process $exe.FullName -ArgumentList '--smoke-test' -Wait -PassThru
+          $process = Start-Process $exe.FullName -ArgumentList '--smoke-test' -PassThru
+          if (-not $process.WaitForExit(120000)) { $process.Kill(); throw 'Smoke test timed out' }
           if ($process.ExitCode -ne 0) {
             Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Telemavix\logs') -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content
             throw "Smoke test exited with $($process.ExitCode)"
@@ -158,7 +175,7 @@ jobs:
           tar -xzf packages/*-${{ matrix.package }}-self-contained.tar.gz -C app
           exe=$(find app -type f -name Telemavix -perm -u+x | head -n 1)
           [ -n "$exe" ] || { echo "::error::no executable Telemavix in the package"; exit 1; }
-          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a "$exe" --smoke-test; else "$exe" --smoke-test; fi
+          if [ "$RUNNER_OS" = Linux ]; then timeout 120 xvfb-run -a "$exe" --smoke-test; else perl -e 'alarm 120; exec @ARGV' "$exe" --smoke-test; fi
 
   publish:
     name: Create draft release

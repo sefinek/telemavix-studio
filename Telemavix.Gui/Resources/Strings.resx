@@ -58,7 +58,7 @@
     <value>Microsoft Store</value>
   </data>
   <data name="Settings_UpdatedByStore" xml:space="preserve">
-    <value>The Microsoft Store updates this copy.</value>
+    <value>New versions are delivered through the Microsoft Store.</value>
   </data>
   <data name="RemoteAccess_Title" xml:space="preserve">
     <value>This version has been switched off</value>

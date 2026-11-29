@@ -4,13 +4,13 @@ description: FFmpeg with the shared libraries the app's preview loads, on the ma
 inputs:
   gyan-version:
     description: Gyan's release (Windows), the same build the app installs through winget
-    default: 9.0.2
+    default: "9.1"
   gyan-sha256:
     description: SHA-256 of that release's full_build-shared.zip
-    default: 8d31e162f1616e37aab3fa2db991b97e1b8dbeb1c8465fd81a81be16ff91b328
+    default: d010a19b78d5eae62dca8d4c7f195acd56dae8ed6fb85f72821edd9437da2898
   btbn-build:
     description: BtbN release branch (Linux)
-    default: n9.0
+    default: n9.1
 
 runs:
   using: composite

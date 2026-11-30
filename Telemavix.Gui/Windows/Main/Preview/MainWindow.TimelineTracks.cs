@@ -143,7 +143,7 @@ public partial class MainWindow
 		try
 		{
 			(thumbnails, waveform) = await Task.Run(() =>
-				(TimelineThumbnails.Open(segments, summary.Video.Fps, thumbnailWidth, ThumbnailHeight, ReframerFor(summary, _reframe)),
+				(TimelineThumbnails.Open(segments, summary.Video.Fps, thumbnailWidth, ThumbnailHeight, ReframerFor(summary, _reframe), _orientation),
 					AudioWaveform.Start(segments)));
 		}
 		catch (InvalidOperationException ex)
@@ -164,20 +164,21 @@ public partial class MainWindow
 		ExpandedTimeline.SetSources(thumbnails, waveform, summary.Video.Fps, aspect);
 	}
 
-	/// <summary>A 360 recording's filmstrip shows its view - generated again for a new one, the waveform kept.</summary>
+	/// <summary>The filmstrip shows a 360 recording's view and the picture's orientation - generated again for new ones, the waveform kept.</summary>
 	private async Task ReloadTimelineThumbnailsAsync()
 	{
-		if (_timelineTracksFor is not { Fisheye: not null } summary) return;
+		if (_timelineTracksFor is not { } summary) return;
 
 		double aspect = (double)summary.Video.Width / summary.Video.Height;
 		int thumbnailWidth = (int)Math.Round(ThumbnailHeight * aspect) & ~1;
 		List<PlaybackSegment> segments = PlaybackSegment.Of(summary);
 		ReframeView view = _reframe;
+		PictureOrientation orientation = _orientation;
 		Reframer? reframer = ReframerFor(summary, view);
 		TimelineThumbnails thumbnails;
 		try
 		{
-			thumbnails = await Task.Run(() => TimelineThumbnails.Open(segments, summary.Video.Fps, thumbnailWidth, ThumbnailHeight, reframer));
+			thumbnails = await Task.Run(() => TimelineThumbnails.Open(segments, summary.Video.Fps, thumbnailWidth, ThumbnailHeight, reframer, orientation));
 		}
 		catch (InvalidOperationException ex)
 		{
@@ -186,7 +187,7 @@ public partial class MainWindow
 		}
 
 		// Another recording, or a newer view, took over meanwhile.
-		if (!ReferenceEquals(_timelineTracksFor, summary) || view != _reframe)
+		if (!ReferenceEquals(_timelineTracksFor, summary) || view != _reframe || orientation != _orientation)
 		{
 			thumbnails.Dispose();
 			return;

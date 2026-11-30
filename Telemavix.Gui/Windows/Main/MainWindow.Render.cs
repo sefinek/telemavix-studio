@@ -98,7 +98,7 @@ public partial class MainWindow
 		var options = new RenderOptions(inputPaths, outputPath, null, _detectedEncoder, _summary?.TelemetryFrames,
 			Layout: layout, SmoothGpsMotion: _smoothGpsMotion, CameraModel: _summary?.CameraModel,
 			GreenScreen: greenScreen, RangeStartSeconds: rangeStart, RangeEndSeconds: rangeEnd, CutOuts: cutOuts, Reframe: _reframe, Volume: [.. _volumeLine],
-			Music: [.. _music.Where(c => File.Exists(c.Path))], Alpha: alpha);
+			Music: [.. _music.Where(c => File.Exists(c.Path))], Alpha: alpha, Orientation: _orientation);
 
 		AppendLog(alpha is { } logged ? string.Format(Strings.Render_ModeAlpha, AlphaOverlay.EncoderName(logged))
 			: greenScreen ? Strings.Render_ModeGreenScreen : Strings.Render_ModeNormal);
@@ -111,7 +111,7 @@ public partial class MainWindow
 		if (!greenScreen && alpha is null)
 		{
 			AppendLog(string.Format(Strings.Render_LogCli, BuildCliCommand(inputPaths, outputPath, cutOuts ?? [], Is360 ? _reframe : null, rangeStart, rangeEnd, _externalTrack,
-				[.. _volumeLine], [.. _music.Where(c => File.Exists(c.Path))])));
+				[.. _volumeLine], [.. _music.Where(c => File.Exists(c.Path))], _orientation)));
 		}
 
 		CancellationTokenSource cts = _cts;
@@ -175,7 +175,7 @@ public partial class MainWindow
 
 	private static string BuildCliCommand(IReadOnlyList<string> inputPaths, string outputPath, IReadOnlyList<TimeRange> cutOuts,
 		ReframeView? view, double? rangeStart = null, double? rangeEnd = null, ExternalTrackSource? track = null,
-		IReadOnlyList<VolumePoint>? volume = null, IReadOnlyList<MusicClip>? music = null)
+		IReadOnlyList<VolumePoint>? volume = null, IReadOnlyList<MusicClip>? music = null, PictureOrientation orientation = PictureOrientation.Auto)
 	{
 		var parts = new List<string> { "Telemavix.Cli" };
 		parts.AddRange(inputPaths.Select(QuoteArg));
@@ -187,6 +187,7 @@ public partial class MainWindow
 			if (!view.Level) parts.Add("--no-level");
 		}
 
+		if (orientation != PictureOrientation.Auto) parts.AddRange(["--orientation", orientation == PictureOrientation.UpsideDown ? "180" : "0"]);
 		if (rangeStart is { } from) parts.AddRange(["--from", from.ToString("0.###", CultureInfo.InvariantCulture)]);
 		if (rangeEnd is { } to) parts.AddRange(["--to", to.ToString("0.###", CultureInfo.InvariantCulture)]);
 		if (track is not null)

@@ -25,13 +25,17 @@ public sealed record GpsGaps(IReadOnlyList<(double Start, double End)> Losses, I
 
 public static class TelemetryProcessor
 {
-	/// <summary>Uncorrected accelerometer-derived frames for the current smoothing setting; cached summaries use no GPS smoothing.</summary>
-	public static IReadOnlyList<DerivedFrame> MeasuredFrames(FileSummary summary, bool smoothGps)
+	/// <summary>
+	///     Uncorrected accelerometer-derived frames for the current smoothing setting and orientation; cached summaries use no GPS
+	///     smoothing and the file's own orientation.
+	/// </summary>
+	public static IReadOnlyList<DerivedFrame> MeasuredFrames(FileSummary summary, bool smoothGps, PictureOrientation orientation = PictureOrientation.Auto)
 	{
 		if (summary.TelemetryFrames is not { Count: > 0 }) return [];
-		return !smoothGps && summary.DerivedFrames is { } derived
+		bool turned = summary.IsTurned(orientation);
+		return !smoothGps && turned == summary.IsTurned() && summary.DerivedFrames is { } derived
 			? derived
-			: Process(summary.TelemetryFrames ?? [], summary.CameraFormat, smoothGps);
+			: Process(summary.TelemetryFrames ?? [], summary.CameraFormat, smoothGps, turned: turned);
 	}
 
 	// Reference window for speed/heading/gradient, and the smoothing time constant for the on-screen
@@ -47,9 +51,10 @@ public static class TelemetryProcessor
 	internal const double StandstillKmh = 1.0;
 
 	/// <summary>The same, with the smoothing, speed correction and orientation source the settings ask for (smoothGps replaces the settings' own - a render's option).</summary>
-	public static List<DerivedFrame> Process(IReadOnlyList<TelemetryFrame> frames, ICameraFormat? camera, OverlaySettings settings, bool? smoothGps = null)
+	public static List<DerivedFrame> Process(IReadOnlyList<TelemetryFrame> frames, ICameraFormat? camera, OverlaySettings settings, bool? smoothGps = null,
+		bool turned = false)
 	{
-		return Process(frames, camera, smoothGps ?? settings.SmoothGpsMotion, settings.SpeedCorrectionPercent, settings.OrientationSource);
+		return Process(frames, camera, smoothGps ?? settings.SmoothGpsMotion, settings.SpeedCorrectionPercent, settings.OrientationSource, turned);
 	}
 
 	/// <param name="camera">
@@ -61,8 +66,9 @@ public static class TelemetryProcessor
 	///     with speed and standing still must stay 0. Tilt, heading and distance keep the measured values.
 	/// </param>
 	/// <param name="orientationSource">Where roll, pitch and the G-meter's accelerations come from (OrientationTilt).</param>
+	/// <param name="turned">The picture is shown turned by half a turn from the camera's own axes (PictureOrientation).</param>
 	public static List<DerivedFrame> Process(IReadOnlyList<TelemetryFrame> frames, ICameraFormat? camera, bool smoothGps = false,
-		double speedCorrectionPercent = 0, OrientationSource orientationSource = OrientationSource.Accelerometer)
+		double speedCorrectionPercent = 0, OrientationSource orientationSource = OrientationSource.Accelerometer, bool turned = false)
 	{
 		double speedFactor = SpeedCalibration.Factor(speedCorrectionPercent);
 		frames = GpsOutliers.Repair(frames);
@@ -107,7 +113,7 @@ public static class TelemetryProcessor
 		}
 
 		double[] stableHeadings = HeadingStabilizer.Compute(frames, speeds, headings);
-		Direction[]? gravity = GravityOf(frames, camera);
+		Direction[]? gravity = GravityOf(frames, camera, turned);
 		(double[] roll, double[] pitch) = gravity is null
 			? (new double[frames.Count], new double[frames.Count])
 			: CameraTilt.Compute(frames, gravity, speeds, headings);
@@ -150,14 +156,20 @@ public static class TelemetryProcessor
 				sun, localEast, localNorth, smoothedGForce, lateral, longitudinal, current.StartsAfterGap, StableHeadingDegrees: stableHeadings[i]));
 		}
 
-		return orientationSource == OrientationSource.Accelerometer ? result : [.. OrientationTilt.Apply(result, camera, orientationSource)];
+		return orientationSource == OrientationSource.Accelerometer ? result : [.. OrientationTilt.Apply(result, camera, orientationSource, turned)];
 	}
 
-	/// <summary>Every frame's gravity in the camera's own space - null when the camera doesn't know its axes.</summary>
-	internal static Direction[]? GravityOf(IReadOnlyList<TelemetryFrame> frames, ICameraFormat? camera)
+	/// <summary>Every frame's gravity in the picture's space - null when the camera doesn't know its axes.</summary>
+	internal static Direction[]? GravityOf(IReadOnlyList<TelemetryFrame> frames, ICameraFormat? camera, bool turned = false)
 	{
 		if (camera is null || frames.Count == 0 || camera.Gravity(frames[0]) is null) return null;
-		return [.. frames.Select(f => camera.Gravity(f) ?? default)];
+		return [.. frames.Select(f => InPicture(camera.Gravity(f) ?? default, turned))];
+	}
+
+	/// <summary>A half turn about the lens axis: sideways and down swap their signs.</summary>
+	internal static Direction InPicture(Direction direction, bool turned)
+	{
+		return turned ? new Direction(-direction.X, -direction.Y, direction.Z) : direction;
 	}
 
 	/// <summary>

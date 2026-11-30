@@ -128,7 +128,7 @@ public sealed class ComparePlayer : IDisposable
 			foreach (bool smoothed in new[] { false, true })
 			{
 				IReadOnlyList<DerivedFrame> frames = await Task.Run(() =>
-					TelemetryProcessor.Process(raw, summary.CameraFormat, settings, smoothed), ct);
+					TelemetryProcessor.Process(raw, summary.CameraFormat, settings, smoothed, summary.IsTurned()), ct);
 				tiles.Add(await Task.Run(() => CompareTile.OpenRecording(summary, smoothed, frames, layout, availability, settings, tileWidth, () => clock.Position), ct));
 			}
 		}

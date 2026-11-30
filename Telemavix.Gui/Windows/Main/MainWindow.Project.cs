@@ -44,6 +44,7 @@ public partial class MainWindow
 		ClearExternalTrack();
 		ClosePreview();
 		ResetReframe();
+		ResetOrientation();
 		ClearCuts();
 		SetVolumeLine([]);
 		ResetMusic();
@@ -177,6 +178,7 @@ public partial class MainWindow
 			Volume = loaded ? [.. _volumeLine] : [],
 			Music = loaded ? [.. _music] : [],
 			ExternalTrack = _externalTrack,
+			Orientation = loaded ? _orientation : PictureOrientation.Auto,
 			SettingsPresetId = OverlaySettingsStore.Load().ActiveSettingsPresetId
 		};
 	}
@@ -262,6 +264,8 @@ public partial class MainWindow
 			ApplyReframe(view);
 			if (restorePosition) ScheduleThumbnailReload();
 		}
+
+		if (restorePosition) _ = ApplyOrientationAsync(project.Orientation);
 
 		if (restorePosition && _previewFrameSize is not null && project.PreviewFrame > 0) SeekToFrame(project.PreviewFrame);
 	}

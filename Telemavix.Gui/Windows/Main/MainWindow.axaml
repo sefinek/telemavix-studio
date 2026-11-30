@@ -887,6 +887,22 @@
 							        ToolTip.Tip="{x:Static local:Strings.Main_KeepThe360ViewLevel}">
 								<local:IconView Data="{StaticResource IconHorizon}" Width="14" Height="14" />
 							</Button>
+							<Button Name="OrientationButton" Classes="previewToolButton" IsVisible="False"
+							        ToolTip.Tip="{x:Static local:Strings.Orientation_Tip}" AutomationProperties.Name="{x:Static local:Strings.Orientation_Tip}">
+								<local:IconView Data="{StaticResource IconRotate}" Width="14" Height="14" />
+								<Button.Flyout>
+									<Flyout Placement="Bottom">
+										<StackPanel Spacing="4" Width="190">
+											<Button Name="OrientationAutoButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_Auto}"
+											        Tag="{x:Static core:PictureOrientation.Auto}" Click="OnOrientationClick" />
+											<Button Name="OrientationAsStoredButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_AsStored}"
+											        Tag="{x:Static core:PictureOrientation.AsStored}" Click="OnOrientationClick" />
+											<Button Name="OrientationUpsideDownButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_UpsideDown}"
+											        Tag="{x:Static core:PictureOrientation.UpsideDown}" Click="OnOrientationClick" />
+										</StackPanel>
+									</Flyout>
+								</Button.Flyout>
+							</Button>
 							<Button Name="ToggleOverlayButton" Classes="previewToolButton active" Click="OnToggleOverlayClick"
 							        ToolTip.Tip="{x:Static local:Strings.Main_ShowTheOverlayHOff}">
 								<local:IconView Data="{StaticResource IconEye}" Width="14" Height="14" />

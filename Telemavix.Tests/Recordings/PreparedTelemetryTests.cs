@@ -22,6 +22,24 @@ public sealed class PreparedTelemetryTests
 	}
 
 	[TestMethod]
+	public void MeasuredFrames_AnotherOrientationIsProcessedAgain()
+	{
+		FileSummary summary = Summary();
+
+		Assert.AreSame(summary.DerivedFrames, TelemetryProcessor.MeasuredFrames(summary, false, PictureOrientation.AsStored));
+		Assert.AreNotSame(summary.DerivedFrames, TelemetryProcessor.MeasuredFrames(summary, false, PictureOrientation.UpsideDown));
+	}
+
+	[TestMethod]
+	public void InPicture_AHalfTurnFlipsSidewaysAndDown()
+	{
+		var gravity = new Direction(0.2, 0.9, -0.1);
+
+		Assert.AreEqual(new Direction(-0.2, -0.9, -0.1), TelemetryProcessor.InPicture(gravity, true));
+		Assert.AreEqual(gravity, TelemetryProcessor.InPicture(gravity, false));
+	}
+
+	[TestMethod]
 	public void MeasuredFrames_ReuseCachedFramesWhenSmoothingIsOff()
 	{
 		FileSummary summary = Summary();

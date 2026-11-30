@@ -5858,4 +5858,16 @@ Trwają zamknięte testy alpha i szukam testerów. Jeśli masz telefon z Android
   <data name="GpsTestInvite_Url" xml:space="preserve">
     <value>https://sefinek.net/pl/projects/telemavix/closed-alpha-testing</value>
   </data>
+  <data name="Orientation_Tip" xml:space="preserve">
+    <value>Orientacja obrazu: dla kamery zamontowanej do góry nogami. Dotyczy też renderu i przechyłu</value>
+  </data>
+  <data name="Orientation_Auto" xml:space="preserve">
+    <value>Automatycznie (z pliku)</value>
+  </data>
+  <data name="Orientation_AsStored" xml:space="preserve">
+    <value>Jak zapisano (0°)</value>
+  </data>
+  <data name="Orientation_UpsideDown" xml:space="preserve">
+    <value>Obrót o 180°</value>
+  </data>
 </root>

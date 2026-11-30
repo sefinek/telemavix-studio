@@ -125,7 +125,8 @@ public static class RenderJob
 				fps, segments.TotalFrameCount());
 			// The overlay describes the video as rendered: telemetry moved onto the output's own timeline.
 			var outputTimeline = new OutputTimeline(plan, fps);
-			List<DerivedFrame> derived = outputTimeline.MapFrames(TelemetryProcessor.Process(rawFrames, camera, settings, smoothGps));
+			bool turned = first.Source.Fisheye is null && options.Orientation.Turns(first.Source.Video);
+			List<DerivedFrame> derived = outputTimeline.MapFrames(TelemetryProcessor.Process(rawFrames, camera, settings, smoothGps, turned));
 			double startAltitude = derived[0].Raw.AltitudeMeters;
 			double maxSpeedKmh = TelemetryProcessor.Summarize(derived).MaxSpeedKmh;
 
@@ -212,7 +213,8 @@ public static class RenderJob
 			bool preserveMetadata = settings.PreserveCameraMetadata && camera.HasMetadataToCopy && metadataSelection.Any && !overlayOnly;
 			RenderEncodeSettings encode = FfmpegPipeline.EncodeSettingsFrom(settings, preserveMetadata) with
 			{
-				Comment = ExportMarker.Comment(OrientationTilt.Effective(rawFrames, camera, settings.OrientationSource))
+				Comment = ExportMarker.Comment(OrientationTilt.Effective(rawFrames, camera, settings.OrientationSource)),
+				Orientation = options.Orientation
 			};
 			// Only a file this render wrote may be deleted if it fails - never one that was already there and
 			// wasn't meant to be overwritten.

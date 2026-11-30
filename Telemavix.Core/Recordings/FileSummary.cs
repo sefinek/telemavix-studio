@@ -38,6 +38,12 @@ public sealed record FileSummary(
 	/// <summary>The registered camera format this recording came from - null when none of them knows it.</summary>
 	[JsonIgnore]
 	public ICameraFormat? CameraFormat => CameraFormats.Find(CameraFormatId);
+
+	/// <summary>Whether the picture is shown turned by half a turn - never for a 360 recording, which levels itself.</summary>
+	public bool IsTurned(PictureOrientation orientation = PictureOrientation.Auto)
+	{
+		return Fisheye is null && orientation.Turns(Video);
+	}
 }
 
 public enum FileSummaryReadStage
@@ -129,7 +135,8 @@ public static class FileSummaryReader
 			if (extraction.Frames.Count > 0)
 			{
 				onProgress?.Invoke(FileSummaryReadStage.Process);
-				derivedFrames = TelemetryProcessor.Process(extraction.Frames, camera);
+				derivedFrames = TelemetryProcessor.Process(extraction.Frames, camera,
+					turned: first.Source.Fisheye is null && first.Source.Video.UpsideDown);
 				telemetry = TelemetryProcessor.Summarize(derivedFrames);
 			}
 

@@ -236,6 +236,7 @@ public partial class MainWindow
 
 		ClosePreview();
 		ResetReframe();
+		ResetOrientation();
 		ClearCuts();
 		SetVolumeLine([]);
 		ResetMusic();

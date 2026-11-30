@@ -23,7 +23,7 @@ public partial class MainWindow
 
 	private EditSnapshot CaptureState()
 	{
-		return new EditSnapshot(_activePresetId, ActiveElements, ActivePreset?.Layers, [.. _cuts], _reframe, [.. _volumeLine], [.. _music]);
+		return new EditSnapshot(_activePresetId, ActiveElements, ActivePreset?.Layers, [.. _cuts], _reframe, [.. _volumeLine], [.. _music], _orientation);
 	}
 
 	private bool HistoryReady => !_applyingHistory && _overlayPresetsLoaded && _summary is not null;
@@ -86,6 +86,7 @@ public partial class MainWindow
 			SetMusic(snapshot.Music);
 			ApplyReframe(snapshot.Reframe);
 			if (Is360) ScheduleThumbnailReload();
+			_ = ApplyOrientationAsync(snapshot.Orientation);
 
 			ShowLayout();
 			SaveOverlayPresets();

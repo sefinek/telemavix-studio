@@ -146,7 +146,7 @@ public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = nu
 	public FileSummary Apply(FileSummary summary, ExternalTrack track)
 	{
 		IReadOnlyList<TelemetryFrame> frames = ApplyCore(summary.TelemetryFrames ?? [], summary.Video.Fps, summary.ContainerRecordingStartUtc, track).Frames;
-		List<DerivedFrame> derived = TelemetryProcessor.Process(frames, summary.CameraFormat);
+		List<DerivedFrame> derived = TelemetryProcessor.Process(frames, summary.CameraFormat, turned: summary.IsTurned());
 		return summary with
 		{
 			TelemetryFrames = frames, DerivedFrames = derived, Telemetry = TelemetryProcessor.Summarize(derived), GpsClockShift = null,

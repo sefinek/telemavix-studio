@@ -30,7 +30,9 @@ public sealed record VideoInfo(
 	bool? HighTier = null,
 	// The container's own frame count for this stream (nb_frames) - exact, unlike duration * fps, which
 	// the container duration (running past the last video frame to where the audio ends) overshoots.
-	long? FrameCount = null)
+	long? FrameCount = null,
+	// The display matrix turns the stored picture by half a turn (a camera mounted upside down).
+	bool UpsideDown = false)
 {
 	public double Fps => ParseFps(FrameRate);
 
@@ -133,7 +135,9 @@ public static partial class SourceProbe
 			highTier?.GetAwaiter().GetResult(),
 			long.TryParse(videoStream["nb_frames"]?.GetValue<string>(), CultureInfo.InvariantCulture, out long frameCount) && frameCount > 0
 				? frameCount
-				: null);
+				: null,
+			videoStream["side_data_list"] is JsonArray sideData &&
+			sideData.Any(d => d?["rotation"] is { } rotation && Math.Abs(Math.Abs(rotation.GetValue<double>()) - 180) < 1));
 
 		AudioInfo? audio = audioStream is null
 			? null

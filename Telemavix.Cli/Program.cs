@@ -32,10 +32,10 @@ ExternalTrackReader.Register(new DjiFlightLogFormat());
 string[] options =
 [
 	"-o", "--frames", "--from", "--to", "--cut", "--view", "--encoder", "--track", "--track-offset", "--track-anchor", "--volume", "--music",
-	"--settings-preset", "--layout", "--profile", "--aspect", "--alpha", "--existing", "--export-telemetry", "--telemetry-interval", "--expect-lean"
+	"--settings-preset", "--layout", "--profile", "--aspect", "--alpha", "--existing", "--export-telemetry", "--telemetry-interval", "--expect-lean", "--orientation"
 ];
 string[] flags = ["--no-level", "--no-audio", "--each", "--track-supplement"];
-const string usage = "Usage: Telemavix.Cli <input1> [input2 ...] [-o <output.mp4>] [--frames N] [--from <time>] [--to <time>] [--cut <time>-<time> ...] [--view <yaw>,<pitch>,<roll>[,<fov>]] [--no-level] [--no-audio] [--encoder <name>] [--track <file.fit|file.gpx|FlightRecord.txt> [--track-offset <seconds> | --track-anchor <video-time>=<UTC> ...]]\n" +
+const string usage = "Usage: Telemavix.Cli <input1> [input2 ...] [-o <output.mp4>] [--frames N] [--from <time>] [--to <time>] [--cut <time>-<time> ...] [--view <yaw>,<pitch>,<roll>[,<fov>]] [--no-level] [--orientation <auto|0|180>] [--no-audio] [--encoder <name>] [--track <file.fit|file.gpx|FlightRecord.txt> [--track-offset <seconds> | --track-anchor <video-time>=<UTC> ...]]\n" +
                      "                         [--volume <time>:<dB>,...] [--music <file>[;start=..][;in=..][;len=..][;db=..][;fadein=..][;fadeout=..][;duck=..][;loop] ...]\n" +
                      "                         [--settings-preset <name>] [--layout <name>] [--profile <name>] [--aspect <shape>] [--alpha <prores|vp9>] [--existing <skip|overwrite|number>]\n" +
                      "  inputs are the camera's own recordings (DJI Osmo Action, GoPro, Insta360 or a DJI drone - which needs its flight log as --track)\n" +
@@ -46,6 +46,7 @@ const string usage = "Usage: Telemavix.Cli <input1> [input2 ...] [-o <output.mp4
                      "  --music mixes a music file over the sound; times are on the output after cuts. Repeat it for several clips. 'len' is needed with 'loop'\n" +
                      "  --view <yaw>,<pitch>,<roll>[,<fov>] frames a 360 recording's flat picture, in degrees (default 0,0,0,100),\n" +
                      "         leveled by the camera's accelerometer unless --no-level\n" +
+                     "  --orientation shows the stored picture as it is (0) or turned by half a turn (180) instead of as the file says (auto); tilt follows it\n" +
                      "  --encoder picks ffmpeg's video encoder (hevc_nvenc, hevc_amf, hevc_qsv, libx265, or h264_* / libx264 for H.264 output)\n" +
                      "         instead of the first one that works here; one that doesn't write the output's codec is ignored\n" +
                      "  --settings-preset, --layout and --profile (an export profile) take a name or id from --list-presets; they apply to this render only\n" +
@@ -109,6 +110,7 @@ double? rangeEnd = null;
 List<TimeRange> cutOuts = [];
 ReframeView? view = null;
 bool level = true;
+var orientation = PictureOrientation.Auto;
 string? encoder = null;
 string? trackPath = null;
 double? trackOffset = null;
@@ -192,6 +194,9 @@ for (; i < args.Length; i++)
 	{
 		case "-o":
 			outputPath = value;
+			break;
+		case "--orientation" when value is "auto" or "0" or "180":
+			orientation = value switch { "0" => PictureOrientation.AsStored, "180" => PictureOrientation.UpsideDown, _ => PictureOrientation.Auto };
 			break;
 		case "--frames" when int.TryParse(value, out int parsedFrameLimit) && parsedFrameLimit > 0:
 			frameLimit = parsedFrameLimit;
@@ -504,7 +509,7 @@ async Task<int> RenderRecordingAsync(IReadOnlyList<string> recording, string tar
 	RenderResult result = await RenderJob.RunAsync(
 		new RenderOptions(recording, target, frameLimit, encoder, Overwrite: existing is null or ExistingOutput.Overwrite, Layout: layout, RangeStartSeconds: rangeStart,
 			RangeEndSeconds: rangeEnd, CutOuts: cutOuts, Reframe: (view ?? new ReframeView()) with { Level = level }, ExternalTrack: trackSource,
-			NoAudio: noAudio ? true : null, Volume: volume, Music: music.Count > 0 ? music : null, Settings: settings, Alpha: alpha), progress,
+			NoAudio: noAudio ? true : null, Volume: volume, Music: music.Count > 0 ? music : null, Settings: settings, Alpha: alpha, Orientation: orientation), progress,
 		cts.Token);
 	Console.WriteLine();
 
@@ -592,7 +597,7 @@ static (FileSummary Summary, List<DerivedFrame> Frames, OverlaySettings Settings
 	}
 
 	OverlaySettings settings = OverlaySettingsStore.Load();
-	List<DerivedFrame> frames = TelemetryProcessor.Process(raw, summary.CameraFormat, settings);
+	List<DerivedFrame> frames = TelemetryProcessor.Process(raw, summary.CameraFormat, settings, turned: summary.IsTurned());
 	return (summary, frames, settings);
 }
 

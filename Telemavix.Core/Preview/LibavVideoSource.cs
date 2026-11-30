@@ -40,6 +40,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 	private readonly int _height;
 	private readonly long _totalFrames;
 	private readonly ExternalTrackPlayback? _trackPlayback;
+	private readonly PictureOrientation _orientation;
 	private long PlaybackFrameCount => _trackPlayback is { } track ? (long)Math.Ceiling(track.DurationSeconds * Fps) : _totalFrames;
 	// A 360 recording's flat picture - replaced by SetView, read under _lock.
 	private Reframer? _reframer;
@@ -50,8 +51,9 @@ public sealed unsafe class LibavVideoSource : IDisposable
 	private bool _disposed;
 
 	/// <param name="reframer">A 360 recording's lenses and view - its frames are then that flat view of them (FisheyeProjector).</param>
-	public LibavVideoSource(IReadOnlyList<PlaybackSegment> segments, double fps, int width, int height, Reframer? reframer = null)
-		: this(segments, fps, width, height, null, reframer)
+	public LibavVideoSource(IReadOnlyList<PlaybackSegment> segments, double fps, int width, int height, Reframer? reframer = null,
+		PictureOrientation orientation = PictureOrientation.Auto)
+		: this(segments, fps, width, height, null, reframer, orientation: orientation)
 	{
 	}
 
@@ -60,12 +62,13 @@ public sealed unsafe class LibavVideoSource : IDisposable
 	///     pass through; null for a pool of this source's own.
 	/// </param>
 	internal LibavVideoSource(IReadOnlyList<PlaybackSegment> segments, double fps, int width, int height, FrameBufferPool? buffers,
-		Reframer? reframer, ExternalTrackPlayback? trackPlayback = null)
+		Reframer? reframer, ExternalTrackPlayback? trackPlayback = null, PictureOrientation orientation = PictureOrientation.Auto)
 	{
 		if (LibavLoader.TryLoad() is { } failure) throw new InvalidOperationException(string.Format(CoreStrings.Libav_CantDecodeVideo, failure));
 
 		_reframer = reframer;
 		_trackPlayback = trackPlayback;
+		_orientation = orientation;
 		Fps = fps;
 		_width = width;
 		_height = height;
@@ -330,7 +333,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 			return session;
 		}
 
-		session = DecoderSession.Open(_segments[segmentIndex].Path, segmentIndex, Fps, _reframer?.Lenses);
+		session = DecoderSession.Open(_segments[segmentIndex].Path, segmentIndex, Fps, _reframer?.Lenses, _orientation);
 		_sessions.Add(session);
 		if (_sessions.Count > MaxOpenSessions)
 		{
@@ -454,6 +457,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		private readonly DualFisheye? _lenses;
 		private readonly FisheyeProjector? _projector;
 		private readonly double _fps;
+		private readonly bool _turned;
 		private readonly AVFrame* _transfer;
 		private readonly AVFrame* _secondTransfer;
 		private readonly AVFrame* _scaled;
@@ -461,8 +465,10 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		// The lenses as BGRA (two pictures, or one twice as wide side by side) - native, 29 MB at 1920 px a lens.
 		private byte* _lensPixels;
 
-		private DecoderSession(LibavStreamDecoder decoder, LibavStreamDecoder? secondLens, DualFisheye? lenses, int segmentIndex, double fps)
+		private DecoderSession(LibavStreamDecoder decoder, LibavStreamDecoder? secondLens, DualFisheye? lenses, int segmentIndex, double fps,
+			PictureOrientation orientation)
 		{
+			_turned = orientation == PictureOrientation.UpsideDown || (orientation == PictureOrientation.Auto && decoder.UpsideDown);
 			_decoder = decoder;
 			_secondLens = secondLens;
 			_lenses = lenses;
@@ -478,7 +484,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		public string? Hardware => _decoder.Hardware;
 		public bool HasFrame => _decoder.HasFrame;
 
-		public static DecoderSession Open(string path, int segmentIndex, double fps, DualFisheye? lenses)
+		public static DecoderSession Open(string path, int segmentIndex, double fps, DualFisheye? lenses, PictureOrientation orientation)
 		{
 			LibavStreamDecoder decoder = LibavStreamDecoder.Open(path, AVMediaType.AVMEDIA_TYPE_VIDEO, true)
 			                             ?? throw new InvalidOperationException($"{path} has no video stream.");
@@ -491,7 +497,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 					             ?? throw new InvalidOperationException($"{path} has no second lens stream.");
 				}
 
-				return new DecoderSession(decoder, secondLens, lenses, segmentIndex, fps);
+				return new DecoderSession(decoder, secondLens, lenses, segmentIndex, fps, orientation);
 			}
 			catch
 			{
@@ -543,7 +549,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 				{
 					Scale(source, target, destination.Length, width * 4, width, height);
 					// Pixels in reverse order are the picture turned by half a turn.
-					if (_decoder.UpsideDown) MemoryMarshal.Cast<byte, uint>(destination.AsSpan(0, width * height * 4)).Reverse();
+					if (_turned) MemoryMarshal.Cast<byte, uint>(destination.AsSpan(0, width * height * 4)).Reverse();
 					return;
 				}
 

@@ -236,6 +236,11 @@ public static class FfmpegPipeline
 		var args = new List<string> { "-hide_banner", overwrite ? "-y" : "-n", "-nostats" };
 		args.AddRange(EncoderDeviceArgs(encoder));
 		string[] hwDecode = encode.HardwareDecoding ? HwDecodeArgs(encoder) : [];
+		// Replaces the file's display matrix, which ffmpeg then applies as it would the file's own (Auto).
+		string[] rotation = encode.Orientation == PictureOrientation.Auto
+			? []
+			: ["-display_rotation:v:0", encode.Orientation == PictureOrientation.UpsideDown ? "180" : "0"];
+		string[] videoInput = [.. hwDecode, .. rotation];
 
 		List<string> tempFiles = [];
 		SourceInputs source;
@@ -258,8 +263,8 @@ public static class FfmpegPipeline
 			try
 			{
 				source = plan.Pieces.Count == 1
-					? AddSourceInputs(args, segments, plan.Pieces[0], hwDecode, num, den, tempFiles, !composedPicture)
-					: AddCutInputs(args, segments, plan, hwDecode, num, den, tempFiles, !composedPicture);
+					? AddSourceInputs(args, segments, plan.Pieces[0], videoInput, num, den, tempFiles, !composedPicture)
+					: AddCutInputs(args, segments, plan, videoInput, num, den, tempFiles, !composedPicture);
 			}
 			catch
 			{
@@ -633,11 +638,11 @@ public static class FfmpegPipeline
 	///     picture's time in that file - checked against the full recording's sound joined the way a full render joins it.
 	/// </summary>
 	private static SourceInputs AddSourceInputs(List<string> args, IReadOnlyList<VideoSegment> segments,
-		RenderPiece piece, string[] hwDecode, int num, int den, List<string> tempFiles, bool withVideo)
+		RenderPiece piece, string[] videoInputArgs, int num, int den, List<string> tempFiles, bool withVideo)
 	{
-		void AddHwDecode()
+		void AddVideoInputArgs()
 		{
-			if (withVideo) args.AddRange(hwDecode);
+			if (withVideo) args.AddRange(videoInputArgs);
 		}
 
 		string? AudioMapFor(int input, SourceInfo s)
@@ -648,7 +653,7 @@ public static class FfmpegPipeline
 		string video = withVideo ? "[0:v]" : "";
 		if (piece.SourceStartFrame == 0)
 		{
-			AddHwDecode();
+			AddVideoInputArgs();
 			if (segments.Count == 1)
 			{
 				args.AddRange(["-i", segments[0].InputPath]);
@@ -670,7 +675,7 @@ public static class FfmpegPipeline
 		double localStartSeconds = localStartFrame * den / (double)num;
 		string seek = localStartSeconds.ToString("R", CultureInfo.InvariantCulture);
 
-		AddHwDecode();
+		AddVideoInputArgs();
 		args.AddRange(["-ss", seek, "-i", segments[first].InputPath]);
 		SoundSpan sound = SoundFor(segments, piece, first, last, localStartSeconds, num, den);
 		if (last == first && sound.WithPicture)
@@ -681,7 +686,7 @@ public static class FfmpegPipeline
 		{
 			string tailList = ConcatListWriter.Write(segments.Skip(first + 1).Take(last - first).Select(s => s.InputPath));
 			tempFiles.Add(tailList);
-			AddHwDecode();
+			AddVideoInputArgs();
 			args.AddRange(["-f", "concat", "-safe", "0", "-i", tailList]);
 			video = $"[0:v][1:v]concat=n=2:v=1:a=0,{FrameNumbered(num, den)},";
 			inputs++;
@@ -706,7 +711,7 @@ public static class FfmpegPipeline
 	///     sound is joined, and the graph ends there.
 	/// </summary>
 	private static SourceInputs AddCutInputs(List<string> args, IReadOnlyList<VideoSegment> segments, RenderPlan plan,
-		string[] hwDecode, int num, int den, List<string> tempFiles, bool withVideo)
+		string[] videoInputArgs, int num, int den, List<string> tempFiles, bool withVideo)
 	{
 		bool hasAudio = segments[0].Source.Audio is not null;
 		var graph = new StringBuilder();
@@ -727,7 +732,7 @@ public static class FfmpegPipeline
 			}
 
 			double localStartSeconds = localStartFrame * den / (double)num;
-			if (withVideo) args.AddRange(hwDecode);
+			if (withVideo) args.AddRange(videoInputArgs);
 			args.AddRange(["-ss", localStartSeconds.ToString("R", CultureInfo.InvariantCulture), "-i", segments[first].InputPath]);
 			int head = input++;
 			string video = $"[{head}:v]";
@@ -737,7 +742,7 @@ public static class FfmpegPipeline
 			{
 				string tailList = ConcatListWriter.Write(segments.Skip(first + 1).Take(last - first).Select(s => s.InputPath));
 				tempFiles.Add(tailList);
-				if (withVideo) args.AddRange(hwDecode);
+				if (withVideo) args.AddRange(videoInputArgs);
 				args.AddRange(["-f", "concat", "-safe", "0", "-i", tailList]);
 				int tail = input++;
 				video = $"[{head}:v][{tail}:v]concat=n=2:v=1:a=0,";
@@ -962,7 +967,8 @@ public sealed record RenderEncodeSettings(
 	double BitrateMultiplier,
 	bool FfmpegFastStart,
 	string? Comment = null,
-	bool PadToAspect = false);
+	bool PadToAspect = false,
+	PictureOrientation Orientation = PictureOrientation.Auto);
 
 /// <summary>One encoder's try (FfmpegPipeline.ProbeEncoders): whether it encoded the test frames, else the last lines ffmpeg said.</summary>
 public sealed record EncoderProbe(string Encoder, bool Works, string Detail);

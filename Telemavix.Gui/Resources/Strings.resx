@@ -5858,4 +5858,16 @@ Closed alpha testing is under way and I'm looking for testers. If you have an An
   <data name="GpsTestInvite_Url" xml:space="preserve">
     <value>https://sefinek.net/projects/telemavix/closed-alpha-testing</value>
   </data>
+  <data name="Orientation_Tip" xml:space="preserve">
+    <value>Picture orientation: for a camera mounted upside down. The render and the tilt follow it</value>
+  </data>
+  <data name="Orientation_Auto" xml:space="preserve">
+    <value>Auto (from the file)</value>
+  </data>
+  <data name="Orientation_AsStored" xml:space="preserve">
+    <value>As recorded (0°)</value>
+  </data>
+  <data name="Orientation_UpsideDown" xml:space="preserve">
+    <value>Rotated 180°</value>
+  </data>
 </root>

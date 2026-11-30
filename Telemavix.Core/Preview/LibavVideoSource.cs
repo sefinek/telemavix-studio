@@ -542,6 +542,8 @@ public sealed unsafe class LibavVideoSource : IDisposable
 				if (_lenses is null || reframer is null)
 				{
 					Scale(source, target, destination.Length, width * 4, width, height);
+					// Pixels in reverse order are the picture turned by half a turn.
+					if (_decoder.UpsideDown) MemoryMarshal.Cast<byte, uint>(destination.AsSpan(0, width * height * 4)).Reverse();
 					return;
 				}
 

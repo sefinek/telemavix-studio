@@ -26,6 +26,7 @@ internal sealed unsafe class LibavStreamDecoder : IDisposable
 		Hardware = hardware;
 
 		AVStream* avStream = format->streams[stream];
+		UpsideDown = IsUpsideDown(avStream->codecpar);
 		_timeBase = ffmpeg.av_q2d(avStream->time_base);
 		_startPts = avStream->start_time == ffmpeg.AV_NOPTS_VALUE ? 0 : avStream->start_time;
 
@@ -43,6 +44,12 @@ internal sealed unsafe class LibavStreamDecoder : IDisposable
 
 	/// <summary>The hardware decoder in use ("d3d11va"...), or null for software.</summary>
 	public string? Hardware { get; }
+
+	/// <summary>
+	///     The file's display matrix turns the picture by half a turn (a camera mounted upside down). Frames come out as
+	///     stored: the ffmpeg process turns them by itself, whoever shows them here has to.
+	/// </summary>
+	public bool UpsideDown { get; }
 
 	/// <summary>Null when the file has no stream of that type - or no `ordinal`-th one (1 = the second, a 360 file's other lens).</summary>
 	public static LibavStreamDecoder? Open(string path, AVMediaType type, bool useHardware, int ordinal = 0, bool probeStreams = false)
@@ -126,6 +133,15 @@ internal sealed unsafe class LibavStreamDecoder : IDisposable
 		}
 
 		return null;
+	}
+
+	private static bool IsUpsideDown(AVCodecParameters* parameters)
+	{
+		AVPacketSideData* matrix = ffmpeg.av_packet_side_data_get(parameters->coded_side_data, parameters->nb_coded_side_data,
+			AVPacketSideDataType.AV_PKT_DATA_DISPLAYMATRIX);
+		if (matrix is null || matrix->size < (ulong)sizeof(int_array9)) return false;
+
+		return Math.Abs(Math.Abs(ffmpeg.av_display_rotation_get(*(int_array9*)matrix->data)) - 180) < 1;
 	}
 
 	/// <summary>The index of the file's `ordinal`-th stream of a type (from 0), attached pictures (thumbnails) not counted.</summary>

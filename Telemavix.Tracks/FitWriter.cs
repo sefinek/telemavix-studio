@@ -8,7 +8,7 @@ namespace Telemavix.Tracks;
 ///     a lap, a session (with the start position, the bounding box and the heart rate, altitude and temperature statistics) and an activity. Little endian, CRC in the header and at the end. Speed and altitude are the
 ///     enhanced fields (73, 78) with the SDK scales (altitude 5 and offset 500, speed 1000, distance 100), which is what Telemavix Studio, Garmin Connect and Strava read.
 ///     The phone battery goes out as device_info (what Studio shows as the device battery), the GPS accuracy as the standard gps_accuracy, and everything FIT has no field
-///     for (satellites, pressure, motion, light, ...) as developer fields of index 0 that readers not knowing them skip by size.
+///     for (satellites, pressure, motion, light, ..., the milliseconds of a time and where the time came from) as developer fields of index 0 that readers not knowing them skip by size.
 /// </summary>
 public static class FitWriter
 {
@@ -18,7 +18,7 @@ public static class FitWriter
 	/// <summary>file_id's product_name, and device_info's descriptor and product_name.</summary>
 	private const int FileIdProductName = 8, DeviceInfoDescriptor = 19, DeviceInfoProductName = 27;
 
-	private const byte EnumType = 0x00, SInt8 = 0x01, UInt8 = 0x02, UInt16Type = 0x84, SInt32 = 0x85, UInt32Type = 0x86, StringType = 0x07, Float32 = 0x88, UInt32Z = 0x8C, ByteArray = 0x0D;
+	private const byte EnumType = 0x00, SInt8 = 0x01, UInt8 = 0x02, SInt16Type = 0x83, UInt16Type = 0x84, SInt32 = 0x85, UInt32Type = 0x86, StringType = 0x07, Float32 = 0x88, UInt32Z = 0x8C, ByteArray = 0x0D;
 
 	private const byte TimerStart = 0, TimerStopAll = 4;
 
@@ -36,8 +36,6 @@ public static class FitWriter
 	/// <summary>FIT sport 2: cycling, the sport Strava and Garmin Connect import rides as. FIT also has e_biking (21) and motorcycling (22), but the app does not record which vehicle it rides on, so every ride is cycling.</summary>
 	private const byte SportCycling = 2, SubSportGeneric = 0;
 
-	/// <summary>A change smaller than this is GPS noise and not climb. The same threshold as the recorder's default, so the file agrees with the ride list.</summary>
-	private const double AscentThresholdMeters = 3;
 	private const ushort DevelopmentManufacturer = 255;
 	private const ushort ProfileVersion = 21158;
 
@@ -47,6 +45,10 @@ public static class FitWriter
 
 	private readonly record struct DevField(byte Number, string Name, string Units, byte BaseType, byte Size);
 
+	// Declared before DevFields, which holds it.
+	private static readonly DevField TimeOffsetField = new(15, TrackFields.Fit.TimeOffsetMilliseconds, "ms", SInt16Type, 2);
+
+	/// <summary>The developer fields of a record, in the order WriteRecord writes them.</summary>
 	private static readonly DevField[] DevFields =
 	[
 		new(0, TrackFields.Fit.Satellites, "", UInt8, 1),
@@ -63,8 +65,11 @@ public static class FitWriter
 		new(11, TrackFields.Fit.Light, "lx", Float32, 4),
 		new(12, TrackFields.Fit.Bearing, "deg", Float32, 4),
 		new(13, TrackFields.Fit.CellLevel, "", UInt8, 1),
-		new(14, TrackFields.Fit.CellDbm, "dBm", SInt8, 1)
+		new(14, TrackFields.Fit.CellDbm, "dBm", SInt8, 1),
+		TimeOffsetField
 	];
+
+	private static readonly DevField TimeSourceField = new(16, TrackFields.Fit.TimeSource, "", UInt8, 1);
 
 	public static void Write(Track track, Stream stream, TrackProducer? producer = null)
 	{
@@ -104,8 +109,8 @@ public static class FitWriter
 			w.Byte(SubSportGeneric);
 		});
 
-		Define(body, EventLocal, EventMessage, null, (253, 4, UInt32Type), (3, 4, UInt32Type), (0, 1, EnumType), (1, 1, EnumType), (4, 1, UInt8));
 		WriteDeveloperDescriptions(body, producer);
+		Define(body, EventLocal, EventMessage, [TimeOffsetField], (253, 4, UInt32Type), (3, 4, UInt32Type), (0, 1, EnumType), (1, 1, EnumType), (4, 1, UInt8));
 		Define(body, RecordLocal, RecordMessage, DevFields, (253, 4, UInt32Type), (0, 4, SInt32), (1, 4, SInt32), (5, 4, UInt32Type), (73, 4, UInt32Type), (78, 4, UInt32Type), (13, 1, SInt8), (3, 1, UInt8), (31, 1, UInt8));
 		Define(body, DeviceInfoLocal, DeviceInfoMessage, null, (253, 4, UInt32Type), (3, 4, UInt32Z), (2, 2, UInt16Type), (4, 2, UInt16Type), (5, 2, UInt16Type), (0, 1, UInt8), (32, 1, UInt8), (25, 1, EnumType));
 		if (device is null && system is null) WriteDeviceInfo(body, first, null, producer.FitVersion, serial);
@@ -153,7 +158,7 @@ public static class FitWriter
 
 		while (nextEvent < events.Count) WriteEvent(body, events[nextEvent++]);
 		WriteEvent(body, (last, TimerStopAll));
-		WriteSummary(body, Summarize(track, first, last), first, last);
+		WriteSummary(body, Summarize(track, first, last), first, last, track.TimeSource);
 
 		ReadOnlySpan<byte> data = body.GetBuffer().AsSpan(0, (int)body.Length);
 		Span<byte> header = stackalloc byte[14];
@@ -189,6 +194,7 @@ public static class FitWriter
 			w.Byte(EventTimer);
 			w.Byte(e.Type);
 			w.Byte(0);
+			w.S16(MillisecondOffset(e.Utc));
 		});
 	}
 
@@ -225,6 +231,7 @@ public static class FitWriter
 			w.F32(phone?.BearingDegrees);
 			w.Byte(phone?.CellSignalLevel is { } cellLevel ? (byte)Math.Clamp(cellLevel, 0, 254) : byte.MaxValue);
 			w.Byte(phone?.CellSignalDbm is { } cellDbm ? (byte)(sbyte)Math.Clamp(cellDbm, -126, 0) : (byte)0x7F);
+			w.S16(MillisecondOffset(entry.Utc));
 		});
 	}
 
@@ -264,7 +271,7 @@ public static class FitWriter
 		});
 
 		Define(body, FieldDescriptionLocal, FieldDescriptionMessage, null, (0, 1, UInt8), (1, 1, UInt8), (2, 1, UInt8), (3, 32, StringType), (8, 16, StringType));
-		foreach (DevField field in DevFields)
+		foreach (DevField field in (DevField[])[.. DevFields, TimeSourceField])
 		{
 			Data(body, FieldDescriptionLocal, w =>
 			{
@@ -341,32 +348,20 @@ public static class FitWriter
 		return new Area(new Place(first.Latitude, first.Longitude), new Place(last.Latitude, last.Longitude), new Place(north, east), new Place(south, west));
 	}
 
-	/// <summary>Total climb and descent over the points that have an altitude, counting a change only once it passes the noise threshold. Null when no point has an altitude.</summary>
+	/// <summary>Total climb and descent over the points that have an altitude (ClimbCounter). Null when no point has an altitude.</summary>
 	private static (double Ascent, double Descent)? Elevation(Track track)
 	{
-		double? reference = null;
-		double ascent = 0, descent = 0;
+		var climb = new ClimbCounter();
 		bool any = false;
 		foreach (TrackPoint point in track.Points)
 		{
 			if (point.AltitudeMeters is not { } altitude) continue;
 
 			any = true;
-			if (reference is not { } from)
-			{
-				reference = altitude;
-				continue;
-			}
-
-			double delta = altitude - from;
-			if (Math.Abs(delta) < AscentThresholdMeters) continue;
-
-			if (delta > 0) ascent += delta;
-			else descent -= delta;
-			reference = altitude;
+			climb.Add(altitude);
 		}
 
-		return any ? (ascent, descent) : null;
+		return any ? (climb.AscentMeters, climb.DescentMeters) : null;
 	}
 
 	private static Summary Summarize(Track track, DateTime first, DateTime last)
@@ -380,7 +375,7 @@ public static class FitWriter
 		return new Summary(elapsed, timer, distance, timer > 0 ? distance / timer : 0, max, elevation?.Ascent, elevation?.Descent, AreaOf(track), track.Name, Measure(track));
 	}
 
-	private static void WriteSummary(MemoryStream body, Summary s, DateTime first, DateTime last)
+	private static void WriteSummary(MemoryStream body, Summary s, DateTime first, DateTime last, TrackTimeSource? timeSource)
 	{
 		Define(body, LapLocal, LapMessage, null,
 			(253, 4, UInt32Type), (2, 4, UInt32Type), (3, 4, SInt32), (4, 4, SInt32), (5, 4, SInt32), (6, 4, SInt32), (7, 4, UInt32Type), (8, 4, UInt32Type), (9, 4, UInt32Type),
@@ -404,7 +399,7 @@ public static class FitWriter
 			WriteStats(w, s.Stats);
 		});
 
-		Define(body, SessionLocal, SessionMessage, null,
+		Define(body, SessionLocal, SessionMessage, [TimeSourceField],
 			(253, 4, UInt32Type), (2, 4, UInt32Type), (3, 4, SInt32), (4, 4, SInt32), (7, 4, UInt32Type), (8, 4, UInt32Type), (9, 4, UInt32Type),
 			(29, 4, SInt32), (30, 4, SInt32), (31, 4, SInt32), (32, 4, SInt32), (110, SportNameSize, StringType), (124, 4, UInt32Type), (125, 4, UInt32Type),
 			(254, 2, UInt16Type), (22, 2, UInt16Type), (23, 2, UInt16Type), (25, 2, UInt16Type), (26, 2, UInt16Type),
@@ -428,6 +423,7 @@ public static class FitWriter
 			w.Byte(SubSportGeneric);
 			w.Byte(SessionTriggerActivityEnd);
 			WriteStats(w, s.Stats);
+			w.Byte(timeSource is { } source ? (byte)source : byte.MaxValue);
 		});
 
 		Define(body, ActivityLocal, ActivityMessage, null, (253, 4, UInt32Type), (0, 4, UInt32Type), (5, 4, UInt32Type), (1, 2, UInt16Type), (2, 1, EnumType), (3, 1, EnumType), (4, 1, EnumType));
@@ -538,6 +534,13 @@ public static class FitWriter
 			stream.Write(b);
 		}
 
+		public void S16(short value)
+		{
+			Span<byte> b = stackalloc byte[2];
+			BinaryPrimitives.WriteInt16LittleEndian(b, value);
+			stream.Write(b);
+		}
+
 		public void S32(int value)
 		{
 			Span<byte> b = stackalloc byte[4];
@@ -586,8 +589,15 @@ public static class FitWriter
 	private static int Semicircles(double degrees) => (int)Math.Round(degrees * (2147483648.0 / 180.0));
 
 	// A FIT timestamp has whole seconds. A receiver's fixes sit within a few milliseconds of a whole second (x.999, x+1.000), so truncating turns a 1.001 s step into 2 s
-	// and a real 1.999 s loss into 1 s; rounding keeps a steady one-second track steady and a lost second lost.
+	// and a real 1.999 s loss into 1 s; rounding keeps a steady one-second track steady and a lost second lost, also for readers that skip the millisecond field.
 	private static uint Seconds(DateTime utc) => (uint)Math.Max(0, Math.Round((DateTime.SpecifyKind(utc, DateTimeKind.Utc) - Epoch).TotalSeconds, MidpointRounding.AwayFromZero));
+
+	/// <summary>What the rounded timestamp left out, so the exact time is the two together.</summary>
+	private static short MillisecondOffset(DateTime utc)
+	{
+		double exact = (DateTime.SpecifyKind(utc, DateTimeKind.Utc) - Epoch).TotalMilliseconds;
+		return (short)Math.Clamp(Math.Round(exact - Seconds(utc) * 1000.0), -500, 500);
+	}
 
 	private static ushort Crc(ushort crc, ReadOnlySpan<byte> bytes)
 	{

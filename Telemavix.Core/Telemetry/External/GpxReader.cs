@@ -30,11 +30,19 @@ public static class GpxReader
 		List<ExternalTrackPoint> points = [];
 		bool startsSegment = false, hasTrackPoints = false, hasRoute = false;
 		TrackCreator? creator = null;
+		TrackTimeSource? timeSource = null;
 		while (reader.Read())
 		{
 			if (reader.NodeType != XmlNodeType.Element) continue;
 			if (reader.LocalName == "gpx") creator ??= TrackCreator.FromGpx(reader.GetAttribute("creator"));
 			if (reader.LocalName == "trkseg") startsSegment = true;
+			if (reader.LocalName == TrackFields.Gpx.TimeSource && reader.NamespaceURI == TrackFields.Gpx.Namespace)
+			{
+				// Reading the content moves past the element's end, onto what the loop's Read would otherwise skip - only indentation or the closing tags here.
+				if (Enum.TryParse(reader.ReadElementContentAsString(), out TrackTimeSource source) && Enum.IsDefined(source)) timeSource = source;
+				continue;
+			}
+
 			if (reader.LocalName is "rte" or "rtept") hasRoute = true;
 			if (reader.LocalName != "trkpt") continue;
 
@@ -45,7 +53,7 @@ public static class GpxReader
 		}
 
 		// A planned route (rte) is where to go, not when the camera was there; its points' times, when it has any, are not a ride's.
-		return points.Count < 2 ? throw new InvalidDataException(hasTrackPoints ? CoreStrings.ExternalTrack_GpxNoTimes : hasRoute ? CoreStrings.ExternalTrack_GpxRouteOnly : CoreStrings.ExternalTrack_GpxEmpty) : new ExternalTrack(points, creator: creator);
+		return points.Count < 2 ? throw new InvalidDataException(hasTrackPoints ? CoreStrings.ExternalTrack_GpxNoTimes : hasRoute ? CoreStrings.ExternalTrack_GpxRouteOnly : CoreStrings.ExternalTrack_GpxEmpty) : new ExternalTrack(points, creator: creator, timeSource: timeSource);
 	}
 
 	private static ExternalTrackPoint? ReadPoint(XmlReader reader)
@@ -141,7 +149,7 @@ public static class GpxReader
 			acceleration,
 			angularVelocity,
 			Reading(readings, TrackFields.Gpx.Light) is >= 0 and var light ? light : null,
-			Reading(readings, TrackFields.Gpx.CellLevel) is >= 0 and <= 4 and var level ? (int)level : null,
+			PhoneReading.CellBarsOf(Reading(readings, TrackFields.Gpx.CellLevel)),
 			Reading(readings, TrackFields.Gpx.CellDbm) is <= 0 and >= -140 and var dbm ? (int)dbm : null,
 			satellites);
 		return new ExternalTrackPoint(at, lat, lon, elevation, TemperatureCelsius: temperature, Satellites: satellites, HeartRateBpm: heartRate, Phone: phone.IsEmpty ? null : phone);

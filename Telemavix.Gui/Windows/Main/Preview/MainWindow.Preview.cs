@@ -67,8 +67,8 @@ public partial class MainWindow
 			_ = LoadTimelineTracksAsync(summary);
 
 			// No fix at all isn't an anomaly worth flagging on the timeline, just this file's normal state (see RunGetSummaryAsync).
-			(IReadOnlyList<GpsAnomaly> anomalies, IReadOnlyList<(double Start, double End)> lossRanges) = await FindGpsAsync(summary);
-			ShowGpsMarks(anomalies, lossRanges);
+			(IReadOnlyList<GpsAnomaly> anomalies, GpsGaps gaps) = await FindGpsAsync(summary);
+			ShowGpsMarks(anomalies, gaps);
 			IReadOnlyList<TimelineFlightEvent> flightEvents = await FindFlightEventsAsync(summary);
 			foreach (PreviewTimeline timeline in Timelines) timeline.FlightEvents = flightEvents;
 			IReadOnlyList<TimelineFile> files = TimelineFiles(summary);
@@ -84,13 +84,15 @@ public partial class MainWindow
 		}
 	}
 
-	/// <summary>Both timelines mark the stretches the GPS lost or had repaired.</summary>
-	private void ShowGpsMarks(IReadOnlyList<GpsAnomaly> anomalies, IReadOnlyList<(double Start, double End)> lossRanges)
+	/// <summary>Both timelines mark the stretches the GPS lost or had repaired and the paused ones.</summary>
+	private void ShowGpsMarks(IReadOnlyList<GpsAnomaly> anomalies, GpsGaps gaps)
 	{
-		IReadOnlyList<TimeRange> gpsLoss = [.. lossRanges.Select(r => new TimeRange(r.Start, r.End))];
+		IReadOnlyList<TimeRange> gpsLoss = [.. gaps.Losses.Select(r => new TimeRange(r.Start, r.End))];
+		IReadOnlyList<TimeRange> pauses = [.. gaps.Pauses.Select(r => new TimeRange(r.Start, r.End))];
 		foreach (PreviewTimeline timeline in Timelines)
 		{
 			timeline.GpsLoss = gpsLoss;
+			timeline.Pauses = pauses;
 			timeline.GpsAnomalies = anomalies;
 		}
 	}
@@ -127,6 +129,7 @@ public partial class MainWindow
 		foreach (PreviewTimeline timeline in Timelines)
 		{
 			timeline.GpsLoss = [];
+			timeline.Pauses = [];
 			timeline.GpsAnomalies = [];
 			timeline.FlightEvents = [];
 			timeline.RouteIntro = null;

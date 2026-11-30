@@ -48,7 +48,7 @@ public sealed class TrackWriterTests
 	}
 
 	[TestMethod]
-	public void FitRoundsFixTimesToTheNearestSecond()
+	public void FitKeepsTheMillisecondsOfFixTimesAndStillSeesALostSecond()
 	{
 		// Fixes a millisecond either side of a whole second, as a receiver reports them; second 50 is missing, a real loss of one second.
 		var points = Enumerable.Range(0, 100).Where(i => i != 50).Select(i => new TrackPoint(Start.AddSeconds(i % 2 == 0 ? i : i - 0.001), 52.2297 + i * 0.0001, 21.0122, 110, 5)).ToList();
@@ -58,8 +58,8 @@ public sealed class TrackWriterTests
 		ExternalTrack read = FitReader.Read(stream.ToArray());
 
 		Assert.AreEqual(99, read.Points.Count);
-		Assert.AreEqual(Start.AddSeconds(49), read.Points[49].Utc);
-		Assert.AreEqual(Start.AddSeconds(51), read.Points[50].Utc);
+		Assert.AreEqual(Start.AddMilliseconds(48_999), read.Points[49].Utc);
+		Assert.AreEqual(Start.AddMilliseconds(50_999), read.Points[50].Utc);
 		Assert.AreEqual(TimeSpan.FromSeconds(2), read.TimeWithoutFix());
 	}
 

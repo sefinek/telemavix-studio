@@ -366,13 +366,14 @@ public static class OverlayElementBounds
 
 	// The GPS alert's panel: its height, the icon's size and the gaps, its two lines' sizes and baselines. Its width is fixed
 	// per font - wide enough for every text it can show, so it doesn't change width as the notice changes.
-	public const float GpsAlertHeight = 108;
-	public const float GpsAlertIcon = 64;
-	public const float GpsAlertGap = 22;
-	public const float GpsAlertTitleSize = 36;
-	public const float GpsAlertDetailSize = 27;
-	public const float GpsAlertTitleBaseline = 48;
-	public const float GpsAlertDetailBaseline = 87;
+	public const float GpsAlertHeight = 128;
+	public const float GpsAlertIcon = 76;
+	public const float GpsAlertGap = 26;
+	public const float GpsAlertTitleSize = 42;
+	public const float GpsAlertDetailSize = 32;
+	public const float GpsAlertTitleBaseline = 57;
+	public const float GpsAlertDetailBaseline = 103;
+	public const float GpsAlertBorder = 3;
 
 	/// <summary>The GPS alert's panel around its anchor (top center), whatever it says.</summary>
 	public static SKRect GpsAlertBox(string? fontFamily, GpsAlertTexts? texts)

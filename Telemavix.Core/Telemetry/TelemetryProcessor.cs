@@ -17,6 +17,12 @@ public sealed record TelemetrySummary(
 /// <summary>A stretch of implausible GPS readings the processing repaired: a jumped position, a spiked receiver speed, or both.</summary>
 public sealed record GpsAnomaly(double Start, double End, bool Position, bool Speed);
 
+/// <summary>The stretches of a recording without a position: the ones where the signal was lost and the ones where the device's timer was paused.</summary>
+public sealed record GpsGaps(IReadOnlyList<(double Start, double End)> Losses, IReadOnlyList<(double Start, double End)> Pauses)
+{
+	public static GpsGaps None { get; } = new([], []);
+}
+
 public static class TelemetryProcessor
 {
 	/// <summary>Uncorrected accelerometer-derived frames for the current smoothing setting; cached summaries use no GPS smoothing.</summary>
@@ -303,7 +309,7 @@ public static class TelemetryProcessor
 
 	/// <summary>
 	///     Contiguous [Start, End] SampleTimeSeconds ranges where the raw stream had no real GPS fix
-	///     (TelemetryFrame.HasGpsFix false) - e.g. for a GUI to mark on a scrub
+	///     (TelemetryFrame.HasGpsFix false) and the device wasn't paused - e.g. for a GUI to mark on a scrub
 	///     timeline. Runs on the raw frames, not DerivedFrames, so it reflects what the camera actually
 	///     recorded regardless of the (optional, cosmetic) GpsInterpolation smoothing setting. Callers
 	///     that want to flag only genuine anomalies (a fix that dropped out mid-recording, not a file
@@ -311,12 +317,23 @@ public static class TelemetryProcessor
 	/// </summary>
 	public static List<(double Start, double End)> FindGpsLossRanges(IReadOnlyList<TelemetryFrame> frames)
 	{
+		return Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: false });
+	}
+
+	/// <summary>The losses (FindGpsLossRanges) and, apart from them, the ranges where the device's timer was paused.</summary>
+	public static GpsGaps FindGpsGaps(IReadOnlyList<TelemetryFrame> frames)
+	{
+		return new GpsGaps(FindGpsLossRanges(frames), Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: true }));
+	}
+
+	private static List<(double Start, double End)> Ranges(IReadOnlyList<TelemetryFrame> frames, Func<TelemetryFrame, bool> included)
+	{
 		var ranges = new List<(double Start, double End)>();
 		double? rangeStart = null;
 
 		for (int i = 0; i < frames.Count; i++)
 		{
-			if (!frames[i].HasGpsFix)
+			if (included(frames[i]))
 			{
 				rangeStart ??= frames[i].SampleTimeSeconds;
 			}

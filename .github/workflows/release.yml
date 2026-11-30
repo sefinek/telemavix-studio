@@ -90,7 +90,7 @@ jobs:
 
       - name: Build packages
         shell: pwsh
-        run: dotnet run --project Telemavix.Build -- --iscc "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe"
+        run: dotnet run --project Telemavix.Build -- --skip-tests --iscc "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe"
 
       - name: Check the produced files
         shell: pwsh

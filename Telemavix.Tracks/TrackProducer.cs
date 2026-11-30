@@ -11,7 +11,10 @@ namespace Telemavix.Tracks;
 public sealed record TrackProducer(string Name, Version Version, string? Build = null, string? Device = null, string? SystemInfo = null)
 {
 	/// <summary>Sizes of the FIT text fields the build, the phone model and the system details go into (bytes with the closing zero); a longer text is cut.</summary>
-	internal const int BuildSize = 48, DeviceSize = 48, SystemSize = 255;
+	internal const int BuildSize = 48, DeviceSize = 48;
+
+	/// <summary>Public so the app can keep what it says about the phone within it.</summary>
+	public const int SystemSize = 255;
 
 	/// <summary>What the app calls itself: the name in GPX's creator and the one readers recognise a Telemavix GPS track by.</summary>
 	public const string ApplicationName = "Telemavix GPS";

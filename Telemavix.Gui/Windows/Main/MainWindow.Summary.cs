@@ -175,7 +175,8 @@ public partial class MainWindow
 				}
 				else
 				{
-					(IReadOnlyList<GpsAnomaly> anomalies, IReadOnlyList<(double Start, double End)> gpsLossRanges) = await FindGpsAsync(summary);
+					(IReadOnlyList<GpsAnomaly> anomalies, GpsGaps gaps) = await FindGpsAsync(summary);
+					IReadOnlyList<(double Start, double End)> gpsLossRanges = gaps.Losses;
 					if (anomalies.Count > 0) AppendLog(Plural.Format(Strings.Summary_LogGpsAnomalies, anomalies.Count), LogLevel.Warn);
 
 					if (gpsLossRanges.Count > 0)
@@ -275,14 +276,14 @@ public partial class MainWindow
 		};
 	}
 
-	/// <summary>The stretches the GPS lost or had repaired, found once off the UI thread (a long recording has hundreds of thousands of frames) for the log and the timelines.</summary>
-	private async Task<(IReadOnlyList<GpsAnomaly> Anomalies, IReadOnlyList<(double Start, double End)> LossRanges)> FindGpsAsync(FileSummary summary)
+	/// <summary>The stretches the GPS lost or had repaired and the paused ones, found once off the UI thread (a long recording has hundreds of thousands of frames) for the log and the timelines.</summary>
+	private async Task<(IReadOnlyList<GpsAnomaly> Anomalies, GpsGaps Gaps)> FindGpsAsync(FileSummary summary)
 	{
-		if (_gpsFindings is { } cached && ReferenceEquals(cached.Summary, summary)) return (cached.Anomalies, cached.LossRanges);
-		if (!_availability.GpsFix || summary.TelemetryFrames is not { Count: > 0 } frames) return ([], []);
+		if (_gpsFindings is { } cached && ReferenceEquals(cached.Summary, summary)) return (cached.Anomalies, cached.Gaps);
+		if (!_availability.GpsFix || summary.TelemetryFrames is not { Count: > 0 } frames) return ([], GpsGaps.None);
 
-		(List<GpsAnomaly> Anomalies, List<(double Start, double End)> LossRanges) found = await Task.Run(() => (Anomalies: TelemetryProcessor.FindGpsAnomalies(frames), LossRanges: TelemetryProcessor.FindGpsLossRanges(frames)));
-		_gpsFindings = (summary, found.Anomalies, found.LossRanges);
+		(List<GpsAnomaly> Anomalies, GpsGaps Gaps) found = await Task.Run(() => (Anomalies: TelemetryProcessor.FindGpsAnomalies(frames), Gaps: TelemetryProcessor.FindGpsGaps(frames)));
+		_gpsFindings = (summary, found.Anomalies, found.Gaps);
 		return found;
 	}
 

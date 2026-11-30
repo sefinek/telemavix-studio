@@ -1,10 +1,10 @@
 namespace Telemavix.Core.Telemetry;
 
 /// <summary>
-///     Fixes and receiver speeds no vehicle could have produced - a multipath jump tens of meters off the road for a moment,
+///     Fixes and receiver speeds that contradict the ones around them - a multipath jump tens of meters off the road for a moment,
 ///     a single speed sample several times the one around it - repaired before anything is derived from them, so they don't
 ///     become a speed record, a 45-degree lean (CameraTilt takes the turn they fake out of the tilt) or distance never
-///     travelled. A position is plausible when the vehicle could have reached it from the last accepted fix at the speed it
+///     travelled. No speed is too high by itself: only a change no vehicle makes in that time counts. A position is plausible when the vehicle could have reached it from the last accepted fix at the speed it
 ///     had (the receiver's, else the one implied by the fixes) speeding up at MaxAccelerationMs2, give or take PositionNoise;
 ///     a receiver speed when it's within MaxAccelerationMs2 (plus SpeedNoise) of the last accepted one. Rejected stretches are
 ///     filled in by time between the accepted samples around them. A rejection lasting ResetSeconds means the earlier track
@@ -13,8 +13,6 @@ namespace Telemavix.Core.Telemetry;
 /// </summary>
 internal static class GpsOutliers
 {
-	// Faster than anything a camera of this kind rides on - a receiver speed above it is a spike whatever came before.
-	private const double MaxSpeedMs = 100;
 	// About 1.5 g: past a car's hardest braking and a motorcycle's launch.
 	private const double MaxAccelerationMs2 = 15;
 	// Two fixes' combined error - a consumer receiver's is a few meters each, more under trees and between buildings.
@@ -82,7 +80,7 @@ internal static class GpsOutliers
 
 			// The run ends: it was the real track if it ran into this fix (the earlier one being wrong, or the vehicle having
 			// really gone there - the reach grows with time), a jump if this fix is back where the vehicle was.
-			if (runStart is { } first && (frame.SampleTimeSeconds - frames[first].SampleTimeSeconds >= ResetSeconds || Joins(frames, runEnd!.Value, i)))
+			if (runStart is { } first && (frame.SampleTimeSeconds - frames[first].SampleTimeSeconds >= ResetSeconds || Joins(frames, runEnd!.Value, i, SpeedAt(frames, previousAccepted, accepted!.Value))))
 			{
 				for (int j = first; j < i; j++) bad[j] = false;
 			}
@@ -99,17 +97,20 @@ internal static class GpsOutliers
 		TelemetryFrame from = frames[last], to = frames[i];
 		double dt = to.SampleTimeSeconds - from.SampleTimeSeconds;
 		double meters = TelemetryMath.HaversineMeters(from.Latitude, from.Longitude, to.Latitude, to.Longitude);
-		double speed = from.GpsSpeedMs ?? ImpliedSpeed(frames, previous, last) ?? MaxSpeedMs;
-		double reach = Math.Min(Math.Min(speed, MaxSpeedMs) + MaxAccelerationMs2 * dt, MaxSpeedMs) * dt;
-		return meters <= reach + PositionNoiseMeters;
+		// Without any speed to go by (the second fix of a camera that records none) there is nothing to contradict.
+		return SpeedAt(frames, previous, last) is not { } speed || meters <= (speed + MaxAccelerationMs2 * dt) * dt + PositionNoiseMeters;
 	}
 
-	/// <summary>Whether the fix at `from` could lead straight on to the one at `to` - at `to`'s speed, or any a vehicle could have.</summary>
-	private static bool Joins(IReadOnlyList<TelemetryFrame> frames, int from, int to)
+	/// <summary>The receiver's speed at the accepted fix `last`, else the one it and the accepted fix before imply.</summary>
+	private static double? SpeedAt(IReadOnlyList<TelemetryFrame> frames, int? previous, int last) => frames[last].GpsSpeedMs ?? ImpliedSpeed(frames, previous, last);
+
+	/// <summary>Whether the fix at `from` could lead straight on to the one at `to` - at `to`'s speed, else the one the vehicle had before the jump.</summary>
+	private static bool Joins(IReadOnlyList<TelemetryFrame> frames, int from, int to, double? before)
 	{
 		TelemetryFrame a = frames[from], b = frames[to];
 		double dt = b.SampleTimeSeconds - a.SampleTimeSeconds;
-		double speed = Math.Min(b.GpsSpeedMs ?? MaxSpeedMs, MaxSpeedMs);
+		if ((b.GpsSpeedMs ?? before) is not { } speed) return true;
+
 		return TelemetryMath.HaversineMeters(a.Latitude, a.Longitude, b.Latitude, b.Longitude) <= (speed + MaxAccelerationMs2 * dt) * dt + PositionNoiseMeters;
 	}
 
@@ -132,13 +133,13 @@ internal static class GpsOutliers
 		{
 			if (frames[i].GpsSpeedMs is not { } speed) continue;
 
-			bool plausible = speed <= MaxSpeedMs && (accepted is not { } last ||
-			                                         Math.Abs(speed - frames[last].GpsSpeedMs!.Value) <=
-			                                         MaxAccelerationMs2 * (frames[i].SampleTimeSeconds - frames[last].SampleTimeSeconds) + SpeedNoiseMs);
+			bool plausible = accepted is not { } last ||
+			                 Math.Abs(speed - frames[last].GpsSpeedMs!.Value) <=
+			                 MaxAccelerationMs2 * (frames[i].SampleTimeSeconds - frames[last].SampleTimeSeconds) + SpeedNoiseMs;
 			if (!plausible)
 			{
 				runStart ??= i;
-				if (speed > MaxSpeedMs || frames[i].SampleTimeSeconds - frames[runStart.Value].SampleTimeSeconds < ResetSeconds)
+				if (frames[i].SampleTimeSeconds - frames[runStart.Value].SampleTimeSeconds < ResetSeconds)
 				{
 					bad[i] = true;
 					continue;

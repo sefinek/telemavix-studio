@@ -276,30 +276,41 @@ public partial class MainWindow
 		if (ActiveElements.FirstOrDefault(el => el.Id == id) is GpsAlertElement alert) ShowGpsAlertText(alert);
 	}
 
-	/// <summary>The picked message's own lines in the boxes, its built-in ones (in the interface's language) as their placeholders.</summary>
+	/// <summary>The picked message's lines in the boxes, ready to be changed: the user's own, else the built-in ones (in the interface's language), also the placeholders of an emptied box.</summary>
 	private void ShowGpsAlertText(GpsAlertElement alert)
 	{
 		if (GpsAlertMessageCombo.SelectedItem is not GpsAlertMessageOption option) return;
 
 		GpsAlertText? own = alert.Texts.For(option.Message);
 		GpsAlertText builtIn = OverlayRenderer.DefaultGpsAlertText(option.Message);
-		GpsAlertTitleBox.Text = own?.Title;
+		GpsAlertTitleBox.Text = own?.Title ?? builtIn.Title;
 		GpsAlertTitleBox.PlaceholderText = builtIn.Title;
-		GpsAlertDetailBox.Text = own?.Detail;
+		GpsAlertDetailBox.Text = own?.Detail ?? builtIn.Detail;
 		GpsAlertDetailBox.PlaceholderText = builtIn.Detail;
+	}
+
+	private void OnGpsAlertSecondsChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+	{
+		if (_suppressOverlayEvents || _editingElementId is not { } id || GpsAlertSecondsBox.Value is not { } seconds) return;
+
+		UpdateElement(id, el => el is GpsAlertElement a ? a with { ShowSeconds = (double)seconds } : el);
 	}
 
 	private void OnGpsAlertTextChanged(object? sender, RoutedEventArgs e)
 	{
 		if (_suppressOverlayEvents || _editingElementId is not { } id || GpsAlertMessageCombo.SelectedItem is not GpsAlertMessageOption option) return;
 
-		var text = new GpsAlertText(OwnText(GpsAlertTitleBox.Text), OwnText(GpsAlertDetailBox.Text));
+		GpsAlertText builtIn = OverlayRenderer.DefaultGpsAlertText(option.Message);
+		var text = new GpsAlertText(OwnText(GpsAlertTitleBox.Text, builtIn.Title), OwnText(GpsAlertDetailBox.Text, builtIn.Detail));
 		UpdateElement(id, el => el is GpsAlertElement alert ? alert with { Texts = alert.Texts.With(option.Message, text) } : el);
 		RefreshSelectionHighlight();
+		if (string.IsNullOrWhiteSpace(GpsAlertTitleBox.Text)) GpsAlertTitleBox.Text = builtIn.Title;
+		if (string.IsNullOrWhiteSpace(GpsAlertDetailBox.Text)) GpsAlertDetailBox.Text = builtIn.Detail;
 
-		static string? OwnText(string? typed)
+		// The built-in line left as it is stays unsaved, so it follows the app's language.
+		static string? OwnText(string? typed, string? builtIn)
 		{
-			return string.IsNullOrWhiteSpace(typed) ? null : typed.Trim();
+			return string.IsNullOrWhiteSpace(typed) || typed.Trim() == builtIn ? null : typed.Trim();
 		}
 	}
 

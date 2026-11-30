@@ -65,6 +65,7 @@ public static class FitReader
 		public long? Sport;
 		public int? MaxHeartRate;
 		public TrackCreator? Creator;
+		public TrackTimeSource? TimeSource;
 		public string? Build, DeviceName, SystemInfo;
 	}
 
@@ -97,7 +98,7 @@ public static class FitReader
 		TrackCreator? creator = activity.Creator is { } written ? written with { Build = Blank(activity.Build), SystemInfo = Blank(activity.SystemInfo) } : null;
 		return new ExternalTrack(points, Pauses(timer), batteries, phoneSamples: samples, minGapSeconds: activity.Garmin ? SmartRecordingGapSeconds : null,
 			cadenceInSteps: steps, maxHeartRateBpm: activity.MaxHeartRate, manufacturer: ManufacturerName(activity.Manufacturer), creator: creator,
-			deviceName: creator is null ? null : Blank(activity.DeviceName));
+			deviceName: creator is null ? null : Blank(activity.DeviceName), timeSource: activity.TimeSource);
 	}
 
 	private sealed record Definition(bool BigEndian, int Message, (int Number, int Size, int BaseType)[] Fields, (int Number, int Size, int Index)[] Developer)
@@ -183,12 +184,16 @@ public static class FitReader
 			if (definition.Message == SessionMessage)
 			{
 				activity.Sport ??= Field(definition, data, SessionSport);
+				if (DeveloperField(definition, data, descriptions, TrackFields.Fit.TimeSource, 0x02) is { } source && Enum.IsDefined((TrackTimeSource)source))
+					activity.TimeSource ??= (TrackTimeSource)source;
 				continue;
 			}
 
 			if (definition.Message is not (RecordMessage or EventMessage or BatteryMessage or DeviceInfoMessage) || stamp is not { } seconds) continue;
 
 			DateTime utc = Epoch.AddSeconds(seconds);
+			if (definition.Message is RecordMessage or EventMessage && DeveloperField(definition, data, descriptions, TrackFields.Fit.TimeOffsetMilliseconds, 0x83) is { } milliseconds and >= -500 and <= 500)
+				utc = utc.AddMilliseconds(milliseconds);
 			if (definition.Message == BatteryMessage)
 			{
 				if (Field(definition, data, BatteryCapacity) is { } capacity && capacity is >= 0 and <= 100) batteries.Add(new ExternalBatteryReading(utc, capacity));
@@ -281,6 +286,21 @@ public static class FitReader
 		return null;
 	}
 
+	/// <summary>The number in the developer field its field_description named `name`, null without it or when it holds the invalid value.</summary>
+	private static long? DeveloperField(Definition definition, ReadOnlySpan<byte> data, Dictionary<(int Index, int Number), string> descriptions, string name, int baseType)
+	{
+		if (definition.Developer.Length == 0) return null;
+
+		int at = definition.Fields.Sum(f => f.Size);
+		foreach ((int number, int size, int index) in definition.Developer)
+		{
+			if (descriptions.TryGetValue((index, number), out string? described) && described == name) return Number(data.Slice(at, size), baseType, definition.BigEndian);
+			at += size;
+		}
+
+		return null;
+	}
+
 	private static readonly PhoneReading NoReading = new();
 
 	/// <summary>The raw bytes of a field, empty when the message doesn't have it.</summary>
@@ -367,7 +387,7 @@ public static class FitReader
 			accelX is { } ax && accelY is { } ay && accelZ is { } az ? new PhoneVector(ax, ay, az) : null,
 			gyroX is { } gx && gyroY is { } gy && gyroZ is { } gz ? new PhoneVector(gx, gy, gz) : null,
 			light is >= 0 ? light : null,
-			cellLevel is <= 4 ? (int?)cellLevel : null,
+			PhoneReading.CellBarsOf(cellLevel),
 			cellDbm is <= 0 and >= -140 ? (int?)cellDbm : null,
 			satellites is <= 250 ? (int?)satellites : null);
 		return (reading, reading.Satellites);

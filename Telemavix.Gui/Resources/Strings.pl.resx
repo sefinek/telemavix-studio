@@ -4126,6 +4126,9 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
   <data name="Benchmark_SkippedByUser" xml:space="preserve">
     <value>na twoją prośbę</value>
   </data>
+  <data name="Timeline_PauseTip" xml:space="preserve">
+    <value>Pauza w nagrywaniu: {0} - {1}. Pozycja jest tu wstrzymana, a prędkość, trasa i dystans nie są liczone.</value>
+  </data>
   <data name="Timeline_GpsLossTip" xml:space="preserve">
     <value>Brak sygnału GPS: {0} - {1}. Pozycja jest tu wstrzymana, a prędkość, trasa i dystans nie są liczone.</value>
   </data>
@@ -4250,10 +4253,13 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
     <value>Alert</value>
   </data>
   <data name="GpsAlert_Hint" xml:space="preserve">
-    <value>Informuje o szukaniu pierwszego sygnału GPS, utracie sygnału trwającej co najmniej sekundę, jego odzyskaniu oraz korekcie błędnej pozycji lub prędkości. Przez pozostały czas jest ukryty. Aby zobaczyć go w podglądzie, przejdź do jednego ze zdarzeń GPS oznaczonych na osi czasu kolorem żółtym lub pomarańczowym.</value>
+    <value>Informuje o szukaniu pierwszego sygnału GPS, utracie sygnału trwającej co najmniej 3 sekundy, jego odzyskaniu, pauzie w nagrywaniu trasy i jego wznowieniu oraz korekcie błędnej pozycji lub prędkości. Przez pozostały czas jest ukryty. Aby zobaczyć go w podglądzie, przejdź do jednego ze zdarzeń oznaczonych na osi czasu kolorem żółtym, pomarańczowym lub szarym (pauza).</value>
   </data>
   <data name="GpsAlert_TimingHint" xml:space="preserve">
-    <value>Czas wyświetlania alertu zależy od zdarzeń GPS, takich jak utrata sygnału, jego odzyskanie lub korekta błędnego odczytu. Aplikacja ustala go automatycznie.</value>
+    <value>Czas wyświetlania alertu zależy od zdarzeń, takich jak utrata sygnału, jego odzyskanie, pauza w nagrywaniu lub korekta błędnego odczytu. Aplikacja ustala go automatycznie. Utrata sygnału i pauza (od 3 s) są widoczne przez cały czas trwania, a pozostałe komunikaty przez ustawiony powyżej czas.</value>
+  </data>
+  <data name="GpsAlert_Duration" xml:space="preserve">
+    <value>Czas wyświetlania komunikatu (s)</value>
   </data>
   <data name="GpsAlert_Message" xml:space="preserve">
     <value>Komunikat</value>
@@ -4265,7 +4271,7 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
     <value>Druga linia</value>
   </data>
   <data name="GpsAlert_TextsHint" xml:space="preserve">
-    <value>Pozostaw pole puste, aby użyć domyślnego tekstu w języku aplikacji. Znacznik {time} w drugiej linii jest zastępowany czasem trwania przerwy w sygnale lub czasem oczekiwania na jego uzyskanie.</value>
+    <value>Pola zawierają domyślny tekst w języku aplikacji, który można zmienić. Wyczyszczone pole wraca do domyślnego. Znacznik {time} w drugiej linii jest zastępowany czasem trwania przerwy w sygnale, oczekiwania na sygnał lub pauzy.</value>
   </data>
   <data name="GpsAlert_MessageSearching" xml:space="preserve">
     <value>Szukanie sygnału</value>
@@ -4275,6 +4281,12 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
   </data>
   <data name="GpsAlert_MessageFound" xml:space="preserve">
     <value>Pierwszy sygnał</value>
+  </data>
+  <data name="GpsAlert_MessagePaused" xml:space="preserve">
+    <value>Pauza</value>
+  </data>
+  <data name="GpsAlert_MessageResumed" xml:space="preserve">
+    <value>Wznowienie</value>
   </data>
   <data name="GpsAlert_MessageBack" xml:space="preserve">
     <value>Powrót sygnału</value>
@@ -5762,6 +5774,21 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   </data>
   <data name="TrackFile_System" xml:space="preserve">
     <value>System telefonu</value>
+  </data>
+  <data name="TrackFile_TimeSource" xml:space="preserve">
+    <value>Źródło czasu</value>
+  </data>
+  <data name="TrackFile_Time_Satellites" xml:space="preserve">
+    <value>Satelity</value>
+  </data>
+  <data name="TrackFile_Time_SystemGnss" xml:space="preserve">
+    <value>Czas satelitarny zapamiętany przez system</value>
+  </data>
+  <data name="TrackFile_Time_Network" xml:space="preserve">
+    <value>Czas sieciowy</value>
+  </data>
+  <data name="TrackFile_Time_Phone" xml:space="preserve">
+    <value>Zegar telefonu - może nie zgadzać się z filmem</value>
   </data>
   <data name="TrackFile_Pauses" xml:space="preserve">
     <value>Przerwy</value>

@@ -1515,6 +1515,8 @@
 														<TextBox Name="GpsAlertDetailBox" MaxLength="60" LostFocus="OnGpsAlertTextChanged" />
 														<TextBlock Classes="infoLabel" Margin="0,0,0,4" FontSize="13" Opacity="0.4" TextWrapping="Wrap"
 														           Text="{x:Static local:Strings.GpsAlert_TextsHint}" />
+														<TextBlock Text="{x:Static local:Strings.GpsAlert_Duration}" Classes="infoLabel" Margin="0" />
+														<NumericUpDown Name="GpsAlertSecondsBox" Minimum="2" Maximum="10" Increment="0.5" FormatString="0.0" HorizontalAlignment="Stretch" ValueChanged="OnGpsAlertSecondsChanged" />
 													</StackPanel>
 												</Border>
 												<Border Classes="settingsGroup">

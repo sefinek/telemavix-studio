@@ -88,6 +88,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private static readonly IPen WaveformCenterPen = new Pen(Palette.Tint(Palette.Accent, 0.3));
 	private static readonly IBrush PlayedBrush = Palette.Accent;
 	private static readonly IBrush GpsLossBrush = Palette.Warning;
+	private static readonly IBrush PauseBrush = Palette.TextMuted;
 	private static readonly IBrush RouteIntroBrush = Palette.Accent;
 	private static readonly IBrush GpsAnomalyBrush = Palette.Alert;
 	private const double GpsBarHeight = 4;
@@ -137,6 +138,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private DispatcherTimer? _stripeTimer;
 	private IReadOnlyList<TimeRange> _cuts = [];
 	private IReadOnlyList<TimeRange> _gpsLoss = [];
+	private IReadOnlyList<TimeRange> _pauses = [];
 	private IReadOnlyList<GpsAnomaly> _gpsAnomalies = [];
 	private IReadOnlyList<TimelineFlightEvent> _flightEvents = [];
 	private List<(TimeRange Range, IBrush Brush)>? _marks;
@@ -319,6 +321,19 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		set
 		{
 			_gpsLoss = value;
+			_marks = null;
+			_contentVersion++;
+			InvalidateVisual();
+		}
+	}
+
+	/// <summary>The stretches a track's timer was paused (GpsGaps.Pauses) - no position there either, but nothing was lost.</summary>
+	public IReadOnlyList<TimeRange> Pauses
+	{
+		get => _pauses;
+		set
+		{
+			_pauses = value;
 			_marks = null;
 			_contentVersion++;
 			InvalidateVisual();
@@ -1504,12 +1519,12 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		};
 	}
 
-	/// <summary>The GPS losses (warning), the repaired anomalies (alert) and the flight log's events, each with its color.</summary>
+	/// <summary>The pauses (muted), the GPS losses (warning), the repaired anomalies (alert) and the flight log's events, each with its color.</summary>
 	private List<(TimeRange Range, IBrush Brush)> GpsMarks()
 	{
 		return _marks ??=
 		[
-			.. _gpsLoss.Select(l => (l, GpsLossBrush)).Concat(_gpsAnomalies.Select(a => (new TimeRange(a.Start, a.End), GpsAnomalyBrush)))
+			.. _pauses.Select(p => (p, PauseBrush)).Concat(_gpsLoss.Select(l => (l, GpsLossBrush))).Concat(_gpsAnomalies.Select(a => (new TimeRange(a.Start, a.End), GpsAnomalyBrush)))
 				.Concat(_flightEvents.Select(e => (new TimeRange(e.Seconds, e.Seconds), FlightEventBrush(e.Event.Kind))))
 		];
 	}
@@ -1551,6 +1566,11 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		foreach (TimeRange loss in _gpsLoss)
 		{
 			if (Hit(loss)) return string.Format(Strings.Timeline_GpsLossTip, TimeText.Format(loss.StartSeconds), TimeText.Format(loss.EndSeconds));
+		}
+
+		foreach (TimeRange pause in _pauses)
+		{
+			if (Hit(pause)) return string.Format(Strings.Timeline_PauseTip, TimeText.Format(pause.StartSeconds), TimeText.Format(pause.EndSeconds));
 		}
 
 		return null;

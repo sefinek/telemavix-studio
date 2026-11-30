@@ -615,7 +615,7 @@ public sealed record WatermarkElement : StyledOverlayElement
 
 /// <summary>
 ///     A notice on a panel while the GPS has something to say (OverlayRenderer.GpsAlert.cs): searching for a first fix, the
-///     signal lost and back, a reading the processing corrected - nothing the rest of the time. Centered on X, its top on Y.
+///     signal lost and back, a track's recording paused and resumed, a reading the processing corrected - nothing the rest of the time. Centered on X, its top on Y.
 /// </summary>
 public sealed record GpsAlertElement : StyledOverlayElement, IPanelElement
 {
@@ -623,6 +623,8 @@ public sealed record GpsAlertElement : StyledOverlayElement, IPanelElement
 	public string? PanelColor { get; init; }
 	public float PanelOpacity { get; init; } = OverlayRenderer.PanelOpacityDefault;
 	public GpsAlertTexts Texts { get; init; } = new();
+	/// <summary>How long a notice of something that has happened (found, back, resumed, corrected) stays up; a loss or a pause is up for as long as it lasts.</summary>
+	public double ShowSeconds { get; init; } = OverlayRenderer.GpsShowSecondsDefault;
 }
 
 /// <summary>What the GPS alert can say, one title and detail line each.</summary>
@@ -634,12 +636,14 @@ public enum GpsAlertMessage
 	Back,
 	PositionCorrected,
 	SpeedCorrected,
-	PositionAndSpeedCorrected
+	PositionAndSpeedCorrected,
+	Paused,
+	Resumed
 }
 
 /// <summary>
 ///     One message's lines as the user wrote them - null keeps the built-in one (OverlayRenderer.DefaultGpsAlertText).
-///     "{time}" in the detail is how long the loss has lasted (searching, lost) or lasted (found, back).
+///     "{time}" in the detail is how long the loss or pause has lasted (searching, lost, paused) or lasted (found, back, resumed).
 /// </summary>
 public sealed record GpsAlertText(string? Title = null, string? Detail = null);
 
@@ -653,6 +657,8 @@ public sealed record GpsAlertTexts
 	public GpsAlertText? PositionCorrected { get; init; }
 	public GpsAlertText? SpeedCorrected { get; init; }
 	public GpsAlertText? PositionAndSpeedCorrected { get; init; }
+	public GpsAlertText? Paused { get; init; }
+	public GpsAlertText? Resumed { get; init; }
 
 	public GpsAlertText? For(GpsAlertMessage message)
 	{
@@ -664,6 +670,8 @@ public sealed record GpsAlertTexts
 			GpsAlertMessage.Back => Back,
 			GpsAlertMessage.PositionCorrected => PositionCorrected,
 			GpsAlertMessage.SpeedCorrected => SpeedCorrected,
+			GpsAlertMessage.Paused => Paused,
+			GpsAlertMessage.Resumed => Resumed,
 			_ => PositionAndSpeedCorrected
 		};
 	}
@@ -680,6 +688,8 @@ public sealed record GpsAlertTexts
 			GpsAlertMessage.Back => this with { Back = text },
 			GpsAlertMessage.PositionCorrected => this with { PositionCorrected = text },
 			GpsAlertMessage.SpeedCorrected => this with { SpeedCorrected = text },
+			GpsAlertMessage.Paused => this with { Paused = text },
+			GpsAlertMessage.Resumed => this with { Resumed = text },
 			_ => this with { PositionAndSpeedCorrected = text }
 		};
 	}

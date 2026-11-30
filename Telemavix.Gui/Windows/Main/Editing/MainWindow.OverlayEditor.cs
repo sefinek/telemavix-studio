@@ -37,6 +37,8 @@ public partial class MainWindow
 		new(Strings.GpsAlert_MessageLost, GpsAlertMessage.Lost),
 		new(Strings.GpsAlert_MessageFound, GpsAlertMessage.Found),
 		new(Strings.GpsAlert_MessageBack, GpsAlertMessage.Back),
+		new(Strings.GpsAlert_MessagePaused, GpsAlertMessage.Paused),
+		new(Strings.GpsAlert_MessageResumed, GpsAlertMessage.Resumed),
 		new(Strings.GpsAlert_MessagePositionCorrected, GpsAlertMessage.PositionCorrected),
 		new(Strings.GpsAlert_MessageSpeedCorrected, GpsAlertMessage.SpeedCorrected),
 		new(Strings.GpsAlert_MessagePositionAndSpeedCorrected, GpsAlertMessage.PositionAndSpeedCorrected)
@@ -1225,6 +1227,7 @@ public partial class MainWindow
 				var x = (GpsAlertElement)el;
 				GpsAlertMessageCombo.SelectedItem ??= GpsAlertMessageOptions[0];
 				ShowGpsAlertText(x);
+				GpsAlertSecondsBox.Value = (decimal)x.ShowSeconds;
 				GpsAlertStyle.Populate(x);
 				GpsAlertPanelFill.Populate(x);
 				GpsAlertShadow.Populate(x);

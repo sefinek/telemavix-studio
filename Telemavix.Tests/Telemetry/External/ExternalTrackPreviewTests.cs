@@ -112,6 +112,33 @@ public sealed class ExternalTrackPreviewTests
 	}
 
 	[TestMethod]
+	public void FramesOfAPausedStretchAreAPauseUpToItsEdges_AndNoLostGps()
+	{
+		// The timer stops 2 s after the last fix (a phone's clock ahead of the GPS) and starts a moment before the next one.
+		ExternalTrackPoint[] points = [.. Enumerable.Range(0, 71).Where(i => i is <= 10 or >= 60).Select(i => new ExternalTrackPoint(Start.AddSeconds(i), 50, 20 + i * 0.00001))];
+		var track = new ExternalTrack(points, [new ExternalTrackPause(Start.AddSeconds(12), Start.AddSeconds(59.5))]);
+
+		GpsGaps gaps = TelemetryProcessor.FindGpsGaps(ExternalTrackPreview.Frames(track));
+
+		Assert.AreEqual(0, gaps.Losses.Count);
+		Assert.AreEqual(1, gaps.Pauses.Count);
+		Assert.AreEqual(TimeSpan.Zero, track.TimeWithoutFix());
+	}
+
+	[TestMethod]
+	public void ALongLossWithAShortPauseInIt_StaysALossAroundThePause()
+	{
+		ExternalTrackPoint[] points = [.. Enumerable.Range(0, 71).Where(i => i is <= 5 or >= 65).Select(i => new ExternalTrackPoint(Start.AddSeconds(i), 50, 20 + i * 0.00001))];
+		var track = new ExternalTrack(points, [new ExternalTrackPause(Start.AddSeconds(32), Start.AddSeconds(33))]);
+
+		GpsGaps gaps = TelemetryProcessor.FindGpsGaps(ExternalTrackPreview.Frames(track));
+
+		Assert.AreEqual(2, gaps.Losses.Count);
+		Assert.AreEqual(1, gaps.Pauses.Count);
+		Assert.AreEqual(TimeSpan.FromSeconds(53), track.TimeWithoutFix());
+	}
+
+	[TestMethod]
 	public void FramesOfATrackWithAGapMarkTheGapAsLostGps()
 	{
 		ExternalTrackPoint[] points = [.. Enumerable.Range(0, 11).Where(i => i is <= 2 or >= 8).Select(i => new ExternalTrackPoint(Start.AddSeconds(i), 50, 20 + i * 0.00001))];

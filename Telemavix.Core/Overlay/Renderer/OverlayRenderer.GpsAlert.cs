@@ -7,29 +7,31 @@ namespace Telemavix.Core.Overlay;
 
 /// <summary>
 ///     The GPS alert (GpsAlertElement): a panel that says what the GPS is doing while there's something to say - searching for
-///     a first fix, the signal lost (for how long, the position held), back (after how long), or a reading the processing
-///     corrected (GpsOutliers) - and fades out a few seconds after. Nothing the rest of the time. The notices come from the
+///     a first fix, the signal lost (for how long, the position held), back (after how long), the recording paused and
+///     resumed, or a reading the processing corrected (GpsOutliers) - and fades out after the widget's ShowSeconds. Nothing the rest of the time. The notices come from the
 ///     whole set of frames once (GpsAlerts), so a frame draws the same whatever was drawn before it.
 /// </summary>
 public sealed partial class OverlayRenderer
 {
-	// How long "back" and "corrected" stay up, and how long a notice takes to fade in and out.
-	private const double GpsBackSeconds = 2.5;
-	private const double GpsCorrectedSeconds = 3;
+	// How long a notice of something that has happened stays up (GpsAlertElement.ShowSeconds), and how long one takes to fade in and out.
+	public const double GpsShowSecondsDefault = 4, GpsShowSecondsMin = 2, GpsShowSecondsMax = 10;
 	private const double GpsAlertFadeSeconds = 0.35;
 
-	// A shorter stretch without a fix says nothing: it would be over before the panel faded in, leaving "back after 0.0 s".
+	// A shorter stretch without a fix is no loss to a drawn route (GpsLossTracker).
 	internal const double GpsLossMinSeconds = 1;
+
+	// A shorter loss or pause says nothing on screen: a flash of "lost" and "back" only distracts, and a tap on pause and resume or the sliver a
+	// phone's clock leaves beside a longer pause is no news. The timelines still mark each.
+	internal const double GpsNoticeMinSeconds = 3;
 
 	// "{time}" as it is once the lines are in capitals (GpsAlertLines).
 	private const string GpsTimeToken = "{TIME}";
-
-	private static readonly GpsAlertMessage[] GpsAlertMessages = Enum.GetValues<GpsAlertMessage>();
 
 	private static readonly SKColor GpsSearchingColor = SKColor.Parse("#4FC3F7");
 	private static readonly SKColor GpsLostColor = SKColor.Parse("#F7C51E");
 	private static readonly SKColor GpsBackColor = SKColor.Parse("#3DDC84");
 	private static readonly SKColor GpsCorrectedColor = SKColor.Parse("#FF8A3D");
+	private static readonly SKColor GpsPausedColor = SKColor.Parse("#C9CED6");
 	private static readonly SKColor GpsGlyphColor = SKColor.Parse("#111317");
 
 	private static readonly float[] GpsSearchingArcRadii = [10f, 19f];
@@ -45,7 +47,9 @@ public sealed partial class OverlayRenderer
 		Lost,
 		Found,
 		Back,
-		Corrected
+		Corrected,
+		Paused,
+		Resumed
 	}
 
 	/// <summary>
@@ -55,7 +59,7 @@ public sealed partial class OverlayRenderer
 	internal readonly record struct GpsAlertEvent(GpsNotice Notice, double Start, double End, double Since, double Lasted, GpsCorrection What);
 
 	/// <summary>The notices in time order, and the stretches they make together (a loss and its "back" run on) - what fades in and out.</summary>
-	internal sealed record GpsAlerts(List<GpsAlertEvent> Events, List<(double Start, double End)> Shown);
+	internal sealed record GpsAlerts(List<GpsAlertEvent> Events, List<(double Start, double End)> Shown, double ShowSeconds);
 
 	/// <summary>The lines (by GpsAlertMessage) and the panel for one font and set of texts - worked out when they change, not every frame.</summary>
 	private sealed record GpsAlertLook(string? Family, GpsAlertTexts Texts, SKRect Box, string[] Titles, string[] Details);
@@ -71,6 +75,8 @@ public sealed partial class OverlayRenderer
 			GpsAlertMessage.Back => new GpsAlertText(CoreStrings.Overlay_GpsBack, CoreStrings.Overlay_GpsAfterDetail),
 			GpsAlertMessage.PositionCorrected => new GpsAlertText(CoreStrings.Overlay_GpsCorrected, CoreStrings.Overlay_GpsPositionDetail),
 			GpsAlertMessage.SpeedCorrected => new GpsAlertText(CoreStrings.Overlay_GpsCorrected, CoreStrings.Overlay_GpsSpeedDetail),
+			GpsAlertMessage.Paused => new GpsAlertText(CoreStrings.Overlay_GpsPaused, CoreStrings.Overlay_GpsPausedDetail),
+			GpsAlertMessage.Resumed => new GpsAlertText(CoreStrings.Overlay_GpsResumed, CoreStrings.Overlay_GpsResumedDetail),
 			_ => new GpsAlertText(CoreStrings.Overlay_GpsCorrected, CoreStrings.Overlay_GpsPositionAndSpeedDetail)
 		};
 	}
@@ -78,8 +84,10 @@ public sealed partial class OverlayRenderer
 	/// <summary>The lines each message is drawn with, by GpsAlertMessage: the user's where set, else the built-in, in capitals like every widget's caption.</summary>
 	internal static (string[] Titles, string[] Details) GpsAlertLines(GpsAlertTexts texts)
 	{
-		string[] titles = new string[GpsAlertMessages.Length], details = new string[GpsAlertMessages.Length];
-		foreach (GpsAlertMessage message in GpsAlertMessages)
+		// Not a static field: the default preset, built while this class initializes, measures the panel through here.
+		GpsAlertMessage[] messages = Enum.GetValues<GpsAlertMessage>();
+		string[] titles = new string[messages.Length], details = new string[messages.Length];
+		foreach (GpsAlertMessage message in messages)
 		{
 			GpsAlertText? own = texts.For(message);
 			GpsAlertText? builtIn = own is { Title: not null, Detail: not null } ? null : DefaultGpsAlertText(message);
@@ -95,7 +103,7 @@ public sealed partial class OverlayRenderer
 	{
 		return detail.Replace(GpsTimeToken, message switch
 		{
-			GpsAlertMessage.Searching or GpsAlertMessage.Lost => "000:00",
+			GpsAlertMessage.Searching or GpsAlertMessage.Lost or GpsAlertMessage.Paused or GpsAlertMessage.Resumed => "000:00",
 			GpsAlertMessage.Found or GpsAlertMessage.Back => "0000.0",
 			_ => ""
 		}, StringComparison.Ordinal);
@@ -104,7 +112,8 @@ public sealed partial class OverlayRenderer
 	private void DrawGpsAlert(SKCanvas canvas, DerivedFrame frame, GpsAlertElement element)
 	{
 		double t = frame.Raw.SampleTimeSeconds;
-		GpsAlerts alerts = _gpsAlerts ??= FindGpsAlerts(_allFrames);
+		double show = Math.Clamp(element.ShowSeconds, GpsShowSecondsMin, GpsShowSecondsMax);
+		if (_gpsAlerts is not { } alerts || alerts.ShowSeconds != show) _gpsAlerts = alerts = FindGpsAlerts(_allFrames, show);
 		if (ActiveGpsNotice(alerts, t) is not { } notice) return;
 
 		float alpha = 1f;
@@ -140,9 +149,10 @@ public sealed partial class OverlayRenderer
 		canvas.DrawRoundRect(box, radius, radius, fill);
 
 		_gpsAlertPaint.Style = SKPaintStyle.Stroke;
-		_gpsAlertPaint.StrokeWidth = 3;
+		const float inset = OverlayElementBounds.GpsAlertBorder / 2;
+		_gpsAlertPaint.StrokeWidth = OverlayElementBounds.GpsAlertBorder;
 		_gpsAlertPaint.Color = color.WithAlpha((byte)(150 * alpha));
-		canvas.DrawRoundRect(SKRect.Inflate(box, -1.5f, -1.5f), radius - 1.5f, radius - 1.5f, _gpsAlertPaint);
+		canvas.DrawRoundRect(SKRect.Inflate(box, -inset, -inset), radius - inset, radius - inset, _gpsAlertPaint);
 
 		float iconRadius = OverlayElementBounds.GpsAlertIcon / 2;
 		var iconCenter = new SKPoint(box.Left + OverlayElementBounds.GpsAlertGap + iconRadius, box.MidY);
@@ -160,14 +170,14 @@ public sealed partial class OverlayRenderer
 			outlineWidthScale: element.OutlineWidth);
 	}
 
-	/// <summary>The notice up at `t`: a loss while it lasts, otherwise the newest - a correction right after the signal came back is the news.</summary>
+	/// <summary>The notice up at `t`: a loss or a pause while it lasts, otherwise the newest - a correction right after the signal came back is the news.</summary>
 	private static GpsAlertEvent? ActiveGpsNotice(GpsAlerts alerts, double t)
 	{
 		GpsAlertEvent? best = null;
 		foreach (GpsAlertEvent alert in alerts.Events)
 		{
 			if (t < alert.Start || t >= alert.End) continue;
-			if (alert.Notice is GpsNotice.Searching or GpsNotice.Lost) return alert;
+			if (alert.Notice is GpsNotice.Searching or GpsNotice.Lost or GpsNotice.Paused) return alert;
 			if (best is not { } current || alert.Start >= current.Start) best = alert;
 		}
 
@@ -182,6 +192,8 @@ public sealed partial class OverlayRenderer
 			GpsNotice.Lost => GpsAlertMessage.Lost,
 			GpsNotice.Found => GpsAlertMessage.Found,
 			GpsNotice.Back => GpsAlertMessage.Back,
+			GpsNotice.Paused => GpsAlertMessage.Paused,
+			GpsNotice.Resumed => GpsAlertMessage.Resumed,
 			_ => notice.What switch
 			{
 				GpsCorrection.Position => GpsAlertMessage.PositionCorrected,
@@ -197,7 +209,8 @@ public sealed partial class OverlayRenderer
 		{
 			GpsNotice.Searching => GpsSearchingColor,
 			GpsNotice.Lost => GpsLostColor,
-			GpsNotice.Found or GpsNotice.Back => GpsBackColor,
+			GpsNotice.Found or GpsNotice.Back or GpsNotice.Resumed => GpsBackColor,
+			GpsNotice.Paused => GpsPausedColor,
 			_ => GpsCorrectedColor
 		};
 	}
@@ -207,9 +220,10 @@ public sealed partial class OverlayRenderer
 	{
 		switch (notice.Notice)
 		{
-			case GpsNotice.Searching or GpsNotice.Lost:
-				var span = TimeSpan.FromSeconds(Math.Max(0, Math.Floor(recordingSeconds - notice.Since)));
-				return $"{(int)span.TotalMinutes}:{span.Seconds:00}";
+			case GpsNotice.Searching or GpsNotice.Lost or GpsNotice.Paused:
+				return Clock(recordingSeconds - notice.Since);
+			case GpsNotice.Resumed:
+				return Clock(notice.Lasted);
 			case GpsNotice.Found or GpsNotice.Back:
 				return notice.Lasted.ToString("0.0", CultureInfo.InvariantCulture);
 			default:
@@ -217,7 +231,13 @@ public sealed partial class OverlayRenderer
 		}
 	}
 
-	/// <summary>The icon's mark in the panel's dark: signal waves while searching, "!" lost, a tick back, a target corrected.</summary>
+	private static string Clock(double seconds)
+	{
+		var span = TimeSpan.FromSeconds(Math.Max(0, Math.Floor(seconds)));
+		return $"{(int)span.TotalMinutes}:{span.Seconds:00}";
+	}
+
+	/// <summary>The icon's mark in the panel's dark: signal waves while searching, "!" lost, a tick back, two bars paused, a triangle resumed, a target corrected.</summary>
 	private void DrawGpsGlyph(SKCanvas canvas, GpsNotice notice, SKPoint center, float radius, float alpha)
 	{
 		_gpsAlertPaint.Color = GpsGlyphColor.WithAlpha((byte)(255 * alpha));
@@ -250,6 +270,24 @@ public sealed partial class OverlayRenderer
 				canvas.DrawLine(center.X - 12 * unit, center.Y + 1 * unit, center.X - 3 * unit, center.Y + 10 * unit, _gpsAlertPaint);
 				canvas.DrawLine(center.X - 3 * unit, center.Y + 10 * unit, center.X + 13 * unit, center.Y - 9 * unit, _gpsAlertPaint);
 				break;
+			case GpsNotice.Paused:
+				_gpsAlertPaint.Style = SKPaintStyle.Fill;
+				canvas.DrawRoundRect(SKRect.Create(center.X - 11 * unit, center.Y - 14 * unit, 8 * unit, 28 * unit), 3 * unit, 3 * unit, _gpsAlertPaint);
+				canvas.DrawRoundRect(SKRect.Create(center.X + 3 * unit, center.Y - 14 * unit, 8 * unit, 28 * unit), 3 * unit, 3 * unit, _gpsAlertPaint);
+				break;
+			case GpsNotice.Resumed:
+				_gpsAlertPaint.Style = SKPaintStyle.Fill;
+				using (var triangle = new SKPathBuilder())
+				{
+					triangle.MoveTo(center.X - 8 * unit, center.Y - 14 * unit);
+					triangle.LineTo(center.X + 15 * unit, center.Y);
+					triangle.LineTo(center.X - 8 * unit, center.Y + 14 * unit);
+					triangle.Close();
+					using SKPath play = triangle.Detach();
+					canvas.DrawPath(play, _gpsAlertPaint);
+				}
+
+				break;
 			default:
 				_gpsAlertPaint.Style = SKPaintStyle.Stroke;
 				_gpsAlertPaint.StrokeWidth = 4 * unit;
@@ -263,32 +301,47 @@ public sealed partial class OverlayRenderer
 	}
 
 	/// <summary>
-	///     Every notice over the frames: each stretch without a fix of at least GpsLossMinSeconds (searching before a file's
-	///     first one - the recording's start or after a stop - lost otherwise) and its end ("back"), and each run of corrected
-	///     readings - those closer together than a notice stays up are one notice. Never across a gap between files.
+	///     Every notice over the frames: each stretch without a fix of at least GpsNoticeMinSeconds (searching before a file's
+	///     first one - the recording's start or after a stop - lost otherwise; a paused timer is no loss) and its end ("back"), each pause just as long
+	///     and its end ("resumed"), and each run of corrected readings - those closer together than a notice stays up are one
+	///     notice. A loss and corrections never run across a gap between files.
 	/// </summary>
-	internal static GpsAlerts FindGpsAlerts(IReadOnlyList<DerivedFrame> frames)
+	internal static GpsAlerts FindGpsAlerts(IReadOnlyList<DerivedFrame> frames, double showSeconds = GpsShowSecondsDefault)
 	{
 		List<GpsAlertEvent> events = [];
-		int lossStart = -1, correctedStart = -1, lastCorrected = -1;
+		int lossStart = -1, pauseStart = -1, correctedStart = -1, lastCorrected = -1;
 		bool hadFix = false;
 		GpsCorrection what = GpsCorrection.None;
 		for (int i = 0; i <= frames.Count; i++)
 		{
 			TelemetryFrame? raw = i < frames.Count ? frames[i].Raw : null;
-			bool newFile = raw is { StartsAfterGap: true };
+			bool newFile = raw is { StartsAfterGap: true, GapWithinRecording: false };
 
-			if (lossStart >= 0 && (raw is null || raw.HasGpsFix || newFile))
+			if (pauseStart >= 0 && raw is not { TimerPaused: true })
+			{
+				TelemetryFrame first = frames[pauseStart].Raw, until = raw ?? frames[^1].Raw;
+				double lasted = until.RecordingTimeSeconds - first.RecordingTimeSeconds;
+				if (lasted >= GpsNoticeMinSeconds)
+				{
+					events.Add(new GpsAlertEvent(GpsNotice.Paused, first.SampleTimeSeconds, until.SampleTimeSeconds, first.RecordingTimeSeconds, 0, GpsCorrection.None));
+					if (raw is not null)
+						events.Add(new GpsAlertEvent(GpsNotice.Resumed, until.SampleTimeSeconds, until.SampleTimeSeconds + showSeconds, 0, lasted, GpsCorrection.None));
+				}
+
+				pauseStart = -1;
+			}
+
+			if (lossStart >= 0 && (raw is null || raw.HasGpsFix || raw.TimerPaused || newFile))
 			{
 				TelemetryFrame first = frames[lossStart].Raw, until = raw ?? frames[^1].Raw;
 				double lasted = until.RecordingTimeSeconds - first.RecordingTimeSeconds;
-				if (lasted >= GpsLossMinSeconds)
+				if (lasted >= GpsNoticeMinSeconds)
 				{
 					events.Add(new GpsAlertEvent(hadFix ? GpsNotice.Lost : GpsNotice.Searching, first.SampleTimeSeconds, until.SampleTimeSeconds,
 						first.RecordingTimeSeconds, 0, GpsCorrection.None));
 					if (raw is { HasGpsFix: true } && !newFile)
 					{
-						events.Add(new GpsAlertEvent(hadFix ? GpsNotice.Back : GpsNotice.Found, raw.SampleTimeSeconds, raw.SampleTimeSeconds + GpsBackSeconds,
+						events.Add(new GpsAlertEvent(hadFix ? GpsNotice.Back : GpsNotice.Found, raw.SampleTimeSeconds, raw.SampleTimeSeconds + showSeconds,
 							0, lasted, GpsCorrection.None));
 					}
 				}
@@ -298,7 +351,7 @@ public sealed partial class OverlayRenderer
 
 			if (correctedStart >= 0 && (raw is null || raw.GpsCorrected == GpsCorrection.None || newFile))
 			{
-				double start = frames[correctedStart].Raw.SampleTimeSeconds, end = frames[i - 1].Raw.SampleTimeSeconds + GpsCorrectedSeconds;
+				double start = frames[correctedStart].Raw.SampleTimeSeconds, end = frames[i - 1].Raw.SampleTimeSeconds + showSeconds;
 				// Merged only with the notice still up and nothing else since, so a loss in between keeps its place.
 				if (lastCorrected >= 0 && lastCorrected == events.Count - 1 && start <= events[lastCorrected].End)
 				{
@@ -322,7 +375,8 @@ public sealed partial class OverlayRenderer
 				lastCorrected = -1;
 			}
 
-			if (!raw.HasGpsFix && lossStart < 0) lossStart = i;
+			if (!raw.HasGpsFix && !raw.TimerPaused && lossStart < 0) lossStart = i;
+			if (raw is { HasGpsFix: false, TimerPaused: true } && pauseStart < 0) pauseStart = i;
 			if (raw.HasGpsFix) hadFix = true;
 			if (raw.GpsCorrected != GpsCorrection.None)
 			{
@@ -339,6 +393,6 @@ public sealed partial class OverlayRenderer
 			else shown.Add((alert.Start, alert.End));
 		}
 
-		return new GpsAlerts(events, shown);
+		return new GpsAlerts(events, shown, showSeconds);
 	}
 }

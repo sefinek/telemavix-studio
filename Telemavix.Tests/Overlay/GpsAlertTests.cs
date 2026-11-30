@@ -24,13 +24,13 @@ public sealed class GpsAlertTests
 		];
 	}
 
-	/// <summary>10 s: no fix from 4 s to 5.5 s, the readings at 6 s corrected.</summary>
+	/// <summary>20 s: no fix from 4 s to 7.5 s, the readings at 8 s corrected.</summary>
 	private static List<DerivedFrame> LossAndCorrection()
 	{
-		return Frames(10, f => f with
+		return Frames(20, f => f with
 		{
-			HasGpsFix = f.SampleTimeSeconds is < 4 or >= 5.5,
-			GpsCorrected = f.SampleTimeSeconds is >= 6 and < 6.2 ? GpsCorrection.Position : GpsCorrection.None
+			HasGpsFix = f.SampleTimeSeconds is < 4 or >= 7.5,
+			GpsCorrected = f.SampleTimeSeconds is >= 8 and < 8.2 ? GpsCorrection.Position : GpsCorrection.None
 		});
 	}
 
@@ -54,8 +54,8 @@ public sealed class GpsAlertTests
 	public void Shown_WhileLost_AndWhenItsBack_AndAfterACorrection()
 	{
 		Assert.IsTrue(DrawnPixels(4.5) > 10_000, "the signal lost");
-		Assert.IsTrue(DrawnPixels(5.8) > 10_000, "back, for a moment");
-		Assert.IsTrue(DrawnPixels(6.5) > 10_000, "a reading corrected");
+		Assert.IsTrue(DrawnPixels(7.8) > 10_000, "back, for a moment");
+		Assert.IsTrue(DrawnPixels(8.5) > 10_000, "a reading corrected");
 	}
 
 	[TestMethod]
@@ -74,15 +74,49 @@ public sealed class GpsAlertTests
 	public void Nothing_WhileTheGpsIsFine()
 	{
 		Assert.AreEqual(0, DrawnPixels(2));
-		Assert.AreEqual(0, DrawnPixels(9.9));
+		Assert.AreEqual(0, DrawnPixels(15));
 	}
 
 	[TestMethod]
 	public void ShortDropout_SaysNothing()
 	{
-		List<DerivedFrame> frames = Frames(10, f => f with { HasGpsFix = f.SampleTimeSeconds is < 4 or >= 4 + GpsLossMinSeconds / 2 });
+		List<DerivedFrame> frames = Frames(10, f => f with { HasGpsFix = f.SampleTimeSeconds is < 4 or >= 4 + GpsNoticeMinSeconds / 2 });
 
 		Assert.AreEqual(0, FindGpsAlerts(frames).Events.Count);
+	}
+
+	[TestMethod]
+	public void APause_SaysItIsPausedAndThenResumed_NotThatTheSignalWasLost()
+	{
+		List<DerivedFrame> frames = Frames(12, f => f.SampleTimeSeconds is >= 3 and < 8 ? f with { HasGpsFix = false, TimerPaused = true } : f);
+
+		List<GpsAlertEvent> events = FindGpsAlerts(frames).Events;
+
+		CollectionAssert.AreEqual(new[] { GpsNotice.Paused, GpsNotice.Resumed }, events.Select(e => e.Notice).ToArray());
+		Assert.AreEqual(3, events[0].Start, 1e-9);
+		Assert.AreEqual(8, events[0].End, 1e-9);
+		Assert.AreEqual(5, events[1].Lasted, 1e-9);
+	}
+
+	[TestMethod]
+	public void AShortPause_SaysNothing()
+	{
+		List<DerivedFrame> frames = Frames(10, f => f.SampleTimeSeconds is >= 3 and < 4 ? f with { HasGpsFix = false, TimerPaused = true } : f);
+
+		Assert.AreEqual(0, FindGpsAlerts(frames).Events.Count);
+	}
+
+	[TestMethod]
+	public void ALossWithinATrack_SaysTheSignalCameBack_ThoughTheRouteRestartsThere()
+	{
+		List<DerivedFrame> frames = Frames(10, f => f with
+		{
+			HasGpsFix = f.SampleTimeSeconds is < 4 or >= 8,
+			StartsAfterGap = f.FrameNumber == (int)(8 * Hz),
+			GapWithinRecording = f.FrameNumber == (int)(8 * Hz)
+		});
+
+		CollectionAssert.AreEqual(new[] { GpsNotice.Lost, GpsNotice.Back }, FindGpsAlerts(frames).Events.Select(e => e.Notice).ToArray());
 	}
 
 	[TestMethod]
@@ -108,16 +142,27 @@ public sealed class GpsAlertTests
 	[TestMethod]
 	public void EachFile_SearchesForItsFirstFix_AndALossBeforeAStopIsNotBack()
 	{
-		// File 1: no fix until 2 s, lost from 4.5 s to its end at 6 s. File 2, after a stop: no fix until 8 s.
-		List<DerivedFrame> frames = Frames(10, f => f with
+		// File 1: no fix until 4 s, lost from 8 s to its end at 12 s. File 2, after a stop: no fix until 16 s.
+		List<DerivedFrame> frames = Frames(20, f => f with
 		{
-			HasGpsFix = f.SampleTimeSeconds is >= 2 and < 4.5 or >= 8,
-			StartsAfterGap = f.FrameNumber == (int)(6 * Hz)
+			HasGpsFix = f.SampleTimeSeconds is >= 4 and < 8 or >= 16,
+			StartsAfterGap = f.FrameNumber == (int)(12 * Hz)
 		});
 
 		GpsNotice[] notices = [.. FindGpsAlerts(frames).Events.Select(e => e.Notice)];
 
 		CollectionAssert.AreEqual(new[] { GpsNotice.Searching, GpsNotice.Found, GpsNotice.Lost, GpsNotice.Searching, GpsNotice.Found }, notices);
+	}
+
+	[TestMethod]
+	[DataRow(GpsShowSecondsDefault)]
+	[DataRow(GpsShowSecondsMax)]
+	public void ANoticeOfWhatHappened_StaysUpForTheWidgetsTime_ALossForAsLongAsItLasts(double seconds)
+	{
+		List<GpsAlertEvent> events = FindGpsAlerts(LossAndCorrection(), seconds).Events;
+
+		Assert.AreEqual(3.5, events[0].End - events[0].Start, 0.11);
+		Assert.AreEqual(seconds, events[1].End - events[1].Start, 1e-9);
 	}
 
 	[TestMethod]

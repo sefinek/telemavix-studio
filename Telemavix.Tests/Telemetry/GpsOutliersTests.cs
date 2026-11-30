@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Telemavix.Core;
 using Telemavix.Core.Cameras;
 using Telemavix.Core.Ffmpeg;
@@ -125,28 +124,14 @@ public sealed class GpsOutliersTests
 	}
 
 	[TestMethod]
-	public void LongRunOfBadSpeeds_IsRepairedInLinearTime()
+	[DataRow(10, 200)]
+	[DataRow(250, 250)]
+	public void NoSpeedIsTooHighByItself_OnceItLasts(double before, double after)
 	{
-		List<TelemetryFrame> frames = Ride(1500, _ => 10);
-		for (int i = 1; i < frames.Count; i++) frames[i] = frames[i] with { GpsSpeedMs = 200 };
+		List<TelemetryFrame> frames = Ride(10, _ => before);
+		for (int i = 40; i < frames.Count; i++) frames[i] = frames[i] with { GpsSpeedMs = after };
 
-		var watch = Stopwatch.StartNew();
-		IReadOnlyList<TelemetryFrame> repaired = GpsOutliers.Repair(frames);
-		watch.Stop();
-
-		Assert.IsTrue(repaired.Skip(1).All(f => f.GpsSpeedMs == 10), "held at the last good reading");
-		Assert.IsTrue(watch.ElapsedMilliseconds < 2000, $"{frames.Count} frames took {watch.ElapsedMilliseconds} ms");
-	}
-
-	[TestMethod]
-	public void SpeedAboveAnyVehicle_IsAlwaysASpike()
-	{
-		List<TelemetryFrame> frames = Ride(10, _ => 10);
-		for (int i = 40; i < frames.Count; i++) frames[i] = frames[i] with { GpsSpeedMs = 500 };
-
-		IReadOnlyList<TelemetryFrame> repaired = GpsOutliers.Repair(frames);
-
-		Assert.IsTrue(repaired.All(f => f.GpsSpeedMs == 10), "however long it lasts");
+		Assert.AreEqual(after, GpsOutliers.Repair(frames)[^1].GpsSpeedMs!.Value, 1e-9);
 	}
 
 	[TestMethod]

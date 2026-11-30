@@ -1,9 +1,11 @@
+using Telemavix.Tracks;
+
 namespace Telemavix.Core.Telemetry;
 
 /// <summary>
 ///     Running statistics up to each frame (the TripStat widget shows the value so far, the route intro the last frame's),
 ///     computed once per set of frames. Nothing is counted across a cut or a gap between files (StartsAfterCut).
-///     Elevation gain/loss use a ClimbThresholdMeters hysteresis instead of summing every altitude change: GPS altitude
+///     Elevation gain/loss use ClimbCounter's hysteresis instead of summing every altitude change: GPS altitude
 ///     wanders by a metre or two, and on 6 real Osmo Action 6 rides the plain sum reported 3-10x the whole ride's
 ///     altitude range on flat ground (28 m of climbing inside a 3 m range), while with 3 m gain - loss matched the net
 ///     change within 2 m.
@@ -13,7 +15,6 @@ namespace Telemavix.Core.Telemetry;
 public sealed class TripStats
 {
 	public const double MovingThresholdKmh = 3;
-	internal const double ClimbThresholdMeters = 3;
 
 	private readonly double[] _maxSpeedKmh;
 	private readonly double[] _movingSeconds;
@@ -39,8 +40,8 @@ public sealed class TripStats
 		var stats = new TripStats(frames.Count);
 		if (frames.Count == 0) return stats;
 
-		double maxSpeed = 0, moving = 0, gain = 0, loss = 0, maxHeight = 0, maxHomeDistance = 0;
-		double anchor = frames[0].Raw.AltitudeMeters;
+		double maxSpeed = 0, moving = 0, maxHeight = 0, maxHomeDistance = 0;
+		var climb = new ClimbCounter();
 
 		for (int i = 0; i < frames.Count; i++)
 		{
@@ -50,32 +51,16 @@ public sealed class TripStats
 			if (frame.Raw.HeightAboveHomeMeters is { } height && double.IsFinite(height)) maxHeight = Math.Max(maxHeight, height);
 			if (frame.Raw.DistanceFromHomeMeters is { } away && double.IsFinite(away)) maxHomeDistance = Math.Max(maxHomeDistance, away);
 
-			if (i > 0 && frame.StartsAfterCut)
-			{
-				anchor = frame.Raw.AltitudeMeters;
-			}
-			else if (i > 0)
-			{
-				if (frame.SpeedKmh >= MovingThresholdKmh)
-					moving += Math.Max(frame.Raw.SampleTimeSeconds - frames[i - 1].Raw.SampleTimeSeconds, 0);
+			if (frame.StartsAfterCut) climb.Restart();
+			else if (i > 0 && frame.SpeedKmh >= MovingThresholdKmh)
+				moving += Math.Max(frame.Raw.SampleTimeSeconds - frames[i - 1].Raw.SampleTimeSeconds, 0);
 
-				double change = frame.Raw.AltitudeMeters - anchor;
-				if (change >= ClimbThresholdMeters)
-				{
-					gain += change;
-					anchor = frame.Raw.AltitudeMeters;
-				}
-				else if (change <= -ClimbThresholdMeters)
-				{
-					loss -= change;
-					anchor = frame.Raw.AltitudeMeters;
-				}
-			}
+			climb.Add(frame.Raw.AltitudeMeters);
 
 			stats._maxSpeedKmh[i] = maxSpeed;
 			stats._movingSeconds[i] = moving;
-			stats._gainMeters[i] = gain;
-			stats._lossMeters[i] = loss;
+			stats._gainMeters[i] = climb.AscentMeters;
+			stats._lossMeters[i] = climb.DescentMeters;
 			stats._distanceMeters[i] = frame.CumulativeDistanceMeters;
 			stats._maxHeightMeters[i] = maxHeight;
 			stats._maxHomeDistanceMeters[i] = maxHomeDistance;

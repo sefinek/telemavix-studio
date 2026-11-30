@@ -73,7 +73,8 @@ public static class ExternalTrackMerge
 				(double lat, double lon, double altitude, _) = fill.Apply(null, null, null);
 				result.Add(merged with
 				{
-					Latitude = lat, Longitude = lon, AltitudeMeters = altitude, HasGpsFix = false, GpsSpeedMs = null, GpsTimestamp = utc
+					Latitude = lat, Longitude = lon, AltitudeMeters = altitude, HasGpsFix = false, GpsSpeedMs = null, GpsTimestamp = utc,
+					TimerPaused = sample.State == ExternalTrackState.Paused
 				});
 				continue;
 			}

@@ -39,6 +39,13 @@ public static class GpxWriter
 		{
 			writer.WriteStartElement("metadata");
 			writer.WriteElementString("time", Timestamp(track.Points[0].Utc));
+			if (track.TimeSource is { } source)
+			{
+				writer.WriteStartElement("extensions");
+				writer.WriteElementString(TrackFields.Gpx.Prefix, TrackFields.Gpx.TimeSource, TrackFields.Gpx.Namespace, source.ToString());
+				writer.WriteEndElement();
+			}
+
 			writer.WriteEndElement();
 		}
 

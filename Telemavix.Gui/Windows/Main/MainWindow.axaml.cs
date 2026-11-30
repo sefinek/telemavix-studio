@@ -81,7 +81,7 @@ public partial class MainWindow : Window
 	private FileSummary? _summary;
 	// MeasuredSpeeds' result for this summary and GPS smoothing - the whole recording is processed for it.
 	private (FileSummary Summary, bool SmoothGps, MeasuredSpeeds Speeds)? _measuredSpeeds;
-	private (FileSummary Summary, IReadOnlyList<GpsAnomaly> Anomalies, IReadOnlyList<(double Start, double End)> LossRanges)? _gpsFindings;
+	private (FileSummary Summary, IReadOnlyList<GpsAnomaly> Anomalies, GpsGaps Gaps)? _gpsFindings;
 	// The input set SupportNotice was last shown for (ShowSupportNoticeAsync).
 	private string? _supportNoticeShownFor;
 	private string? _proxyNoticeShownFor;

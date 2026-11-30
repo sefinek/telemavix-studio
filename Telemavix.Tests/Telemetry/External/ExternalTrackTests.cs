@@ -35,6 +35,19 @@ public sealed class ExternalTrackTests
 	}
 
 	[TestMethod]
+	public void ASampleAtTheMomentOfAFix_DoesNotHideTheFixesReading()
+	{
+		ExternalTrackPoint[] fixes = [.. Walk(T0, 60, 1.5).Select(p => p with { Phone = new PhoneReading(AccuracyMeters: 4) })];
+		var track = new ExternalTrack(fixes, phoneSamples: fixes.Select(p => new ExternalPhoneSample(p.Utc, new PhoneReading(PressureHectopascals: 1000))));
+
+		foreach (ExternalTrackPoint fix in fixes)
+		{
+			Assert.AreEqual(4, track.PhoneAt(fix.Utc)!.AccuracyMeters);
+			Assert.AreEqual(4, track.PhoneAt(fix.Utc.AddSeconds(0.5))!.AccuracyMeters);
+		}
+	}
+
+	[TestMethod]
 	public void AMissedSecondOfASteadyOneHertzTrack_IsALoss()
 	{
 		var track = new ExternalTrack(Walk(T0, 300, 5).Where(p => p.Utc != T0.AddSeconds(100)));

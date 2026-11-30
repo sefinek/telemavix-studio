@@ -79,7 +79,7 @@ public static class ExternalTrackPreview
 		for (int i = 1; i < merged.Count; i++)
 		{
 			if (merged[i].HasGpsFix && !merged[i - 1].HasGpsFix)
-				merged[i] = merged[i] with { StartsAfterGap = true };
+				merged[i] = merged[i] with { StartsAfterGap = true, GapWithinRecording = true };
 		}
 
 		ct.ThrowIfCancellationRequested();

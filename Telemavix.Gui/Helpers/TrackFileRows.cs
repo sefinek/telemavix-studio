@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Telemavix.Core;
 using Telemavix.Core.Telemetry;
 using Telemavix.Core.Telemetry.External;
+using Telemavix.Tracks;
 
 namespace Telemavix.Gui;
 
@@ -31,6 +32,14 @@ internal static class TrackFileRows
 
 		DateTime start = track.StartUtc.ToLocalFromUtc(), end = track.EndUtc.ToLocalFromUtc();
 		Add(Strings.TrackFile_Recorded, $"{start:yyyy-MM-dd HH:mm:ss} - {(end.Date == start.Date ? end.ToString("HH:mm:ss", culture) : end.ToString("yyyy-MM-dd HH:mm:ss", culture))}");
+		Add(Strings.TrackFile_TimeSource, track.TimeSource switch
+		{
+			TrackTimeSource.Satellites => Strings.TrackFile_Time_Satellites,
+			TrackTimeSource.SystemGnss => Strings.TrackFile_Time_SystemGnss,
+			TrackTimeSource.Network => Strings.TrackFile_Time_Network,
+			TrackTimeSource.Phone => Strings.TrackFile_Time_Phone,
+			_ => null
+		});
 		Add(Strings.TrackFile_Utc, $"{track.StartUtc:yyyy-MM-dd HH:mm:ss} - {track.EndUtc:HH:mm:ss}");
 		Add(Strings.TrackFile_Points, string.Format(culture, Strings.TrackFile_PointsValue, track.Points.Count, Clock(track.EndUtc - track.StartUtc),
 			string.Format(culture, Strings.TrackFile_Interval, track.MedianIntervalSeconds)));

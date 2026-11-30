@@ -27,6 +27,12 @@ public static class TrackFields
 		public const string Bearing = "bearing";
 		public const string CellLevel = "cell_level";
 		public const string CellDbm = "cell_dbm";
+
+		/// <summary>Milliseconds to add to a record's or a timer event's whole-second timestamp (-500 to 500).</summary>
+		public const string TimeOffsetMilliseconds = "time_offset_ms";
+
+		/// <summary>The session's TrackTimeSource, as its number.</summary>
+		public const string TimeSource = "time_source";
 	}
 
 	/// <summary>The GPX extension namespace and the local names of its elements.</summary>
@@ -46,5 +52,8 @@ public static class TrackFields
 		public const string Light = "light";
 		public const string CellLevel = "cellLevel";
 		public const string CellDbm = "cellDbm";
+
+		/// <summary>In metadata's extensions: the TrackTimeSource by name.</summary>
+		public const string TimeSource = "timeSource";
 	}
 }

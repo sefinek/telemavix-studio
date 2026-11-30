@@ -49,8 +49,27 @@ public sealed record PhoneSample(DateTime Utc, PhoneTelemetry Phone);
 /// <summary>A stretch of time the timer was stopped (manual pause or auto-pause).</summary>
 public readonly record struct TrackPause(DateTime FromUtc, DateTime ToUtc);
 
-public sealed class Track(IReadOnlyList<TrackPoint> points, IReadOnlyList<TrackPause>? pauses = null, string? name = null, IReadOnlyList<PhoneSample>? samples = null)
+/// <summary>Where the dates of a track's times came from, from the least to the most trustworthy.</summary>
+public enum TrackTimeSource
 {
+	/// <summary>The phone's own clock, as set by its user or system.</summary>
+	Phone,
+
+	/// <summary>Network time the system keeps.</summary>
+	Network,
+
+	/// <summary>Satellite time the system kept from an earlier fix.</summary>
+	SystemGnss,
+
+	/// <summary>The satellite fixes of the receiver.</summary>
+	Satellites
+}
+
+public sealed class Track(IReadOnlyList<TrackPoint> points, IReadOnlyList<TrackPause>? pauses = null, string? name = null, IReadOnlyList<PhoneSample>? samples = null, TrackTimeSource? timeSource = null)
+{
+	/// <summary>Null when the producer does not say.</summary>
+	public TrackTimeSource? TimeSource { get; } = timeSource;
+
 	public IReadOnlyList<PhoneSample> Samples { get; } = samples ?? [];
 	public IReadOnlyList<TrackPoint> Points { get; } = points;
 	public IReadOnlyList<TrackPause> Pauses { get; } = pauses ?? [];

@@ -1,3 +1,5 @@
+using Telemavix.Tracks;
+
 namespace Telemavix.Core.Telemetry.External;
 
 /// <summary>One fix of a track recorded by another device (a bike computer, a watch): UTC time, position, altitude and speed where it has them.</summary>
@@ -95,8 +97,9 @@ public sealed class ExternalTrack
 		ExternalTrackHome? home = null, IEnumerable<ExternalDroneBatteryReading>? droneBatteries = null, IEnumerable<ExternalTrackEvent>? events = null,
 		IEnumerable<ExternalDroneSignalReading>? droneSignals = null, string? deviceName = null, IEnumerable<ExternalDroneSticksReading>? droneSticks = null,
 		IEnumerable<ExternalPhoneSample>? phoneSamples = null, double? minGapSeconds = null, bool cadenceInSteps = false, int? maxHeartRateBpm = null, string? manufacturer = null,
-		TrackCreator? creator = null)
+		TrackCreator? creator = null, TrackTimeSource? timeSource = null)
 	{
+		TimeSource = timeSource;
 		Manufacturer = manufacturer;
 		Creator = creator;
 		CadenceInSteps = cadenceInSteps;
@@ -127,8 +130,12 @@ public sealed class ExternalTrack
 		bool steady = MedianIntervalSeconds >= MinSteadyIntervalSeconds && intervals.Count(i => Math.Abs(i - MedianIntervalSeconds) <= SteadyTolerance * MedianIntervalSeconds) >= SteadyShare * intervals.Length;
 		_lostStepSeconds = steady ? Math.Min(GapSeconds, LostStepIntervals * MedianIntervalSeconds) : GapSeconds;
 
-		_withoutPosition = [.. (phoneSamples ?? []).Where(s => !s.Reading.IsEmpty).Select(s => s.Utc).Order()];
-		_phone = [.. sorted.Where(p => p.Phone is not null).Select(p => (p.Utc, p.Phone!)), .. (phoneSamples ?? []).Where(s => !s.Reading.IsEmpty).Select(s => (s.Utc, s.Reading))];
+		// A sample at the moment of a fix says nothing the fix doesn't, and has no accuracy: left beside it, which of the two PhoneAt gave was down to chance.
+		// Earlier Telemavix GPS builds wrote thousands of them.
+		HashSet<DateTime> fixedAt = [.. sorted.Where(p => p.Phone is not null).Select(p => p.Utc)];
+		ExternalPhoneSample[] samples = [.. (phoneSamples ?? []).Where(s => !s.Reading.IsEmpty && !fixedAt.Contains(s.Utc))];
+		_withoutPosition = [.. samples.Select(s => s.Utc).Order()];
+		_phone = [.. sorted.Where(p => p.Phone is not null).Select(p => (p.Utc, p.Phone!)), .. samples.Select(s => (s.Utc, s.Reading))];
 		_phone.Sort(static (a, b) => a.Utc.CompareTo(b.Utc));
 		PhoneStaleSeconds = _phone.Count < 2
 			? MinGapSeconds
@@ -143,6 +150,9 @@ public sealed class ExternalTrack
 
 	/// <summary>The program the file says it was written by; null when it doesn't say (see TrackCreator).</summary>
 	public TrackCreator? Creator { get; }
+
+	/// <summary>Where the dates of the track's times came from (Telemavix GPS says); null when the file doesn't.</summary>
+	public TrackTimeSource? TimeSource { get; }
 
 	/// <summary>Every phone reading of the track, from a fix or from a moment with none, in time order.</summary>
 	public IEnumerable<PhoneReading> PhoneReadings => _phone.Select(p => p.Reading);
@@ -285,7 +295,7 @@ public sealed class ExternalTrack
 		if (utc == from.Utc) return FixAt(cursor);
 		if (utc == to.Utc) return FixAt(cursor + 1);
 		double span = (to.Utc - from.Utc).TotalSeconds;
-		bool paused = Pauses.Any(p => p.FromUtc < utc && utc < p.ToUtc);
+		bool paused = Pauses.Any(p => PausedFrom(p) < utc && utc < PausedTo(p));
 		if (!Connected(from, to))
 			return new ExternalTrackSample(paused ? ExternalTrackState.Paused : ExternalTrackState.Lost, from.Latitude, from.Longitude, from.AltitudeMeters, null);
 		double fraction = Math.Clamp((utc - from.Utc).TotalSeconds / span, 0, 1);
@@ -345,6 +355,11 @@ public sealed class ExternalTrack
 		return index < _withoutPosition.Length && _withoutPosition[index] < to;
 	}
 
+	// A pause rarely starts and ends exactly on a fix: the device's timer runs on its own clock and stops a moment after the last fix. Within a stretch without a fix,
+	// what lies this close to a pause belongs to it, so its edges aren't shown as short losses of the signal.
+	private DateTime PausedFrom(ExternalTrackPause pause) => pause.FromUtc.AddSeconds(-GapSeconds);
+	private DateTime PausedTo(ExternalTrackPause pause) => pause.ToUtc.AddSeconds(GapSeconds);
+
 	/// <summary>The time the track has no fix for that isn't a pause: what the timelines mark as a loss of the GPS signal.</summary>
 	public TimeSpan TimeWithoutFix()
 	{
@@ -352,7 +367,17 @@ public sealed class ExternalTrack
 		for (int i = 1; i < Points.Count; i++)
 		{
 			ExternalTrackPoint from = Points[i - 1], to = Points[i];
-			if (!Connected(from, to) && !Pauses.Any(p => p.FromUtc < to.Utc && p.ToUtc > from.Utc)) lost += to.Utc - from.Utc;
+			if (Connected(from, to)) continue;
+
+			TimeSpan paused = TimeSpan.Zero;
+			foreach (ExternalTrackPause pause in Pauses)
+			{
+				DateTime start = PausedFrom(pause) > from.Utc ? PausedFrom(pause) : from.Utc;
+				DateTime end = PausedTo(pause) < to.Utc ? PausedTo(pause) : to.Utc;
+				if (end > start) paused += end - start;
+			}
+
+			if (paused < to.Utc - from.Utc) lost += to.Utc - from.Utc - paused;
 		}
 
 		return lost;

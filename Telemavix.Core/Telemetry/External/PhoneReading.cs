@@ -20,6 +20,9 @@ public sealed record PhoneReading(
 	int? CellSignalDbm = null,
 	int? Satellites = null)
 {
+	/// <summary>The bars of a track, 0 to 4. Rides of earlier Telemavix GPS builds carry 5 from phones that count that far (Huawei), which is full bars; anything else is no reading.</summary>
+	internal static int? CellBarsOf(double? level) => level is >= 0 and <= 5 ? (int)Math.Min(level.Value, 4) : null;
+
 	public bool IsEmpty => Satellites is null && AccuracyMeters is null && BearingDegrees is null && PressureHectopascals is null && BatteryTemperatureCelsius is null && IsCharging is null &&
 	                       Acceleration is null && AngularVelocity is null && LightLux is null && CellSignalLevel is null && CellSignalDbm is null;
 }

@@ -623,6 +623,18 @@
   <data name="Overlay_GpsFound" xml:space="preserve">
     <value>GPS fix acquired</value>
   </data>
+  <data name="Overlay_GpsPaused" xml:space="preserve">
+    <value>Recording paused</value>
+  </data>
+  <data name="Overlay_GpsPausedDetail" xml:space="preserve">
+    <value>Paused for {time}</value>
+  </data>
+  <data name="Overlay_GpsResumed" xml:space="preserve">
+    <value>Recording resumed</value>
+  </data>
+  <data name="Overlay_GpsResumedDetail" xml:space="preserve">
+    <value>After a {time} pause</value>
+  </data>
   <data name="Overlay_GpsBack" xml:space="preserve">
     <value>GPS signal back</value>
   </data>

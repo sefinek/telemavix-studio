@@ -4126,6 +4126,9 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
   <data name="Benchmark_SkippedByUser" xml:space="preserve">
     <value>at your request</value>
   </data>
+  <data name="Timeline_PauseTip" xml:space="preserve">
+    <value>Recording paused: {0} - {1}. The position is held here, and speed, the route and distance aren't counted.</value>
+  </data>
   <data name="Timeline_GpsLossTip" xml:space="preserve">
     <value>No GPS signal: {0} - {1}. The position is held here, and speed, the route and distance aren't counted.</value>
   </data>
@@ -4250,10 +4253,13 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
     <value>Alert</value>
   </data>
   <data name="GpsAlert_Hint" xml:space="preserve">
-    <value>Appears when searching for the first GPS signal, when the signal is lost for at least a second (showing how long), when it returns, or after an incorrect position or speed reading is corrected. It disappears shortly afterward. To see it in the preview, scrub to a GPS issue marked in yellow or orange on the timeline.</value>
+    <value>Appears when searching for the first GPS signal, when the signal is lost for at least 3 seconds (showing how long), when it returns, when a track's recording is paused and resumed, or after an incorrect position or speed reading is corrected. The rest of the time it is hidden. To see it in the preview, scrub to an event marked in yellow, orange or gray (pause) on the timeline.</value>
   </data>
   <data name="GpsAlert_TimingHint" xml:space="preserve">
-    <value>The alert's display time depends on GPS events, such as signal loss, signal recovery or a corrected reading. The app sets it automatically.</value>
+    <value>The alert's display time depends on events such as signal loss, signal recovery, a paused recording or a corrected reading. The app sets it automatically. A signal loss or a pause (3 s or longer) stays up for as long as it lasts, the other notices for the time set above.</value>
+  </data>
+  <data name="GpsAlert_Duration" xml:space="preserve">
+    <value>Time on screen (s)</value>
   </data>
   <data name="GpsAlert_Message" xml:space="preserve">
     <value>Message</value>
@@ -4265,7 +4271,7 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
     <value>Second line</value>
   </data>
   <data name="GpsAlert_TextsHint" xml:space="preserve">
-    <value>Leave a field empty to use the default text in the app's language. {time} in the second line is replaced with the duration of signal loss or the time spent waiting for a signal.</value>
+    <value>The fields hold the default text in the app's language, ready to be changed. An emptied field goes back to the default. {time} in the second line is replaced with the duration of the signal loss, the wait for a signal or the pause.</value>
   </data>
   <data name="GpsAlert_MessageSearching" xml:space="preserve">
     <value>Searching for a signal</value>
@@ -4275,6 +4281,12 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
   </data>
   <data name="GpsAlert_MessageFound" xml:space="preserve">
     <value>First fix</value>
+  </data>
+  <data name="GpsAlert_MessagePaused" xml:space="preserve">
+    <value>Recording paused</value>
+  </data>
+  <data name="GpsAlert_MessageResumed" xml:space="preserve">
+    <value>Recording resumed</value>
   </data>
   <data name="GpsAlert_MessageBack" xml:space="preserve">
     <value>Signal back</value>
@@ -5762,6 +5774,21 @@ GPS points: {2} · timer pauses: {3}</value>
   </data>
   <data name="TrackFile_System" xml:space="preserve">
     <value>Phone system</value>
+  </data>
+  <data name="TrackFile_TimeSource" xml:space="preserve">
+    <value>Time from</value>
+  </data>
+  <data name="TrackFile_Time_Satellites" xml:space="preserve">
+    <value>Satellites</value>
+  </data>
+  <data name="TrackFile_Time_SystemGnss" xml:space="preserve">
+    <value>Satellite time kept by the system</value>
+  </data>
+  <data name="TrackFile_Time_Network" xml:space="preserve">
+    <value>Network time</value>
+  </data>
+  <data name="TrackFile_Time_Phone" xml:space="preserve">
+    <value>The phone's clock - it may not match the video</value>
   </data>
   <data name="TrackFile_Pauses" xml:space="preserve">
     <value>Pauses</value>

@@ -126,15 +126,15 @@ public partial class MainWindow
 		OverlaySettings settings = OverlaySettingsStore.Load();
 		try
 		{
-			(ExternalTrackPlayback playback, IReadOnlyList<GpsAnomaly> anomalies, IReadOnlyList<(double Start, double End)> lossRanges) = await Task.Run(() =>
+			(ExternalTrackPlayback playback, IReadOnlyList<GpsAnomaly> anomalies, GpsGaps gaps) = await Task.Run(() =>
 			{
 				ExternalTrackPlayback prepared = ExternalTrackPreview.Prepare(context.Track, context.Sync, summary.TotalFrameCount / summary.Video.Fps, settings);
 				return (prepared, (IReadOnlyList<GpsAnomaly>)TelemetryProcessor.FindGpsAnomalies(prepared.RawFrames),
-					(IReadOnlyList<(double Start, double End)>)TelemetryProcessor.FindGpsLossRanges(prepared.RawFrames));
+					TelemetryProcessor.FindGpsGaps(prepared.RawFrames));
 			});
 			if (generation != _fullTelemetryGeneration || _summary != summary || _phase != UiPhase.SummaryReady) return;
 			var position = TimeSpan.FromSeconds(Math.Clamp((context.Sync.At(_previewPosition.TotalSeconds) - context.Track.StartUtc).TotalSeconds, 0, playback.DurationSeconds));
-			await ShowFullTelemetryAsync(summary, playback, anomalies, lossRanges, position);
+			await ShowFullTelemetryAsync(summary, playback, anomalies, gaps, position);
 		}
 		catch (Exception ex)
 		{
@@ -146,7 +146,7 @@ public partial class MainWindow
 	}
 
 	private async Task ShowFullTelemetryAsync(FileSummary summary, ExternalTrackPlayback playback, IReadOnlyList<GpsAnomaly> anomalies,
-		IReadOnlyList<(double Start, double End)> lossRanges, TimeSpan position)
+		GpsGaps gaps, TimeSpan position)
 	{
 		_fullTelemetry = playback;
 		_fullTelemetryPosition = position;
@@ -167,7 +167,7 @@ public partial class MainWindow
 			timeline.FlightEvents = [.. playback.Track.Events.Select(e => new TimelineFlightEvent((e.Utc - playback.Track.StartUtc).TotalSeconds, e.Event))];
 		}
 
-		ShowGpsMarks(anomalies, lossRanges);
+		ShowGpsMarks(anomalies, gaps);
 		if (_trackOnly)
 		{
 			RefreshCutViews();
@@ -266,12 +266,12 @@ public partial class MainWindow
 				return;
 			}
 
-			(FileSummary summary, ExternalTrackPlayback playback, IReadOnlyList<GpsAnomaly> anomalies, IReadOnlyList<(double Start, double End)> lossRanges) =
+			(FileSummary summary, ExternalTrackPlayback playback, IReadOnlyList<GpsAnomaly> anomalies, GpsGaps gaps) =
 				await Task.Run(() =>
 				{
 					(FileSummary created, ExternalTrackPlayback prepared) = TrackOnlyRecording.Create(track, settings, format);
 					return (created, prepared, (IReadOnlyList<GpsAnomaly>)TelemetryProcessor.FindGpsAnomalies(prepared.RawFrames),
-						(IReadOnlyList<(double Start, double End)>)TelemetryProcessor.FindGpsLossRanges(prepared.RawFrames));
+						TelemetryProcessor.FindGpsGaps(prepared.RawFrames));
 				});
 
 			TrackBackdrop? backdrop = await Task.Run(() => TrackBackdrop.BuildAsync(playback.DerivedFrames, settings, format));
@@ -297,7 +297,7 @@ public partial class MainWindow
 			PreviewPlaceholder.IsVisible = false;
 			TransportPanel.IsEnabled = true;
 			foreach (PreviewTimeline timeline in Timelines) timeline.IsEnabled = true;
-			await ShowFullTelemetryAsync(summary, playback, anomalies, lossRanges, TimeSpan.Zero);
+			await ShowFullTelemetryAsync(summary, playback, anomalies, gaps, TimeSpan.Zero);
 			UpdatePreviewStatus();
 			AppendLog(string.Format(Strings.TrackOnly_Opened, Path.GetFileName(path)));
 		}

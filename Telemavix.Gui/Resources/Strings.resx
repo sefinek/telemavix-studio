@@ -4291,6 +4291,12 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
   <data name="GpsAlert_MessageBack" xml:space="preserve">
     <value>Signal back</value>
   </data>
+  <data name="GpsAlert_MessageTelemetryLost" xml:space="preserve">
+    <value>Telemetry problem</value>
+  </data>
+  <data name="GpsAlert_MessageTelemetryBack" xml:space="preserve">
+    <value>Telemetry back</value>
+  </data>
   <data name="GpsAlert_MessagePositionCorrected" xml:space="preserve">
     <value>Position corrected</value>
   </data>

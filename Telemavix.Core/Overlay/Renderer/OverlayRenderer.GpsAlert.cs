@@ -7,7 +7,7 @@ namespace Telemavix.Core.Overlay;
 
 /// <summary>
 ///     The GPS alert (GpsAlertElement): a panel that says what the GPS is doing while there's something to say - searching for
-///     a first fix, the signal lost (for how long, the position held), back (after how long), the recording paused and
+///     a first fix, the signal lost or the camera's telemetry stopped (for how long, the position held), back (after how long), the recording paused and
 ///     resumed, or a reading the processing corrected (GpsOutliers) - and fades out after the widget's ShowSeconds. Nothing the rest of the time. The notices come from the
 ///     whole set of frames once (GpsAlerts), so a frame draws the same whatever was drawn before it.
 /// </summary>
@@ -49,7 +49,9 @@ public sealed partial class OverlayRenderer
 		Back,
 		Corrected,
 		Paused,
-		Resumed
+		Resumed,
+		TelemetryLost,
+		TelemetryBack
 	}
 
 	/// <summary>
@@ -77,6 +79,8 @@ public sealed partial class OverlayRenderer
 			GpsAlertMessage.SpeedCorrected => new GpsAlertText(CoreStrings.Overlay_GpsCorrected, CoreStrings.Overlay_GpsSpeedDetail),
 			GpsAlertMessage.Paused => new GpsAlertText(CoreStrings.Overlay_GpsPaused, CoreStrings.Overlay_GpsPausedDetail),
 			GpsAlertMessage.Resumed => new GpsAlertText(CoreStrings.Overlay_GpsResumed, CoreStrings.Overlay_GpsResumedDetail),
+			GpsAlertMessage.TelemetryLost => new GpsAlertText(CoreStrings.Overlay_TelemetryLost, CoreStrings.Overlay_GpsLostDetail),
+			GpsAlertMessage.TelemetryBack => new GpsAlertText(CoreStrings.Overlay_TelemetryBack, CoreStrings.Overlay_GpsAfterDetail),
 			_ => new GpsAlertText(CoreStrings.Overlay_GpsCorrected, CoreStrings.Overlay_GpsPositionAndSpeedDetail)
 		};
 	}
@@ -103,8 +107,8 @@ public sealed partial class OverlayRenderer
 	{
 		return detail.Replace(GpsTimeToken, message switch
 		{
-			GpsAlertMessage.Searching or GpsAlertMessage.Lost or GpsAlertMessage.Paused or GpsAlertMessage.Resumed => "000:00",
-			GpsAlertMessage.Found or GpsAlertMessage.Back => "0000.0",
+			GpsAlertMessage.Searching or GpsAlertMessage.Lost or GpsAlertMessage.TelemetryLost or GpsAlertMessage.Paused or GpsAlertMessage.Resumed => "000:00",
+			GpsAlertMessage.Found or GpsAlertMessage.Back or GpsAlertMessage.TelemetryBack => "0000.0",
 			_ => ""
 		}, StringComparison.Ordinal);
 	}
@@ -177,7 +181,7 @@ public sealed partial class OverlayRenderer
 		foreach (GpsAlertEvent alert in alerts.Events)
 		{
 			if (t < alert.Start || t >= alert.End) continue;
-			if (alert.Notice is GpsNotice.Searching or GpsNotice.Lost or GpsNotice.Paused) return alert;
+			if (alert.Notice is GpsNotice.Searching or GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.Paused) return alert;
 			if (best is not { } current || alert.Start >= current.Start) best = alert;
 		}
 
@@ -194,6 +198,8 @@ public sealed partial class OverlayRenderer
 			GpsNotice.Back => GpsAlertMessage.Back,
 			GpsNotice.Paused => GpsAlertMessage.Paused,
 			GpsNotice.Resumed => GpsAlertMessage.Resumed,
+			GpsNotice.TelemetryLost => GpsAlertMessage.TelemetryLost,
+			GpsNotice.TelemetryBack => GpsAlertMessage.TelemetryBack,
 			_ => notice.What switch
 			{
 				GpsCorrection.Position => GpsAlertMessage.PositionCorrected,
@@ -208,8 +214,8 @@ public sealed partial class OverlayRenderer
 		return notice switch
 		{
 			GpsNotice.Searching => GpsSearchingColor,
-			GpsNotice.Lost => GpsLostColor,
-			GpsNotice.Found or GpsNotice.Back or GpsNotice.Resumed => GpsBackColor,
+			GpsNotice.Lost or GpsNotice.TelemetryLost => GpsLostColor,
+			GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack or GpsNotice.Resumed => GpsBackColor,
 			GpsNotice.Paused => GpsPausedColor,
 			_ => GpsCorrectedColor
 		};
@@ -220,11 +226,11 @@ public sealed partial class OverlayRenderer
 	{
 		switch (notice.Notice)
 		{
-			case GpsNotice.Searching or GpsNotice.Lost or GpsNotice.Paused:
+			case GpsNotice.Searching or GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.Paused:
 				return Clock(recordingSeconds - notice.Since);
 			case GpsNotice.Resumed:
 				return Clock(notice.Lasted);
-			case GpsNotice.Found or GpsNotice.Back:
+			case GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack:
 				return notice.Lasted.ToString("0.0", CultureInfo.InvariantCulture);
 			default:
 				return "";
@@ -259,12 +265,12 @@ public sealed partial class OverlayRenderer
 				_gpsAlertPaint.Style = SKPaintStyle.Fill;
 				canvas.DrawCircle(dot, 4 * unit, _gpsAlertPaint);
 				break;
-			case GpsNotice.Lost:
+			case GpsNotice.Lost or GpsNotice.TelemetryLost:
 				_gpsAlertPaint.Style = SKPaintStyle.Fill;
 				canvas.DrawRoundRect(SKRect.Create(center.X - 3.5f * unit, center.Y - 17 * unit, 7 * unit, 22 * unit), 3.5f * unit, 3.5f * unit, _gpsAlertPaint);
 				canvas.DrawCircle(center.X, center.Y + 13 * unit, 4.2f * unit, _gpsAlertPaint);
 				break;
-			case GpsNotice.Found or GpsNotice.Back:
+			case GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack:
 				_gpsAlertPaint.Style = SKPaintStyle.Stroke;
 				_gpsAlertPaint.StrokeWidth = 6 * unit;
 				canvas.DrawLine(center.X - 12 * unit, center.Y + 1 * unit, center.X - 3 * unit, center.Y + 10 * unit, _gpsAlertPaint);
@@ -337,11 +343,14 @@ public sealed partial class OverlayRenderer
 				double lasted = until.RecordingTimeSeconds - first.RecordingTimeSeconds;
 				if (lasted >= GpsNoticeMinSeconds)
 				{
-					events.Add(new GpsAlertEvent(hadFix ? GpsNotice.Lost : GpsNotice.Searching, first.SampleTimeSeconds, until.SampleTimeSeconds,
+					// Named by how it began: telemetry that stopped coming says so, whatever the position did before it.
+					GpsNotice lost = first.TelemetryFrozen ? GpsNotice.TelemetryLost : hadFix ? GpsNotice.Lost : GpsNotice.Searching;
+					GpsNotice back = first.TelemetryFrozen ? GpsNotice.TelemetryBack : hadFix ? GpsNotice.Back : GpsNotice.Found;
+					events.Add(new GpsAlertEvent(lost, first.SampleTimeSeconds, until.SampleTimeSeconds,
 						first.RecordingTimeSeconds, 0, GpsCorrection.None));
 					if (raw is { HasGpsFix: true } && !newFile)
 					{
-						events.Add(new GpsAlertEvent(hadFix ? GpsNotice.Back : GpsNotice.Found, raw.SampleTimeSeconds, raw.SampleTimeSeconds + showSeconds,
+						events.Add(new GpsAlertEvent(back, raw.SampleTimeSeconds, raw.SampleTimeSeconds + showSeconds,
 							0, lasted, GpsCorrection.None));
 					}
 				}

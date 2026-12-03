@@ -33,7 +33,7 @@ internal static class DjiFrozenFix
 				int first = start;
 				while (frames[first].SampleTimeSeconds - from < FreshSeconds) first++;
 				marked.Add((frames[first].SampleTimeSeconds, frames[i - 1].SampleTimeSeconds));
-				for (int j = first; j < i; j++) frames[j] = frames[j] with { HasGpsFix = false, GpsSpeedMs = null, GpsTimestamp = null };
+				for (int j = first; j < i; j++) frames[j] = frames[j] with { HasGpsFix = false, GpsSpeedMs = null, GpsTimestamp = null, TelemetryFrozen = true };
 			}
 
 			start = i;

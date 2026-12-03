@@ -4291,6 +4291,12 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
   <data name="GpsAlert_MessageBack" xml:space="preserve">
     <value>Powrót sygnału</value>
   </data>
+  <data name="GpsAlert_MessageTelemetryLost" xml:space="preserve">
+    <value>Problem z telemetrią</value>
+  </data>
+  <data name="GpsAlert_MessageTelemetryBack" xml:space="preserve">
+    <value>Powrót telemetrii</value>
+  </data>
   <data name="GpsAlert_MessagePositionCorrected" xml:space="preserve">
     <value>Poprawiona pozycja</value>
   </data>

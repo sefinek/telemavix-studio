@@ -641,6 +641,12 @@
   <data name="Overlay_GpsAfterDetail" xml:space="preserve">
     <value>Po {time} s</value>
   </data>
+  <data name="Overlay_TelemetryLost" xml:space="preserve">
+    <value>Problem z telemetrią</value>
+  </data>
+  <data name="Overlay_TelemetryBack" xml:space="preserve">
+    <value>Telemetria wróciła</value>
+  </data>
   <data name="Overlay_GpsCorrected" xml:space="preserve">
     <value>Korekta GPS</value>
   </data>

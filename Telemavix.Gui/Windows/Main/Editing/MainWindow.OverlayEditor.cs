@@ -37,6 +37,8 @@ public partial class MainWindow
 		new(Strings.GpsAlert_MessageLost, GpsAlertMessage.Lost),
 		new(Strings.GpsAlert_MessageFound, GpsAlertMessage.Found),
 		new(Strings.GpsAlert_MessageBack, GpsAlertMessage.Back),
+		new(Strings.GpsAlert_MessageTelemetryLost, GpsAlertMessage.TelemetryLost),
+		new(Strings.GpsAlert_MessageTelemetryBack, GpsAlertMessage.TelemetryBack),
 		new(Strings.GpsAlert_MessagePaused, GpsAlertMessage.Paused),
 		new(Strings.GpsAlert_MessageResumed, GpsAlertMessage.Resumed),
 		new(Strings.GpsAlert_MessagePositionCorrected, GpsAlertMessage.PositionCorrected),

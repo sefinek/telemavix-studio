@@ -74,7 +74,9 @@ public static class ExternalTrackMerge
 				result.Add(merged with
 				{
 					Latitude = lat, Longitude = lon, AltitudeMeters = altitude, HasGpsFix = false, GpsSpeedMs = null, GpsTimestamp = utc,
-					TimerPaused = sample.State == ExternalTrackState.Paused
+					TimerPaused = sample.State == ExternalTrackState.Paused,
+					// Replacing, the loss is the track's own; supplementing, it is still the camera's feed that stopped.
+					TelemetryFrozen = supplement && frame.TelemetryFrozen
 				});
 				continue;
 			}

@@ -1,4 +1,5 @@
 using Telemavix.Cameras.Dji;
+using Telemavix.Core.Overlay;
 using Telemavix.Core.Telemetry;
 
 namespace Telemavix.Tests.Cameras.Dji;
@@ -31,8 +32,12 @@ public sealed class DjiFrozenFixTests
 		Assert.AreEqual(3.0, start, 1e-9);
 		Assert.AreEqual(11.9, end, 1e-9);
 		Assert.IsTrue(frames.Take(30).All(f => f.HasGpsFix && f.GpsTimestamp is not null && f.GpsSpeedMs is not null));
-		Assert.IsTrue(frames.Skip(30).Take(90).All(f => f is { HasGpsFix: false, GpsTimestamp: null, GpsSpeedMs: null, Latitude: 53.1 }));
+		Assert.IsTrue(frames.Skip(30).Take(90).All(f => f is { HasGpsFix: false, TelemetryFrozen: true, GpsTimestamp: null, GpsSpeedMs: null, Latitude: 53.1 }));
 		Assert.IsTrue(frames.Skip(120).All(f => f.HasGpsFix));
+
+		IEnumerable<OverlayRenderer.GpsNotice> notices = OverlayRenderer.FindGpsAlerts(TelemetryProcessor.Process(frames, camera: null)).Events
+			.Select(e => e.Notice).Where(n => n != OverlayRenderer.GpsNotice.Corrected);
+		CollectionAssert.AreEqual(new[] { OverlayRenderer.GpsNotice.TelemetryLost, OverlayRenderer.GpsNotice.TelemetryBack }, notices.ToArray(), "a stopped feed is not told as a lost signal");
 	}
 
 	[TestMethod]

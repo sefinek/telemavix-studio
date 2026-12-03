@@ -638,7 +638,9 @@ public enum GpsAlertMessage
 	SpeedCorrected,
 	PositionAndSpeedCorrected,
 	Paused,
-	Resumed
+	Resumed,
+	TelemetryLost,
+	TelemetryBack
 }
 
 /// <summary>
@@ -659,6 +661,8 @@ public sealed record GpsAlertTexts
 	public GpsAlertText? PositionAndSpeedCorrected { get; init; }
 	public GpsAlertText? Paused { get; init; }
 	public GpsAlertText? Resumed { get; init; }
+	public GpsAlertText? TelemetryLost { get; init; }
+	public GpsAlertText? TelemetryBack { get; init; }
 
 	public GpsAlertText? For(GpsAlertMessage message)
 	{
@@ -672,6 +676,8 @@ public sealed record GpsAlertTexts
 			GpsAlertMessage.SpeedCorrected => SpeedCorrected,
 			GpsAlertMessage.Paused => Paused,
 			GpsAlertMessage.Resumed => Resumed,
+			GpsAlertMessage.TelemetryLost => TelemetryLost,
+			GpsAlertMessage.TelemetryBack => TelemetryBack,
 			_ => PositionAndSpeedCorrected
 		};
 	}
@@ -690,6 +696,8 @@ public sealed record GpsAlertTexts
 			GpsAlertMessage.SpeedCorrected => this with { SpeedCorrected = text },
 			GpsAlertMessage.Paused => this with { Paused = text },
 			GpsAlertMessage.Resumed => this with { Resumed = text },
+			GpsAlertMessage.TelemetryLost => this with { TelemetryLost = text },
+			GpsAlertMessage.TelemetryBack => this with { TelemetryBack = text },
 			_ => this with { PositionAndSpeedCorrected = text }
 		};
 	}

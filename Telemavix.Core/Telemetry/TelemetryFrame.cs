@@ -72,7 +72,9 @@ public sealed record TelemetryFrame(
 	// There is no fix because the device's timer stood (a track's manual or automatic pause), not because the signal was lost.
 	bool TimerPaused = false,
 	// StartsAfterGap inside one recording: the first fix after a track's loss or pause, where the clock ran on - unlike a new file after a stop, the GPS alert still says it came back.
-	bool GapWithinRecording = false)
+	bool GapWithinRecording = false,
+	// There is no fix because the telemetry stopped coming and the camera went on repeating its last reading (DJI: DjiFrozenFix), not because the receiver lost the signal.
+	bool TelemetryFrozen = false)
 {
 	public double GForce => Math.Sqrt(AccelX * AccelX + AccelY * AccelY + AccelZ * AccelZ);
 

@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:core="clr-namespace:Telemavix.Core.Overlay;assembly=Telemavix.Core"
+        xmlns:app="clr-namespace:Telemavix.Core;assembly=Telemavix.Core"
         xmlns:local="using:Telemavix.Gui"
         mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
         x:Class="Telemavix.Gui.MainWindow"
@@ -894,11 +895,11 @@
 									<Flyout Placement="Bottom">
 										<StackPanel Spacing="4" Width="190">
 											<Button Name="OrientationAutoButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_Auto}"
-											        Tag="{x:Static core:PictureOrientation.Auto}" Click="OnOrientationClick" />
+												        Tag="{x:Static app:PictureOrientation.Auto}" Click="OnOrientationClick" />
 											<Button Name="OrientationAsStoredButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_AsStored}"
-											        Tag="{x:Static core:PictureOrientation.AsStored}" Click="OnOrientationClick" />
+												        Tag="{x:Static app:PictureOrientation.AsStored}" Click="OnOrientationClick" />
 											<Button Name="OrientationUpsideDownButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_UpsideDown}"
-											        Tag="{x:Static core:PictureOrientation.UpsideDown}" Click="OnOrientationClick" />
+												        Tag="{x:Static app:PictureOrientation.UpsideDown}" Click="OnOrientationClick" />
 										</StackPanel>
 									</Flyout>
 								</Button.Flyout>

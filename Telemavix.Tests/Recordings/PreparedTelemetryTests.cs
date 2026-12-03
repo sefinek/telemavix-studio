@@ -1,5 +1,6 @@
 using Telemavix.Core;
 using Telemavix.Core.Ffmpeg;
+using Telemavix.Core.Reframe;
 using Telemavix.Core.Telemetry;
 
 namespace Telemavix.Tests.Recordings;

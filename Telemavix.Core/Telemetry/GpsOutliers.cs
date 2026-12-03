@@ -6,7 +6,7 @@ namespace Telemavix.Core.Telemetry;
 ///     become a speed record, a 45-degree lean (CameraTilt takes the turn they fake out of the tilt) or distance never
 ///     travelled. No speed is too high by itself: only a change no vehicle makes in that time counts. A position is plausible when the vehicle could have reached it from the last accepted fix at the speed it
 ///     had (the receiver's, else the one implied by the fixes) speeding up at MaxAccelerationMs2, give or take PositionNoise;
-///     a receiver speed when it's within MaxAccelerationMs2 (plus SpeedNoise) of the last accepted one. Rejected stretches are
+///     a receiver speed when it's within MaxAccelerationMs2 (plus SpeedNoise) of the last accepted one, or when it is repeated until the time since that one allows it. Rejected stretches are
 ///     filled in by time between the accepted samples around them. A rejection lasting ResetSeconds means the earlier track
 ///     was the wrong one (or the vehicle really went there): the new one is taken as it is, so nothing real is cut out for
 ///     long. Never across a gap between files (StartsAfterGap). No-fix frames are left as they are.
@@ -147,10 +147,29 @@ internal static class GpsOutliers
 
 				for (int j = runStart.Value; j < i; j++) bad[j] = false;
 			}
+			else if (runStart is { } first && Held(frames, first, i))
+			{
+				// The very reading that was rejected lasted until it could be reached: it was real, and only looked sudden against the frame before.
+				for (int j = first; j < i; j++) bad[j] = false;
+			}
 
 			runStart = null;
 			accepted = i;
 		}
+	}
+
+	/// <summary>
+	///     Whether every receiver speed from `first` on is the one at `i`. A receiver slower than the video (a phone feeding a camera once a second) is repeated in every frame,
+	///     so a change it measured over a whole second arrives within one frame.
+	/// </summary>
+	private static bool Held(IReadOnlyList<TelemetryFrame> frames, int first, int i)
+	{
+		for (int j = first; j < i; j++)
+		{
+			if (frames[j].GpsSpeedMs is { } speed && speed != frames[i].GpsSpeedMs) return false;
+		}
+
+		return true;
 	}
 
 	/// <summary>Each rejected run's position by time between the accepted fixes around it - the last one held at the segment's end.</summary>

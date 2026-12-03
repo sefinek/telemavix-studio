@@ -46,6 +46,35 @@ public sealed class GpsOutliersTests
 		}
 	}
 
+	/// <summary>A phone's speed as a camera fed by it writes it: a new reading once a second, repeated in every frame.</summary>
+	private static List<TelemetryFrame> Held(params double[] speedBySecond)
+	{
+		const int fps = 50;
+		return
+		[
+			.. Enumerable.Range(0, speedBySecond.Length * fps)
+				.Select(i => new TelemetryFrame(i, (double)i / fps, 50, 20, 200, null, 0, 1, 0, speedBySecond[i / fps]))
+		];
+	}
+
+	[TestMethod]
+	public void ASharpStart_ReportedOnceASecond_IsKept()
+	{
+		List<TelemetryFrame> frames = Held(0.6, 0.9, 0.6, 4.4, 5.7, 6);
+
+		Assert.AreSame(frames, GpsOutliers.Repair(frames), "3.8 m/s gained in the second between two readings, not in one frame");
+	}
+
+	[TestMethod]
+	public void ASpeedHeldForASecond_ThatNoVehicleGainsInIt_IsStillRepaired()
+	{
+		List<TelemetryFrame> frames = Held(5, 5, 40, 5, 5);
+
+		IReadOnlyList<TelemetryFrame> repaired = GpsOutliers.Repair(frames);
+
+		Assert.IsTrue(repaired.All(f => Math.Abs(f.GpsSpeedMs!.Value - 5) < 1e-9));
+	}
+
 	[TestMethod]
 	public void CleanRide_IsLeftAsItIs()
 	{

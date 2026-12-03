@@ -13,7 +13,7 @@ internal static class FileSummaryCache
 {
 	// Bump whenever telemetry extraction or derivation logic changes, so stale cache
 	// entries computed with the old logic are treated as a cache miss automatically.
-	public const int FormatVersion = 45;
+	public const int FormatVersion = 46;
 
 	private const string CompressedSuffix = ".br";
 

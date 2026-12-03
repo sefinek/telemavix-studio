@@ -47,6 +47,10 @@ public sealed class DjiOsmoFormat : ICameraFormat
 		TelemetryExtractionResult result = Extract(path, source);
 		result = result with { CameraModel = DjiModels.DisplayName(result.CameraModel) };
 
+		// Before the clock zone below: a stopped feed's repeated time is not one to measure the camera's clock against.
+		foreach ((double start, double end) in DjiFrozenFix.Mark(result.Frames))
+			AppLogger.Info($"{Path.GetFileName(path)}: GPS position and time unchanged from {start:F1} s to {end:F1} s - taken as no fix (DjiFrozenFix)");
+
 		if (GpsClockZone.Shift(TelemetryExtraction.GpsStartUtc(result.Frames), source.ContainerCreationTimeUtc) is not { } shift) return result;
 
 		AppLogger.Info($"{Path.GetFileName(path)}: GPS time {shift.TotalHours:+0.##;-0.##} h off the camera's clock - moved onto it (GpsClockZone)");

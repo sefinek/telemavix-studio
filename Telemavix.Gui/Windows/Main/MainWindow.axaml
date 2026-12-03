@@ -895,11 +895,11 @@
 									<Flyout Placement="Bottom">
 										<StackPanel Spacing="4" Width="190">
 											<Button Name="OrientationAutoButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_Auto}"
-												        Tag="{x:Static app:PictureOrientation.Auto}" Click="OnOrientationClick" />
+											        Tag="{x:Static app:PictureOrientation.Auto}" Click="OnOrientationClick" />
 											<Button Name="OrientationAsStoredButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_AsStored}"
-												        Tag="{x:Static app:PictureOrientation.AsStored}" Click="OnOrientationClick" />
+											        Tag="{x:Static app:PictureOrientation.AsStored}" Click="OnOrientationClick" />
 											<Button Name="OrientationUpsideDownButton" Classes="toolbar" Content="{x:Static local:Strings.Orientation_UpsideDown}"
-												        Tag="{x:Static app:PictureOrientation.UpsideDown}" Click="OnOrientationClick" />
+											        Tag="{x:Static app:PictureOrientation.UpsideDown}" Click="OnOrientationClick" />
 										</StackPanel>
 									</Flyout>
 								</Button.Flyout>

@@ -485,17 +485,17 @@
 									<TextBlock Classes="cardTitleText" Text="{x:Static local:Strings.Main_Action}" />
 								</StackPanel>
 
-								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+								<Grid ColumnDefinitions="*,Auto,Auto">
 									<Button Grid.Column="0" Name="ActionButton" Content="{x:Static local:Strings.Main_GetSummary}" Click="OnActionClick"
 									        Classes="accent" IsEnabled="False" HorizontalAlignment="Stretch"
 									        HorizontalContentAlignment="Center" />
 									<Button Grid.Column="1" Name="RenderRangeButton" Content="{x:Static local:Strings.Main_RenderRange}"
 									        Click="OnRenderRangeClick" IsEnabled="False" IsVisible="False"
-									        HorizontalContentAlignment="Center"
+									        Margin="8,0,0,0" HorizontalContentAlignment="Center"
 									        ToolTip.Tip="{x:Static local:Strings.Main_RenderRangeHint}" />
 									<Button Grid.Column="2" Name="GreenScreenButton" Content="{x:Static local:Strings.Main_OverlayOnly}"
 									        Click="OnGreenScreenRenderClick" IsEnabled="False" IsVisible="False"
-									        HorizontalContentAlignment="Center"
+									        Margin="8,0,0,0" HorizontalContentAlignment="Center"
 									        ToolTip.Tip="{x:Static local:Strings.Main_OverlayOnlyHint}" />
 									<Button Grid.Column="0" Grid.ColumnSpan="3" Name="CancelButton" Content="{x:Static local:Strings.Common_Cancel}"
 									        Click="OnCancelClick" IsVisible="False" HorizontalAlignment="Stretch"

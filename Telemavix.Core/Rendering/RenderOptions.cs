@@ -36,7 +36,8 @@ public sealed record RenderOptions(
 	// The settings this render uses instead of the settings file's (a project's settings preset, an export profile): the file itself is left as it is. Null = the file's.
 	OverlaySettings? Settings = null,
 	// The overlay alone on a transparent background, in this format (AlphaOverlay) - no picture, sound or camera metadata, like GreenScreen; the OutputPath should end in AlphaOverlay.Extension.
-	AlphaCodec? Alpha = null)
+	AlphaCodec? Alpha = null,
+	PictureOrientation Orientation = PictureOrientation.Auto)
 {
 	public static string DefaultOutputPath(IReadOnlyList<string> inputPaths, string? outputFolder = null)
 	{

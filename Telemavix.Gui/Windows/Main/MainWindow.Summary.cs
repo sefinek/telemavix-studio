@@ -36,6 +36,7 @@ public partial class MainWindow
 
 		ClosePreview();
 		ResetReframe();
+		ResetOrientation();
 		SetPhase(UiPhase.LoadingSummary);
 		_availability = new OverlayAvailability(false, false, false, false, false);
 		// Cuts, thumbnails and the waveform belong to the recording they were made for.

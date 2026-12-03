@@ -29,7 +29,8 @@ public static class OrientationTilt
 	///     says the accelerometer. A frame without an orientation keeps the accelerometer's tilt (without GPS compensation)
 	///     and no dynamic acceleration.
 	/// </summary>
-	public static IReadOnlyList<DerivedFrame> Apply(IReadOnlyList<DerivedFrame> frames, ICameraFormat? camera, OrientationSource source)
+	public static IReadOnlyList<DerivedFrame> Apply(IReadOnlyList<DerivedFrame> frames, ICameraFormat? camera, OrientationSource source,
+		bool turned = false)
 	{
 		if (source != OrientationSource.Quaternion || camera is null || frames.Count == 0) return frames;
 		if (Effective([.. frames.Select(f => f.Raw)], camera, source) != OrientationSource.Quaternion) return frames;
@@ -41,9 +42,8 @@ public static class OrientationTilt
 		{
 			TelemetryFrame frame = frames[i].Raw;
 			raw.Add(frame);
-			measured[i] = camera.Gravity(frame) ?? default;
-			Direction? orientation = camera.OrientationGravity(frame);
-			oriented[i] = orientation ?? measured[i];
+			measured[i] = TelemetryProcessor.InPicture(camera.Gravity(frame) ?? default, turned);
+			oriented[i] = camera.OrientationGravity(frame) is { } orientation ? TelemetryProcessor.InPicture(orientation, turned) : measured[i];
 		}
 
 		double[] none = new double[frames.Count];

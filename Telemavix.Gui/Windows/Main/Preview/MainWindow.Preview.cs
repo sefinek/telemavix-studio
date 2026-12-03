@@ -26,7 +26,7 @@ public partial class MainWindow
 		int height = Math.Max(2, (int)(summary.Video.Height * scale) & ~1);
 		_previewFrameSize = new PixelSize(width, height);
 		ApplyPreviewLayout();
-		await _previewPlayer.OpenAsync(summary, width, height, OverlaySettingsStore.Load(), ShownLayout(), frames, position, trackPlayback);
+		await _previewPlayer.OpenAsync(summary, width, height, OverlaySettingsStore.Load(), ShownLayout(), frames, position, trackPlayback, orientation: _orientation);
 	}
 
 	private async Task OpenPreviewAsync(FileSummary summary, OverlayProject? project = null, TimeSpan? previewPosition = null)
@@ -38,10 +38,17 @@ public partial class MainWindow
 			var openingTime = Stopwatch.StartNew();
 			LoadOverlayPresets();
 			OverlaySettings settings = OverlaySettingsStore.Load();
+			if (project is not null)
+			{
+				_orientation = project.Orientation;
+				UpdateOrientationControls();
+			}
+
 			IReadOnlyList<DerivedFrame>? processedFrames = await Task.Run(() =>
 			{
 				IReadOnlyList<DerivedFrame>? measured = RecordingSpeeds(summary, settings.SmoothGpsMotion).Frames;
-				return measured is null ? null : OrientationTilt.Apply(SpeedCalibration.Apply(measured, settings.SpeedCorrectionPercent), summary.CameraFormat, settings.OrientationSource);
+				return measured is null ? null : OrientationTilt.Apply(SpeedCalibration.Apply(measured, settings.SpeedCorrectionPercent), summary.CameraFormat, settings.OrientationSource,
+					summary.IsTurned(_orientation));
 			});
 			CutsEditor.Attach(summary.Video.Fps, SourceFrames);
 			MomentsEditor.Attach(summary.Video.Fps, SourceFrames, processedFrames, UnitPreferences.Current);

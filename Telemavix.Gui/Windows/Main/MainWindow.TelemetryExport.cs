@@ -31,11 +31,12 @@ public partial class MainWindow
 
 		// As the render processes it: the speed calibration and the smoothing from the settings.
 		OverlaySettings settings = OverlaySettingsStore.Load();
+		bool turned = summary.IsTurned(_orientation);
 		try
 		{
 			await Task.Run(() =>
 			{
-				List<DerivedFrame> frames = TelemetryProcessor.Process(raw, summary.CameraFormat, settings);
+				List<DerivedFrame> frames = TelemetryProcessor.Process(raw, summary.CameraFormat, settings, turned: turned);
 				TelemetryExport.Write(path, frames, track ? 1 : 0, summary.ContainerRecordingStartUtc);
 			});
 		}

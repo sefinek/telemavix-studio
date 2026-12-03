@@ -32,6 +32,9 @@ public sealed record OverlayProject(
 	public List<KeyMoment> Moments { get; init; } = [];
 	public ExternalTrackSource? ExternalTrack { get; init; }
 
+	/// <summary>How the picture is turned - absent in projects saved before it could be chosen.</summary>
+	public PictureOrientation Orientation { get; init; }
+
 	/// <summary>The settings preset (SettingsPreset) the project was made with - absent in projects saved before they existed, or when its preset has since been deleted.</summary>
 	public string? SettingsPresetId { get; init; }
 

@@ -117,7 +117,8 @@ public sealed class PreviewPlayer : IDisposable
 	/// <param name="showWatermark">False for a preview that is not of a render (the speed calibration's): the credit is only a layout's widget otherwise.</param>
 	public async Task OpenAsync(FileSummary summary, int previewWidth, int previewHeight,
 		OverlaySettings? settingsOverride = null, IReadOnlyList<OverlayElement>? layoutOverride = null,
-		IReadOnlyList<DerivedFrame>? processedFrames = null, TimeSpan? initialPosition = null, ExternalTrackPlayback? trackPlayback = null, bool showWatermark = true)
+		IReadOnlyList<DerivedFrame>? processedFrames = null, TimeSpan? initialPosition = null, ExternalTrackPlayback? trackPlayback = null, bool showWatermark = true,
+		PictureOrientation orientation = PictureOrientation.Auto)
 	{
 		var openingTime = Stopwatch.StartNew();
 		Close();
@@ -131,7 +132,7 @@ public sealed class PreviewPlayer : IDisposable
 		OverlaySettings settings = settingsOverride ?? OverlaySettingsStore.Load();
 		ICameraFormat? camera = trackPlayback is null ? summary.CameraFormat : null;
 		IReadOnlyList<DerivedFrame> recordingFrames = trackPlayback?.DerivedFrames ?? processedFrames ?? await Task.Run(() =>
-			TelemetryProcessor.Process(rawFrames, camera, settings));
+			TelemetryProcessor.Process(rawFrames, camera, settings, turned: summary.IsTurned(orientation)));
 		if (generation != _openGeneration) return;
 		long telemetryMs = openingTime.ElapsedMilliseconds;
 		var availability = OverlayAvailability.Of(rawFrames, summary.ContainerRecordingStartUtc is not null, camera);
@@ -141,7 +142,7 @@ public sealed class PreviewPlayer : IDisposable
 
 		// The opens block; awaiting them through Task.Run keeps this method - and the FrameReady it raises - on the UI thread. The picture's and
 		// the sound's don't depend on each other, so they open at the same time.
-		var videoOpen = Task.Run(() => new LibavVideoSource(segments, summary.Video.Fps, previewWidth, previewHeight, pool, reframer, trackPlayback));
+		var videoOpen = Task.Run(() => new LibavVideoSource(segments, summary.Video.Fps, previewWidth, previewHeight, pool, reframer, trackPlayback, orientation));
 		var audioOpen = Task.Run(() => trackPlayback is null or { IsTrackOnly: true } ? OpenAudio(segments) : (null, null));
 		try
 		{
@@ -212,7 +213,7 @@ public sealed class PreviewPlayer : IDisposable
 		}
 
 		var recording = new OpenRecording(video, audioSource, audioOutput, pool, compositor, segments, width, height, summary.Video.Fps,
-			routeIntro, reframer, trackPlayback);
+			routeIntro, reframer, trackPlayback, orientation);
 		_recording = recording;
 		long compositorMs = openingTime.ElapsedMilliseconds - telemetryMs - sourcesMs;
 
@@ -613,7 +614,7 @@ public sealed class PreviewPlayer : IDisposable
 		return await Task.Run(() =>
 		{
 			using var source = new LibavVideoSource(recording.Segments, recording.Fps, recording.Width, recording.Height, null,
-				recording.Reframer is { } reframer ? reframer with { View = _reframe } : null, recording.TrackPlayback);
+				recording.Reframer is { } reframer ? reframer with { View = _reframe } : null, recording.TrackPlayback, recording.Orientation);
 			VideoFrame frame = source.GetFrame(position, SeekAccuracy.Exact, CancellationToken.None)
 			                   ?? throw new InvalidOperationException("The frame couldn't be decoded.");
 
@@ -867,9 +868,11 @@ public sealed class PreviewPlayer : IDisposable
 		double fps,
 		RouteIntroSettings routeIntro,
 		Reframer? reframer,
-		ExternalTrackPlayback? trackPlayback = null) : IDisposable
+		ExternalTrackPlayback? trackPlayback = null,
+		PictureOrientation orientation = PictureOrientation.Auto) : IDisposable
 	{
 		public ExternalTrackPlayback? TrackPlayback { get; } = trackPlayback;
+		public PictureOrientation Orientation { get; } = orientation;
 		public LibavVideoSource Video { get; } = video;
 
 		// Both null when the recording has no audio track or there's no playback device - playback is then silent.

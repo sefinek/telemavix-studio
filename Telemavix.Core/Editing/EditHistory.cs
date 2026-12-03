@@ -4,7 +4,7 @@ using Telemavix.Core.Reframe;
 namespace Telemavix.Core;
 
 /// <summary>
-///     What Undo and Redo move between: the active preset's layout, the cuts, the volume line, the music and the 360 view. Elements and layers are
+///     What Undo and Redo move between: the active preset's layout, the cuts, the volume line, the music, the 360 view and the picture's orientation. Elements and layers are
 ///     immutable records in lists the GUI only ever replaces (copy-on-write), so a snapshot just keeps the references.
 /// </summary>
 public sealed class EditSnapshot(
@@ -14,19 +14,21 @@ public sealed class EditSnapshot(
 	IReadOnlyList<FrameRange> cuts,
 	ReframeView reframe,
 	IReadOnlyList<VolumePoint>? volume = null,
-	IReadOnlyList<MusicClip>? music = null)
+	IReadOnlyList<MusicClip>? music = null,
+	PictureOrientation orientation = PictureOrientation.Auto)
 {
 	public string? PresetId { get; } = presetId;
 	public IReadOnlyList<OverlayElement> Elements { get; } = elements;
 	public IReadOnlyList<OverlayLayer>? Layers { get; } = layers;
 	public IReadOnlyList<FrameRange> Cuts { get; } = cuts;
 	public ReframeView Reframe { get; } = reframe;
+	public PictureOrientation Orientation { get; } = orientation;
 	public IReadOnlyList<VolumePoint> Volume { get; } = volume ?? [];
 	public IReadOnlyList<MusicClip> Music { get; } = music ?? [];
 
 	public bool SameAs(EditSnapshot other)
 	{
-		return PresetId == other.PresetId && Reframe == other.Reframe &&
+		return PresetId == other.PresetId && Reframe == other.Reframe && Orientation == other.Orientation &&
 		       Cuts.SequenceEqual(other.Cuts) && Volume.SequenceEqual(other.Volume) && Music.SequenceEqual(other.Music) && Elements.SequenceEqual(other.Elements) &&
 		       (Layers is null ? other.Layers is null : other.Layers is not null && Layers.SequenceEqual(other.Layers));
 	}

@@ -80,7 +80,7 @@ public partial class MainWindow : Window
 	private bool _smoothGpsMotion;
 	private FileSummary? _summary;
 	// MeasuredSpeeds' result for this summary and GPS smoothing - the whole recording is processed for it.
-	private (FileSummary Summary, bool SmoothGps, MeasuredSpeeds Speeds)? _measuredSpeeds;
+	private (FileSummary Summary, bool SmoothGps, PictureOrientation Orientation, MeasuredSpeeds Speeds)? _measuredSpeeds;
 	private (FileSummary Summary, IReadOnlyList<GpsAnomaly> Anomalies, GpsGaps Gaps)? _gpsFindings;
 	// The input set SupportNotice was last shown for (ShowSupportNoticeAsync).
 	private string? _supportNoticeShownFor;
@@ -476,14 +476,15 @@ public partial class MainWindow : Window
 	{
 		if (summary.TelemetryFrames is not { Count: > 0 } frames) return new MeasuredSpeeds(null, null);
 		bool smoothGps = smoothGpsOverride ?? _smoothGpsMotion;
-		if (_measuredSpeeds is { } cached && ReferenceEquals(cached.Summary, summary) && cached.SmoothGps == smoothGps)
+		PictureOrientation orientation = _orientation;
+		if (_measuredSpeeds is { } cached && ReferenceEquals(cached.Summary, summary) && cached.SmoothGps == smoothGps && cached.Orientation == orientation)
 			return cached.Speeds;
 
-		IReadOnlyList<DerivedFrame> derived = TelemetryProcessor.MeasuredFrames(summary, smoothGps);
+		IReadOnlyList<DerivedFrame> derived = TelemetryProcessor.MeasuredFrames(summary, smoothGps, orientation);
 		double peak = derived.Max(f => f.SpeedKmh);
 		double cruising = SpeedCalibration.CruisingSpeedKmh(derived);
 		var speeds = new MeasuredSpeeds(peak > 0 ? peak : null, cruising > 0 ? cruising : null, derived);
-		_measuredSpeeds = (summary, smoothGps, speeds);
+		_measuredSpeeds = (summary, smoothGps, orientation, speeds);
 		return speeds;
 	}
 
@@ -726,6 +727,7 @@ public partial class MainWindow : Window
 		if (busy)
 			ActionButton.IsEnabled = QueueAddButton.IsEnabled = false;
 		UpdateReframeControls();
+		UpdateOrientationControls();
 		RefreshExternalTrack();
 	}
 

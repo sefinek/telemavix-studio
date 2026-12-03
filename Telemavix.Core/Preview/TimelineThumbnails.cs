@@ -38,9 +38,10 @@ public sealed class TimelineThumbnails : IDisposable
 	public event Action? Updated;
 
 	/// <summary>Blocking - opens the first file. Width and height should keep the recording's aspect ratio; a 360 recording's show its reframer's view.</summary>
-	public static TimelineThumbnails Open(IReadOnlyList<PlaybackSegment> segments, double fps, int width, int height, Reframer? reframer = null)
+	public static TimelineThumbnails Open(IReadOnlyList<PlaybackSegment> segments, double fps, int width, int height, Reframer? reframer = null,
+		PictureOrientation orientation = PictureOrientation.Auto)
 	{
-		var source = new LibavVideoSource(segments, fps, width, height, reframer);
+		var source = new LibavVideoSource(segments, fps, width, height, reframer, orientation);
 		return new TimelineThumbnails(source, width, height, (int)Math.Ceiling(source.Duration.TotalSeconds));
 	}
 

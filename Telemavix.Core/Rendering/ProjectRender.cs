@@ -69,6 +69,7 @@ public static class ProjectRender
 			ExternalTrack: project.ExternalTrack,
 			Volume: [.. project.Volume],
 			Music: [.. project.Music.Where(c => exists(c.Path))],
-			Settings: settings);
+			Settings: settings,
+			Orientation: project.Orientation);
 	}
 }

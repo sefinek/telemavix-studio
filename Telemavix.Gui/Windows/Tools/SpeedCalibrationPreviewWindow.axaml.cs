@@ -200,7 +200,7 @@ public partial class SpeedCalibrationPreviewWindow : Window
 			{
 				IReadOnlyList<DerivedFrame> processed = !settings.SmoothGpsMotion && summary.DerivedFrames is { Count: > 0 } derived
 					? derived
-					: TelemetryProcessor.Process(raw, summary.CameraFormat, settings.SmoothGpsMotion);
+					: TelemetryProcessor.Process(raw, summary.CameraFormat, settings.SmoothGpsMotion, turned: summary.IsTurned());
 				ct.ThrowIfCancellationRequested();
 				double estimatedCruising = SpeedCalibration.CruisingSpeedKmh(processed);
 				List<Peak> topSpeeds = KeyMoments.FindTop(processed, PeakKind.TopSpeed, summary.Video.Fps, summary.TotalFrameCount, 3);

@@ -96,6 +96,32 @@ public sealed class RecordingGapTests
 	}
 
 	[TestMethod]
+	[DataRow(4, -3, DisplayName = "back, just before the first tick")]
+	[DataRow(2, -1, DisplayName = "a second back")]
+	[DataRow(2, 1, DisplayName = "a second ahead")]
+	[DataRow(2, 5, DisplayName = "a leap ahead")]
+	[DataRow(0, -3, DisplayName = "the first reading")]
+	public void GpsStart_IsNotMovedByOneFrameOfAWrongClock(int wrongFrame, int wrongBySeconds)
+	{
+		var start = new DateTime(2026, 9, 14, 7, 8, 10, 400);
+		List<TelemetryFrame> frames =
+		[
+			.. Enumerable.Range(0, 30).Select(i =>
+			{
+				double t = i / Hz;
+				DateTime clock = start.AddSeconds(t);
+				clock = clock.AddTicks(-(clock.Ticks % TimeSpan.TicksPerSecond)).AddSeconds(i == wrongFrame ? wrongBySeconds : 0);
+				return new TelemetryFrame(i, t, 50, 20, 200, clock, 0, 0, 1);
+			})
+		];
+
+		DateTime? gpsStart = TelemetryExtraction.GpsStartUtc(frames);
+
+		Assert.IsNotNull(gpsStart);
+		Assert.AreEqual(0, (gpsStart.Value - start).TotalSeconds, 0.1 + 1e-9);
+	}
+
+	[TestMethod]
 	public void Gap_IsTheTimeBetweenOneFilesEndAndTheNextStart()
 	{
 		var first = new DateTime(2026, 9, 14, 7, 33, 5);

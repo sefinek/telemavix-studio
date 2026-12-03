@@ -31,7 +31,9 @@ public sealed record TelemetryReport(
 	bool TiltKnown,
 	ValueRange Roll,
 	ValueRange Pitch,
-	double MaxSpeedKmh)
+	double MaxSpeedKmh,
+	int TelemetryStopStretches,
+	double TelemetryStopSeconds)
 {
 	/// <summary>The accelerometer's magnitude, in g, a camera at rest reads within this much of 1.</summary>
 	public const double GravityTolerance = 0.15;
@@ -44,7 +46,9 @@ public sealed record TelemetryReport(
 		if (frames.Count == 0) throw new ArgumentException("No frames.", nameof(frames));
 
 		double duration = frames[^1].Raw.RecordingTimeSeconds - frames[0].Raw.RecordingTimeSeconds;
-		List<(double Start, double End)> losses = TelemetryProcessor.FindGpsLossRanges([.. frames.Select(f => f.Raw)]);
+		List<TelemetryFrame> raw = [.. frames.Select(f => f.Raw)];
+		List<(double Start, double End)> losses = TelemetryProcessor.FindGpsLossRanges(raw);
+		List<(double Start, double End)> stops = TelemetryProcessor.FindTelemetryStopRanges(raw);
 		return new TelemetryReport(
 			frames.Count,
 			duration,
@@ -57,7 +61,9 @@ public sealed record TelemetryReport(
 			tiltKnown,
 			RangeOf(frames.Select(f => f.RollDegrees)),
 			RangeOf(frames.Select(f => f.PitchDegrees)),
-			frames.Max(f => f.SpeedKmh));
+			frames.Max(f => f.SpeedKmh),
+			stops.Count,
+			stops.Sum(s => s.End - s.Start));
 	}
 
 	/// <summary>Whether the accelerometer reads about 1 g at its median - a camera held still can't read otherwise unless its scale is off.</summary>
@@ -96,6 +102,12 @@ public sealed record TelemetryReport(
 		text.AppendLine(Line("Frames", $"{Frames} over {Num(DurationSeconds, "0.0")} s ({Num(SampleRateHz, "0.0")} per second)"));
 		text.AppendLine(Line("GPS fix", $"{Num(GpsFixShare * 100, "0.0")}% of the frames; {GpsLossStretches} stretch(es) without one" +
 		                                (GpsLossStretches > 0 ? $", the longest {Num(LongestGpsLossSeconds, "0.0")} s" : "")));
+		if (TelemetryStopStretches > 0)
+		{
+			text.AppendLine(Line("Telemetry", $"stopped {TelemetryStopStretches} time(s), {Num(TelemetryStopSeconds, "0.0")} s in total " +
+			                                  "(the camera repeated its last GPS reading; counted above as without a fix)"));
+		}
+
 		text.AppendLine(Line("GPS time", HasGpsTime ? "present" : "none"));
 		text.AppendLine(Line("Max speed", $"{Num(MaxSpeedKmh, "0.0")} km/h"));
 		text.AppendLine(Line("Accelerometer", $"{Num(Gravity.Median, "0.000")} g median ({Num(Gravity.Min, "0.00")} to {Num(Gravity.Max, "0.00")})" +

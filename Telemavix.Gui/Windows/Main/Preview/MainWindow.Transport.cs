@@ -221,14 +221,14 @@ public partial class MainWindow
 		_previewPlayer.SetLoop(_loopEnabled, range);
 	}
 
-	/// <summary>Up/Down: to the previous/next edge of a cut, the selection, a GPS loss or a pause, a key moment, or the start/end (TimelineMarkers).</summary>
+	/// <summary>Up/Down: to the previous/next edge of a cut, the selection, a GPS loss, a telemetry stop or a pause, a key moment, or the start/end (TimelineMarkers).</summary>
 	private void JumpToMarker(int direction)
 	{
 		if (_summary is null) return;
 		ReturnToRecordingPreview();
 
 		double fps = _summary.Video.Fps;
-		IEnumerable<FrameRange> gaps = PreviewTimeline.GpsLoss.Concat(PreviewTimeline.Pauses).Select(r =>
+		IEnumerable<FrameRange> gaps = PreviewTimeline.GpsLoss.Concat(PreviewTimeline.TelemetryStops).Concat(PreviewTimeline.Pauses).Select(r =>
 			new FrameRange((long)Math.Round(r.StartSeconds * fps), (long)Math.Round(r.EndSeconds * fps)));
 		SortedSet<long> markers = TimelineMarkers.Collect(SourceFrames, CutList.Normalize(_cuts, SourceFrames), Selection, gaps, _moments);
 		long current = CurrentFrame();

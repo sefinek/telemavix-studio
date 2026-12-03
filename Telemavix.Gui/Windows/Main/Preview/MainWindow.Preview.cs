@@ -95,10 +95,12 @@ public partial class MainWindow
 	private void ShowGpsMarks(IReadOnlyList<GpsAnomaly> anomalies, GpsGaps gaps)
 	{
 		IReadOnlyList<TimeRange> gpsLoss = [.. gaps.Losses.Select(r => new TimeRange(r.Start, r.End))];
+		IReadOnlyList<TimeRange> telemetryStops = [.. gaps.TelemetryStops.Select(r => new TimeRange(r.Start, r.End))];
 		IReadOnlyList<TimeRange> pauses = [.. gaps.Pauses.Select(r => new TimeRange(r.Start, r.End))];
 		foreach (PreviewTimeline timeline in Timelines)
 		{
 			timeline.GpsLoss = gpsLoss;
+			timeline.TelemetryStops = telemetryStops;
 			timeline.Pauses = pauses;
 			timeline.GpsAnomalies = anomalies;
 		}
@@ -136,6 +138,7 @@ public partial class MainWindow
 		foreach (PreviewTimeline timeline in Timelines)
 		{
 			timeline.GpsLoss = [];
+			timeline.TelemetryStops = [];
 			timeline.Pauses = [];
 			timeline.GpsAnomalies = [];
 			timeline.FlightEvents = [];

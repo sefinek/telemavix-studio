@@ -185,10 +185,14 @@ public partial class MainWindow
 						AppendLog(Plural.Format(Strings.Summary_LogGpsLost, gpsLossRanges.Count, gpsLossRanges.Sum(r => r.End - r.Start)),
 							LogLevel.Warn);
 					}
-					else
+
+					if (gaps.TelemetryStops.Count > 0)
 					{
-						AppendLog(Strings.Summary_LogGpsNoLoss);
+						AppendLog(Plural.Format(Strings.Summary_LogTelemetryStopped, gaps.TelemetryStops.Count, gaps.TelemetryStops.Sum(r => r.End - r.Start)),
+							LogLevel.Warn);
 					}
+
+					if (gpsLossRanges.Count == 0 && gaps.TelemetryStops.Count == 0) AppendLog(Strings.Summary_LogGpsNoLoss);
 				}
 
 				if (summary.GpsClockShift is { } clockShift)

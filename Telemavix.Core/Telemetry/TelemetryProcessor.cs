@@ -18,9 +18,9 @@ public sealed record TelemetrySummary(
 public sealed record GpsAnomaly(double Start, double End, bool Position, bool Speed);
 
 /// <summary>The stretches of a recording without a position: the ones where the signal was lost and the ones where the device's timer was paused.</summary>
-public sealed record GpsGaps(IReadOnlyList<(double Start, double End)> Losses, IReadOnlyList<(double Start, double End)> Pauses)
+public sealed record GpsGaps(IReadOnlyList<(double Start, double End)> Losses, IReadOnlyList<(double Start, double End)> Pauses, IReadOnlyList<(double Start, double End)> TelemetryStops)
 {
-	public static GpsGaps None { get; } = new([], []);
+	public static GpsGaps None { get; } = new([], [], []);
 }
 
 public static class TelemetryProcessor
@@ -332,10 +332,21 @@ public static class TelemetryProcessor
 		return Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: false });
 	}
 
-	/// <summary>The losses (FindGpsLossRanges) and, apart from them, the ranges where the device's timer was paused.</summary>
+	/// <summary>
+	///     The stretches without a fix, told apart by why: the signal lost, the device's timer paused, or the telemetry stopped coming
+	///     (TelemetryFrame.TelemetryFrozen). FindGpsLossRanges has the first and the last together.
+	/// </summary>
 	public static GpsGaps FindGpsGaps(IReadOnlyList<TelemetryFrame> frames)
 	{
-		return new GpsGaps(FindGpsLossRanges(frames), Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: true }));
+		return new GpsGaps(Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: false, TelemetryFrozen: false }),
+			Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: true }),
+			FindTelemetryStopRanges(frames));
+	}
+
+	/// <summary>The stretches the camera went on repeating its last reading because the telemetry stopped coming.</summary>
+	public static List<(double Start, double End)> FindTelemetryStopRanges(IReadOnlyList<TelemetryFrame> frames)
+	{
+		return Ranges(frames, f => f is { HasGpsFix: false, TimerPaused: false, TelemetryFrozen: true });
 	}
 
 	private static List<(double Start, double End)> Ranges(IReadOnlyList<TelemetryFrame> frames, Func<TelemetryFrame, bool> included)

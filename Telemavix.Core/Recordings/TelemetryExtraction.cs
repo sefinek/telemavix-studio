@@ -11,6 +11,9 @@ public static class TelemetryExtraction
 	// 0.1 s off at most); a file starting this much later than the previous one ended was recorded after a stop.
 	private const double GapToleranceSeconds = 2.0;
 
+	// The receiver's clock ticks by a second at most; anything longer is a leap.
+	private const double LongestTickSeconds = 1.5;
+
 	/// <summary>A file's telemetry, read by the camera that recorded it (SourceInfo.Camera).</summary>
 	private static TelemetryExtractionResult Extract(string inputPath, SourceInfo source)
 	{
@@ -88,22 +91,35 @@ public static class TelemetryExtraction
 
 	/// <summary>
 	///     When a file's first frame was recorded, by the GPS clock: the first frame the GPS time (whole seconds) ticks
-	///     over on is at that second, less the frame's own time in the file. Without a tick (a file shorter than a second of
+	///     over on is at that second, less the frame's own time in the file. A step back or a leap is no tick (IsTick): one
+	///     frame of a clock gone wrong would move the whole file by seconds. Without a tick (a file shorter than a second of
 	///     GPS time), the first timestamp less its frame's time - up to a second early. Null without any GPS time.
 	/// </summary>
 	internal static DateTime? GpsStartUtc(IReadOnlyList<TelemetryFrame> frames)
 	{
-		DateTime? last = null;
-		DateTime? fallback = null;
+		List<(DateTime Clock, double Seconds)> readings = [];
 		foreach (TelemetryFrame frame in frames)
 		{
-			if (frame.GpsTimestamp is not { } timestamp) continue;
-			if (last is { } seen && timestamp != seen) return timestamp.AddSeconds(-frame.SampleTimeSeconds);
-			last = timestamp;
-			fallback ??= timestamp.AddSeconds(-frame.SampleTimeSeconds);
+			if (frame.GpsTimestamp is { } timestamp) readings.Add((timestamp, frame.SampleTimeSeconds));
 		}
 
-		return fallback;
+		if (readings.Count == 0) return null;
+
+		for (int i = 1; i < readings.Count; i++)
+		{
+			if (IsTick(readings, i)) return readings[i].Clock.AddSeconds(-readings[i].Seconds);
+		}
+
+		return readings[0].Clock.AddSeconds(-readings[0].Seconds);
+	}
+
+	/// <summary>The clock moved on by one step here, and runs forward on both sides of it - so neither a wrong reading nor the return from one counts.</summary>
+	private static bool IsTick(List<(DateTime Clock, double Seconds)> readings, int i)
+	{
+		double step = (readings[i].Clock - readings[i - 1].Clock).TotalSeconds;
+		return step is > 0 and <= LongestTickSeconds
+		       && (i < 2 || readings[i - 2].Clock <= readings[i - 1].Clock)
+		       && (i + 1 >= readings.Count || readings[i].Clock <= readings[i + 1].Clock);
 	}
 
 	/// <summary>

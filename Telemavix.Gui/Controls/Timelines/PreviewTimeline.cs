@@ -139,6 +139,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private IReadOnlyList<TimeRange> _cuts = [];
 	private IReadOnlyList<TimeRange> _gpsLoss = [];
 	private IReadOnlyList<TimeRange> _pauses = [];
+	private IReadOnlyList<TimeRange> _telemetryStops = [];
 	private IReadOnlyList<GpsAnomaly> _gpsAnomalies = [];
 	private IReadOnlyList<TimelineFlightEvent> _flightEvents = [];
 	private List<(TimeRange Range, IBrush Brush)>? _marks;
@@ -321,6 +322,19 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		set
 		{
 			_gpsLoss = value;
+			_marks = null;
+			_contentVersion++;
+			InvalidateVisual();
+		}
+	}
+
+	/// <summary>The stretches the telemetry stopped coming (GpsGaps.TelemetryStops) - marked as the losses are, told apart by their tip.</summary>
+	public IReadOnlyList<TimeRange> TelemetryStops
+	{
+		get => _telemetryStops;
+		set
+		{
+			_telemetryStops = value;
 			_marks = null;
 			_contentVersion++;
 			InvalidateVisual();
@@ -1519,12 +1533,12 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		};
 	}
 
-	/// <summary>The pauses (muted), the GPS losses (warning), the repaired anomalies (alert) and the flight log's events, each with its color.</summary>
+	/// <summary>The pauses (muted), the GPS losses and telemetry stops (warning), the repaired anomalies (alert) and the flight log's events, each with its color.</summary>
 	private List<(TimeRange Range, IBrush Brush)> GpsMarks()
 	{
 		return _marks ??=
 		[
-			.. _pauses.Select(p => (p, PauseBrush)).Concat(_gpsLoss.Select(l => (l, GpsLossBrush))).Concat(_gpsAnomalies.Select(a => (new TimeRange(a.Start, a.End), GpsAnomalyBrush)))
+			.. _pauses.Select(p => (p, PauseBrush)).Concat(_gpsLoss.Concat(_telemetryStops).Select(l => (l, GpsLossBrush))).Concat(_gpsAnomalies.Select(a => (new TimeRange(a.Start, a.End), GpsAnomalyBrush)))
 				.Concat(_flightEvents.Select(e => (new TimeRange(e.Seconds, e.Seconds), FlightEventBrush(e.Event.Kind))))
 		];
 	}
@@ -1566,6 +1580,11 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		foreach (TimeRange loss in _gpsLoss)
 		{
 			if (Hit(loss)) return string.Format(Strings.Timeline_GpsLossTip, TimeText.Format(loss.StartSeconds), TimeText.Format(loss.EndSeconds));
+		}
+
+		foreach (TimeRange stop in _telemetryStops)
+		{
+			if (Hit(stop)) return string.Format(Strings.Timeline_TelemetryStopTip, TimeText.Format(stop.StartSeconds), TimeText.Format(stop.EndSeconds));
 		}
 
 		foreach (TimeRange pause in _pauses)

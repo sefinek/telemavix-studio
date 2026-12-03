@@ -28,6 +28,9 @@ public sealed class DjiFrozenFixTests
 		];
 
 		(double start, double end) = DjiFrozenFix.Mark(frames).Single();
+		GpsGaps gaps = TelemetryProcessor.FindGpsGaps(frames);
+		Assert.IsEmpty(gaps.Losses, "a stopped feed is not listed as a lost signal");
+		Assert.AreEqual((start, end), gaps.TelemetryStops.Single());
 
 		Assert.AreEqual(3.0, start, 1e-9);
 		Assert.AreEqual(11.9, end, 1e-9);

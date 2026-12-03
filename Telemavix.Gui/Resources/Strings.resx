@@ -2903,6 +2903,9 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
   <data name="Summary_LogGpsLost" xml:space="preserve">
     <value>GPS signal lost: {0} gap, {1:0.0} s in total. The gap is marked in amber below the preview timeline.|GPS signal lost: {0} gaps, {1:0.0} s in total. The gaps are marked in amber below the preview timeline.</value>
   </data>
+  <data name="Summary_LogTelemetryStopped" xml:space="preserve">
+    <value>Telemetry problem: the camera repeated its last GPS reading, {0} gap, {1:0.0} s in total. The gap is marked in amber below the preview timeline.|Telemetry problem: the camera repeated its last GPS reading, {0} gaps, {1:0.0} s in total. The gaps are marked in amber below the preview timeline.</value>
+  </data>
   <data name="Summary_LogGpsNoLoss" xml:space="preserve">
     <value>GPS signal: no gaps detected in the recording</value>
   </data>
@@ -4131,6 +4134,9 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
   </data>
   <data name="Timeline_GpsLossTip" xml:space="preserve">
     <value>No GPS signal: {0} - {1}. The position is held here, and speed, the route and distance aren't counted.</value>
+  </data>
+  <data name="Timeline_TelemetryStopTip" xml:space="preserve">
+    <value>Telemetry problem: {0} - {1}. The camera repeated its last GPS reading here, so the position is held, and speed, the route and distance aren't counted.</value>
   </data>
   <data name="Benchmark_AppPreviewAskTestRecording" xml:space="preserve">
     <value>No recording is selected, so the test recording will be loaded into the main window. It stays there after the test - you can watch it, render it or replace it with your own files.</value>

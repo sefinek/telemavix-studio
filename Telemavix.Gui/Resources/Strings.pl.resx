@@ -2903,6 +2903,9 @@ Zwolnij miejsce lub wybierz folder na innym dysku. Jeśli zabraknie miejsca, ren
   <data name="Summary_LogGpsLost" xml:space="preserve">
     <value>Utrata sygnału GPS: {0} przerwa, łącznie {1:0.0} s. Miejsce przerwy oznaczono na bursztynowo pod osią czasu podglądu.|Utrata sygnału GPS: {0} przerwy, łącznie {1:0.0} s. Miejsca przerw oznaczono na bursztynowo pod osią czasu podglądu.|Utrata sygnału GPS: {0} przerw, łącznie {1:0.0} s. Miejsca przerw oznaczono na bursztynowo pod osią czasu podglądu.</value>
   </data>
+  <data name="Summary_LogTelemetryStopped" xml:space="preserve">
+    <value>Problem z telemetrią: kamera powtarzała ostatni odczyt GPS, {0} przerwa, łącznie {1:0.0} s. Miejsce przerwy oznaczono na bursztynowo pod osią czasu podglądu.|Problem z telemetrią: kamera powtarzała ostatni odczyt GPS, {0} przerwy, łącznie {1:0.0} s. Miejsca przerw oznaczono na bursztynowo pod osią czasu podglądu.|Problem z telemetrią: kamera powtarzała ostatni odczyt GPS, {0} przerw, łącznie {1:0.0} s. Miejsca przerw oznaczono na bursztynowo pod osią czasu podglądu.</value>
+  </data>
   <data name="Summary_LogGpsNoLoss" xml:space="preserve">
     <value>Sygnał GPS: nie wykryto przerw w nagraniu</value>
   </data>
@@ -4131,6 +4134,9 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
   </data>
   <data name="Timeline_GpsLossTip" xml:space="preserve">
     <value>Brak sygnału GPS: {0} - {1}. Pozycja jest tu wstrzymana, a prędkość, trasa i dystans nie są liczone.</value>
+  </data>
+  <data name="Timeline_TelemetryStopTip" xml:space="preserve">
+    <value>Problem z telemetrią: {0} - {1}. Kamera powtarzała tu ostatni odczyt GPS, więc pozycja jest wstrzymana, a prędkość, trasa i dystans nie są liczone.</value>
   </data>
   <data name="Benchmark_AppPreviewAskTestRecording" xml:space="preserve">
     <value>Nie wybrano żadnego nagrania, więc do głównego okna zostanie wczytane nagranie testowe. Zostanie tam także po teście - możesz je obejrzeć, wyrenderować albo zamienić na własne pliki.</value>

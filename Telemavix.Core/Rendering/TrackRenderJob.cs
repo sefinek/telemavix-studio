@@ -82,10 +82,17 @@ public static class TrackRenderJob
 
 			Report(RenderPhase.Rendering, CoreStrings.Render_FetchingTiles);
 			await MapKeyCheck.EnsureAsync(settings.MapApiKeys, ct);
+			var mapSources = MapSources.From(settings);
+			IReadOnlyList<ExportMap> maps = ExportMaps.Used(layout, settings, true);
+			foreach (string notice in ExportMaps.Notices(maps))
+				Report(RenderPhase.Probing, notice);
+			if (ExportMaps.Refusal(maps) is { } refusal)
+				return new RenderResult(false, refusal, sw.Elapsed);
+			layout = ExportMaps.Drawable(layout, mapSources);
 			using TrackBackdrop? backdrop = await TrackBackdrop.BuildAsync(derived, settings, options.Format, ct);
 
 			using var renderer = new OverlayRenderer(width, height, shown[0].Raw.AltitudeMeters, layout, shown, TelemetryProcessor.Summarize(shown).MaxSpeedKmh,
-				true, options.Track.DeviceName, summary.ContainerRecordingStartUtc, MapSources.From(settings), RouteIntroSettings.Disabled)
+				true, options.Track.DeviceName, summary.ContainerRecordingStartUtc, mapSources, RouteIntroSettings.Disabled)
 			{
 				OutputDurationSeconds = totalFrames / fps,
 				CutCaptions = outputTimeline.Captions,

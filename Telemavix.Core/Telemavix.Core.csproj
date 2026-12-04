@@ -35,6 +35,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Mapping\maptiler-logo.svg" LogicalName="Telemavix.Core.Mapping.maptiler-logo.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Update="Localization\CoreStrings.resx"
                       StronglyTypedLanguage="C#"
                       StronglyTypedNamespace="Telemavix.Core.Localization"

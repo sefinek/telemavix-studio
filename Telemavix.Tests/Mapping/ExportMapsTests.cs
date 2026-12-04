@@ -66,7 +66,7 @@ public sealed class ExportMapsTests
 
 		IReadOnlyList<ExportMap> maps = ExportMaps.Used(layout, new OverlaySettings(ShowRouteIntro: false));
 
-		CollectionAssert.AreEqual(new[] { MapProviders.GugikId, MapProviders.EsriPublicId }, maps.Select(m => m.ProviderId).ToArray());
+		CollectionAssert.AreEqual(new[] { MapProviders.GugikId, MapProviders.EsriImageryId }, maps.Select(m => m.ProviderId).ToArray());
 	}
 
 	[TestMethod]
@@ -87,6 +87,63 @@ public sealed class ExportMapsTests
 
 		Assert.IsEmpty(ExportMaps.Used(null, off));
 		Assert.AreEqual(MapProviders.MapTilerSatelliteId, ExportMaps.Used(null, on).Single().ProviderId);
+	}
+
+	[TestMethod]
+	public void ATrackWithoutARecording_HasNoRouteIntroMap()
+	{
+		var settings = new OverlaySettings(ShowRouteIntro: true) { RouteIntroMapProvider = MapProviders.MapTilerSatelliteId };
+
+		Assert.AreEqual(MapProviders.EsriImageryId, ExportMaps.Used(null, settings, true).Single().ProviderId);
+	}
+
+	[TestMethod]
+	public void Notices_NameEveryMapNotPlainlyAllowedInAFilm()
+	{
+		OverlayElement[] layout =
+		[
+			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.GugikId },
+			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.OpenTopoMapId },
+			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = "carto-dark" },
+			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.CustomId }
+		];
+
+		var settings = new OverlaySettings(ShowRouteIntro: false) { MapApiKeys = new Dictionary<string, string> { [MapProviders.CartoKeyGroup] = "c" } };
+
+		IReadOnlyList<string> notices = ExportMaps.Notices(ExportMaps.Used(layout, settings));
+
+		Assert.HasCount(3, notices);
+		Assert.Contains(MapProviders.Get(MapProviders.OpenTopoMapId).Terms.TermsUrl, notices[0]);
+		Assert.Contains(MapProviders.Get("carto-dark").Terms.TermsUrl, notices[1]);
+	}
+
+	[TestMethod]
+	[DataRow(MapProviders.CustomId, "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", true)]
+	[DataRow(MapProviders.CustomId, "https://tiles.example.com/{z}/{x}/{y}.png", false)]
+	[DataRow(MapProviders.GugikId, null, false)]
+	[DataRow("carto-dark", null, false)]
+	[DataRow(MapProviders.AutoSatelliteId, null, false)]
+	public void ARender_IsRefusedOnlyWithAMapWhoseTermsRuleOutAFilm(string providerId, string? customUrl, bool refused)
+	{
+		var settings = new OverlaySettings(ShowRouteIntro: false) { CustomMapUrlTemplate = customUrl };
+		IReadOnlyList<ExportMap> maps = ExportMaps.Used([new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = providerId }], settings);
+
+		Assert.AreEqual(refused, ExportMaps.Refusal(maps) is not null);
+	}
+
+	[TestMethod]
+	public void AMapThatCannotBeFetched_IsLeftOutOfARender_AndSaid()
+	{
+		OverlayElement[] layout =
+		[
+			new MapWidgetElement { X = 0, Y = 0, Visible = true },
+			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.GugikId }
+		];
+
+		IReadOnlyList<OverlayElement> drawn = ExportMaps.Drawable(layout, new MapSources());
+
+		Assert.AreEqual(MapProviders.GugikId, ((MapWidgetElement)drawn.Single()).MapProviderId);
+		Assert.AreEqual(new MapSources().SetupProblem(null), ExportMaps.Notices(ExportMaps.Used(layout, new OverlaySettings(ShowRouteIntro: false))).Single());
 	}
 
 	[TestMethod]

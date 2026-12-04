@@ -28,7 +28,7 @@ public sealed class BackdropCreditTests
 		List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
 		using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false)
 		{
-			Backdrop = new BackdropMap(MapProviders.EsriPublicId, true)
+			Backdrop = new BackdropMap(MapProviders.EsriImageryId, true)
 		};
 		byte[] bgra = new byte[Width * Height * 4];
 		renderer.RenderInto(frames[0], bgra);
@@ -57,7 +57,7 @@ public sealed class BackdropCreditTests
 			return renderer.MeasureElement(widget, frames[0])!.Value;
 		}
 
-		SKRect withBackdrop = Measure(new BackdropMap(MapProviders.EsriPublicId, true)), without = Measure(null);
+		SKRect withBackdrop = Measure(new BackdropMap(MapProviders.EsriImageryId, true)), without = Measure(null);
 
 		Assert.IsGreaterThan(without.Width, withBackdrop.Width, "the backdrop's credit is not the sample's");
 	}
@@ -72,7 +72,7 @@ public sealed class BackdropCreditTests
 		OverlayElement credit = OverlayPreset.CreateDefault("x", "x").Elements.Single(e => e.Id == OverlayPreset.BackdropCreditId);
 		using var renderer = new OverlayRenderer(Width, Height, 0, [credit with { ShadowEnabled = false }], frames, showWatermark: false)
 		{
-			Backdrop = new BackdropMap(MapProviders.EsriPublicId, labels)
+			Backdrop = new BackdropMap(MapProviders.EsriImageryId, labels)
 		};
 		byte[] bgra = new byte[Width * Height * 4];
 		renderer.RenderInto(frames[0], bgra);
@@ -90,6 +90,63 @@ public sealed class BackdropCreditTests
 
 		float inset = 12f * Width / OverlayElementBounds.ReferenceWidth;
 		Assert.AreEqual(Width - inset, right, 3, "the credit's last letter is at the margin of the corner");
+	}
+
+	/// <summary>GUGiK's credit may be brief, so a hidden credit widget draws nothing - and must not count as having credited the backdrop.</summary>
+	[TestMethod]
+	public void AHiddenCreditWidgetDoesNotStandInForTheBackdropsCredit()
+	{
+		List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
+		OverlayElement[] layout =
+		[
+			new MapWidgetElement { X = 100, Y = 100, MapProviderId = MapProviders.GugikId },
+			new MapAttributionElement { X = 12, Y = 2100, Id = "first", Visible = false }
+		];
+		using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false)
+		{
+			Backdrop = new BackdropMap(MapProviders.GugikId, false)
+		};
+		byte[] bgra = new byte[Width * Height * 4];
+		renderer.RenderInto(frames[0], bgra);
+
+		Assert.IsTrue(HasInk(bgra, 900, 660, Width, Height));
+	}
+
+	/// <summary>The logo's orange (#FFAA01) is drawn nowhere else here: the credit's own text is white.</summary>
+	[TestMethod]
+	[DataRow(MapProviders.MapTilerSatelliteId, true)]
+	[DataRow(MapProviders.GugikId, false)]
+	public void MapTilersCreditCarriesItsLogo(string providerId, bool logo)
+	{
+		List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
+		OverlayElement[] layout = [new MapAttributionElement { X = 12, Y = 2100, Scale = 2, Id = OverlayPreset.BackdropCreditId }];
+		using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false)
+		{
+			Backdrop = new BackdropMap(providerId, false)
+		};
+		byte[] bgra = new byte[Width * Height * 4];
+		renderer.RenderInto(frames[0], bgra);
+
+		bool orange = false;
+		for (int i = 0; i < bgra.Length && !orange; i += 4)
+			orange = bgra[i + 3] == 255 && bgra[i + 2] > 240 && bgra[i + 1] is > 155 and < 185 && bgra[i] < 30;
+
+		Assert.AreEqual(logo, orange);
+	}
+
+	[TestMethod]
+	public void ARequiredCreditIsNeverFaded()
+	{
+		List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
+		OverlayElement[] layout = [new MapAttributionElement { X = 12, Y = 2100, Scale = 2, Opacity = 0.2f, ShadowEnabled = false, Id = OverlayPreset.BackdropCreditId }];
+		using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false)
+		{
+			Backdrop = new BackdropMap(MapProviders.OpenTopoMapId, false)
+		};
+		byte[] bgra = new byte[Width * Height * 4];
+		renderer.RenderInto(frames[0], bgra);
+
+		Assert.IsTrue(bgra.Where((_, i) => i % 4 == 3).Any(alpha => alpha == 255));
 	}
 
 	[TestMethod]

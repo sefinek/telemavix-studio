@@ -1794,7 +1794,7 @@ Jeśli anulujesz, aplikacja zapyta o to ponownie przy następnym uruchomieniu.</
     <value>Wolno pokazać w filmie, ale z warunkami</value>
   </data>
   <data name="MapSource_BestNoKey" xml:space="preserve">
-    <value>Mapa jest obecnie pobierana z publicznego serwera Esri, który służy wyłącznie do podglądu i testów. Aby móc użyć tej samej mapy w filmie, wklej poniżej darmowy klucz API Esri.</value>
+    <value>Ta mapa wymaga darmowego klucza API Esri. Bez niego nie jest pobierana i nie pojawi się w filmie. Wklej klucz poniżej albo wybierz inne źródło.</value>
   </data>
   <data name="MapSource_BestUses" xml:space="preserve">
     <value>Obecnie wyświetlana jest mapa {0}, pobierana przy użyciu twojego klucza API.</value>
@@ -1839,13 +1839,13 @@ Jeśli anulujesz, aplikacja zapyta o to ponownie przy następnym uruchomieniu.</
     <value>Wygeneruj darmowy klucz Esri</value>
   </data>
   <data name="MapSource_KeyRejected" xml:space="preserve">
-    <value>Podany klucz API nie został zaakceptowany. Aplikacja korzysta teraz z publicznych map Esri, których nie wolno umieszczać w publikowanych filmach.</value>
+    <value>Podany klucz API nie został zaakceptowany, dlatego mapy Esri nie są pobierane.</value>
   </data>
   <data name="MapKeyNotice_Title" xml:space="preserve">
     <value>Klucz API Esri nie został zaakceptowany</value>
   </data>
   <data name="MapKeyNotice_Message" xml:space="preserve">
-    <value>Aplikacja korzysta teraz z publicznych map Esri. Możesz używać ich do podglądu i testów, ale regulamin nie pozwala umieszczać ich w publikowanych filmach. Wprowadź prawidłowy klucz API w ustawieniach źródła mapy.</value>
+    <value>Mapy Esri nie są pobierane i nie pojawią się w filmie. Wprowadź prawidłowy klucz API w ustawieniach źródła mapy albo wybierz inne źródło.</value>
   </data>
   <data name="MapCompare_Button" xml:space="preserve">
     <value>Porównaj mapy</value>
@@ -1896,13 +1896,13 @@ Jeśli anulujesz, aplikacja zapyta o to ponownie przy następnym uruchomieniu.</
     <value>Regulamin pozwala przechowywać kafelki na dysku bez ograniczeń czasowych. Aplikacja korzysta z zapisanych kopii zamiast ponownie pobierać te same kafelki.</value>
   </data>
   <data name="MapTerms_CacheForbiddenInfo" xml:space="preserve">
-    <value>Regulamin zabrania zapisywania kafelków na dysku. Aplikacja przechowuje je tylko tymczasowo w pamięci, dlatego podgląd mapy i renderowanie wymagają połączenia z internetem.</value>
+    <value>Aplikacja nie zapisuje tych kafelków na dysku, bo regulamin na to nie pozwala albo mocno to ogranicza. Przechowuje je tylko tymczasowo w pamięci, dlatego podgląd mapy i renderowanie wymagają połączenia z internetem.</value>
   </data>
   <data name="MapTerms_CacheTemporaryInfo" xml:space="preserve">
-    <value>Regulamin dopuszcza tylko tymczasowe przechowywanie kafelków. Aplikacja korzysta z ich kopii na dysku przez {0} dzień, a potem pobiera je ponownie.|Regulamin dopuszcza tylko tymczasowe przechowywanie kafelków. Aplikacja korzysta z ich kopii na dysku przez {0} dni, a potem pobiera je ponownie.|Regulamin dopuszcza tylko tymczasowe przechowywanie kafelków. Aplikacja korzysta z ich kopii na dysku przez {0} dni, a potem pobiera je ponownie.</value>
+    <value>Regulamin dopuszcza tylko tymczasowe przechowywanie kafelków. Aplikacja korzysta z ich kopii na dysku przez {0} dzień, potem je usuwa i w razie potrzeby pobiera ponownie.|Regulamin dopuszcza tylko tymczasowe przechowywanie kafelków. Aplikacja korzysta z ich kopii na dysku przez {0} dni, potem je usuwa i w razie potrzeby pobiera ponownie.|Regulamin dopuszcza tylko tymczasowe przechowywanie kafelków. Aplikacja korzysta z ich kopii na dysku przez {0} dni, potem je usuwa i w razie potrzeby pobiera ponownie.</value>
   </data>
   <data name="MapTerms_CacheNotStatedInfo" xml:space="preserve">
-    <value>Regulamin nie określa zasad przechowywania kafelków na dysku. Aplikacja korzysta z zapisanych kopii przez {0} dzień, a potem pobiera je ponownie.|Regulamin nie określa zasad przechowywania kafelków na dysku. Aplikacja korzysta z zapisanych kopii przez {0} dni, a potem pobiera je ponownie.|Regulamin nie określa zasad przechowywania kafelków na dysku. Aplikacja korzysta z zapisanych kopii przez {0} dni, a potem pobiera je ponownie.</value>
+    <value>Regulamin nie określa zasad przechowywania kafelków na dysku. Aplikacja korzysta z zapisanych kopii przez {0} dzień, potem je usuwa i w razie potrzeby pobiera ponownie.|Regulamin nie określa zasad przechowywania kafelków na dysku. Aplikacja korzysta z zapisanych kopii przez {0} dni, potem je usuwa i w razie potrzeby pobiera ponownie.|Regulamin nie określa zasad przechowywania kafelków na dysku. Aplikacja korzysta z zapisanych kopii przez {0} dni, potem je usuwa i w razie potrzeby pobiera ponownie.</value>
   </data>
   <data name="MapTerms_CreditBrieflyInfo" xml:space="preserve">
     <value>Podpis musi być widoczny na tyle długo, aby można go było przeczytać. Czas jego wyświetlania ustawisz w widżecie „Podpis mapy”.</value>
@@ -1926,7 +1926,7 @@ Jeśli anulujesz, aplikacja zapyta o to ponownie przy następnym uruchomieniu.</
     <value>wymagany, gdy widać mapę</value>
   </data>
   <data name="MapTerms_Disclaimer" xml:space="preserve">
-    <value>Stan regulaminów dostawców: 4 października 2026 r. Przed publikacją sprawdź aktualne warunki. Informacje mają charakter pomocniczy i nie stanowią porady prawnej.</value>
+    <value>Na podstawie warunków dostawców sprawdzanych od października do grudnia 2026 r. Przed publikacją sprawdź aktualny regulamin. Informacje są poglądowe i nie stanowią porady prawnej.</value>
   </data>
   <data name="MapTerms_NotStated" xml:space="preserve">
     <value>brak informacji</value>
@@ -3608,7 +3608,7 @@ Uwaga: Telemavix Studio jest udostępniany bezpłatnie. Jeśli ktoś żąda od c
     <value>Renderowanie i pliki</value>
   </data>
   <data name="Welcome_SummaryMapNoKey" xml:space="preserve">
-    <value>Esri bez klucza - tylko do testów</value>
+    <value>Esri bez klucza - mapa nie będzie wyświetlana</value>
   </data>
   <data name="Welcome_SummaryMapEsriKey" xml:space="preserve">
     <value>Esri z twoim kluczem</value>
@@ -3661,13 +3661,16 @@ Uwaga: Telemavix Studio jest udostępniany bezpłatnie. Jeśli ktoś żąda od c
     <value>{0}, {1}</value>
   </data>
   <data name="Welcome_MapRuleWithoutKey" xml:space="preserve">
-    <value>Bez klucza: tylko do podglądu i testów - w publikowanym filmie nie wolno.</value>
+    <value>Bez klucza mapy Esri nie są pobierane. Możesz dodać klucz później albo wybrać inne źródło w ustawieniach widżetu.</value>
   </data>
   <data name="Welcome_MapRuleWithKey" xml:space="preserve">
-    <value>Darmowy klucz Esri pozwala korzystać z tych map w filmach. Program automatycznie doda wymagany podpis Esri.</value>
+    <value>Klucz API daje dostęp do map Esri. Program dodaje podpis źródła. Przed publikacją filmu z mapą sprawdź warunki Esri.</value>
   </data>
   <data name="Welcome_MapPreviewFailed" xml:space="preserve">
     <value>Nie udało się wczytać podglądu - sprawdź połączenie albo klucz.</value>
+  </data>
+  <data name="Welcome_MapPreviewNeedsKey" xml:space="preserve">
+    <value>Wklej klucz API Esri, aby zobaczyć podgląd.</value>
   </data>
   <data name="Welcome_MapPreviewLoading" xml:space="preserve">
     <value>Wczytywanie podglądu...</value>
@@ -5500,7 +5503,7 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
     <value>Nie udało się wczytać podglądu. Sprawdź połączenie, klucz API i limit kafelków w ArcGIS Location Platform.</value>
   </data>
   <data name="MapSource_WithoutKey" xml:space="preserve">
-    <value>, bez klucza</value>
+    <value>, wymaga klucza</value>
   </data>
   <data name="MapSource_GroupSatellite" xml:space="preserve">
     <value>Satelitarne</value>
@@ -5654,6 +5657,12 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   </data>
   <data name="ExportNotice_CustomMap" xml:space="preserve">
     <value>Własne źródło map: sprawdź warunki dostawcy. Aplikacja nie ma informacji o jego licencji.</value>
+  </data>
+  <data name="ExportNotice_Refused" xml:space="preserve">
+    <value>Tego filmu nie można wyrenderować: regulamin nie pozwala użyć w nim jednej z map. Wybierz inne źródło mapy albo wyłącz mapę.</value>
+  </data>
+  <data name="ExportNotice_RefusedInQueue" xml:space="preserve">
+    <value>Zadania z mapą, której regulamin nie pozwala użyć w filmie, zakończą się błędem. Pozostałe zostaną wyrenderowane.</value>
   </data>
   <data name="ExportNotice_ShareAlike" xml:space="preserve">
     <value>Obrazy mapy są objęte licencją CC BY-SA. Podaj autorów i licencję oraz zaznacz wprowadzone zmiany. Opracowania mapy trzeba udostępniać na warunkach tej samej lub zgodnej licencji. To, czy wymóg obejmuje cały film, zależy od sposobu wykorzystania mapy.</value>

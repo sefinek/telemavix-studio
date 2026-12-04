@@ -1,3 +1,4 @@
+using System.Globalization;
 using Telemavix.Core.Localization;
 using Telemavix.Core.Overlay;
 using Telemavix.Core.Telemetry;
@@ -43,8 +44,8 @@ public enum MapCreditRule
 
 /// <summary>
 ///     A tile server's terms as the app follows them - shown in the map picker (MapSourcePicker) and acted on: the credit's
-///     rule by the renderer, Cache by MapTileFetcher (through CacheMaxAge). Checked against each provider's own terms on 2026-10-04 (MapTiler, Thunderforest and Esri's attribution rule again on 2026-11-06,
-///     the cache rules again in the audit of 2026-11-17) (the quotes are next to each provider in MapProviders.BuiltIn). Region null = the whole world.
+///     rule by the renderer, Cache by MapTileFetcher (through CacheMaxAge) and MapTileCache. Checked against each provider's own terms on 2026-10-04 (MapTiler, Thunderforest and Esri's attribution rule again on 2026-11-06,
+///     the cache rules again in the audit of 2026-11-17; CARTO, MapTiler, Thunderforest and the ArcGIS Location Platform agreement on 2026-12-04) (the quotes are next to each provider's terms in MapProviders). Region null = the whole world.
 /// </summary>
 public sealed record MapTerms(
 	MapUse Commercial,
@@ -57,7 +58,13 @@ public sealed record MapTerms(
 	MapRegion? Region = null,
 	string? Note = null,
 	// The map images are CC BY-SA: the share-alike duty covers the map as used, which the export notice says without extending it to the whole film.
-	bool ShareAlike = false)
+	bool ShareAlike = false,
+	// Cached tiles go as soon as the server isn't used any more, not only when they get old (MapTileCache.Sweep).
+	bool DeleteWhenUnused = false,
+	// MapTiler's logo goes next to the credit (MapTilerLogo).
+	bool MapTilerLogo = false,
+	// The server forbids fetching tiles the user isn't viewing, which a map of a whole route is: nothing is fetched from it.
+	bool NoPrefetch = false)
 {
 	public const int UnstatedCacheDays = 7;
 
@@ -112,7 +119,7 @@ public sealed record MapProvider(string Id, string Name, string UrlTemplate, str
 
 /// <summary>
 ///     The one list of tile servers every map-based widget (the Map widget, the route overview start card) picks from.
-///     "satellite" (the default) isn't a server of its own: it's Esri's imagery, keyed when its key is set (MapSources.Resolve). "custom" is a hand-entered URL kept once in OverlaySettings (CustomMapUrlTemplate) - see
+///     "satellite" (the default) isn't a server of its own: it's Esri's keyed imagery (MapSources.Resolve). "custom" is a hand-entered URL kept once in OverlaySettings (CustomMapUrlTemplate) - see
 ///     MapSources. Sharpest imagery first, then maps, and last what its terms rule out for a film. Left out on purpose: tile.openstreetmap.org (its policy forbids
 ///     fetching tiles the user isn't viewing - a render's mosaic is that) and Stadia Maps (its tiles in "film, television
 ///     or other medium" need a commercial licence).
@@ -125,10 +132,8 @@ public static class MapProviders
 	public const string GugikId = "gugik";
 	public const string OpenTopoMapId = "opentopomap";
 	public const string EsriImageryId = "esri-imagery";
-	public const string EsriPublicId = "esri-public";
 	public const string StreetsAutoId = "streets";
 	public const string EsriStreetsId = "esri-streets";
-	public const string EsriStreetsPublicId = "esri-streets-public";
 	public const string MapTilerStreetsId = "maptiler-streets";
 	public const string MapTilerSatelliteId = "maptiler-satellite";
 	public const string CartoKeyGroup = "carto";
@@ -162,9 +167,10 @@ public static class MapProviders
 	// limited to non-commercial use"; the credit "is required to be shown on screen while the map is displayed"; only a
 	// "temporary personal cache" (the 7 days are the app's own, the terms give no number). Also: "it is prohibited to batch or
 	// excessive bulk download of map tiles" and exporting map content outside the Service needs a written agreement (§6) -
-	// whether a route's mosaic is that, the terms leave open.
+	// whether a route's mosaic is that, the terms leave open. A free account's maps carry the MapTiler logo too (General Terms,
+	// "Map Data Attribution"); the app can't tell the plan, so it always draws it.
 	private static readonly MapTerms MapTilerTerms = new(MapUse.PaidPlanOnly, MapUse.Conditional, MapCreditRule.WhileMapVisible,
-		"https://www.maptiler.com/terms/cloud", MapCache.Temporary, 7, Note: CoreStrings.Map_NoteMapTilerVideo);
+		"https://www.maptiler.com/terms/cloud", MapCache.Temporary, 7, Note: CoreStrings.Map_NoteMapTilerVideo, MapTilerLogo: true);
 
 	// "Commercial use is permitted and encouraged"; map images are CC-BY-SA 4.0; tiles "may be cached in-browser and
 	// on-device for offline use", kept "beyond the HTTP Expiry date, until fresh tiles are downloaded"; but "no bulk-downloading
@@ -173,51 +179,95 @@ public static class MapProviders
 	private static readonly MapTerms ThunderforestTerms = new(MapUse.Allowed, MapUse.Conditional, MapCreditRule.WhileMapVisible,
 		"https://www.thunderforest.com/terms", MapCache.Allowed, Note: CoreStrings.Map_NoteThunderforest, ShareAlike: true);
 
-	// Commercial use within the free tier's limit, each customer with their own key; the credit "visible on the map itself",
-	// not hidden or faded; "downloading or extracting map content in bulk" is on the list of what is not allowed. The Basemaps
-	// terms of 2026-09-29 name no cache limit (the 30 days an earlier reading gave aren't in them), so the cache is NotStated.
+	// Basemaps terms of 2026-09-29. Commercial use within the free tier's limit, each customer with their own key; the credit
+	// "prominent and conspicuous" (§13). §9.c forbids "downloading or extracting map content in bulk", server-side caching, and
+	// "caching map content on an end user's device or in an end user's browser for longer than thirty (30) days, or retaining any
+	// cached map content after Customer ceases to use the Basemap Services" - the app's own 7 days stay under that, and a changed
+	// or removed key counts as ceasing. §9.d allows "screenshots or other static images" for illustrative, editorial or
+	// documentary purposes with a legible credit; video isn't mentioned.
 	private static readonly MapTerms CartoTerms = new(MapUse.Allowed, MapUse.NotStated, MapCreditRule.WhileMapVisible,
-		"https://carto.com/legal/basemap-terms", Note: CoreStrings.Map_NoteCarto);
+		"https://carto.com/legal/basemap-terms", MapCache.Temporary, 7, Note: CoreStrings.Map_NoteCarto, DeleteWhenUnused: true);
 
-	// ArcGIS Location Platform: commercial use on the free tier (2M basemap tiles a month); a film with Esri basemaps
-	// is fine for an Esri customer who credits Esri and its imagery's sources (arcgis.esri.de, "Dos and Don'ts"); Data may
-	// not be scraped, downloaded or stored (Master Agreement), so nothing goes to the disk cache.
-	private static readonly MapTerms EsriTerms = new(MapUse.Allowed, MapUse.Allowed, MapCreditRule.WhileMapVisible,
-		"https://www.esri.com/en-us/legal/terms/full-master-agreement", MapCache.Forbidden, Note: CoreStrings.Map_NoteEsri);
+	// ArcGIS Location Platform agreement (E204, 2025-11-21): revenue-generating applications are allowed (§3.1.c.1), on the free
+	// tier too (2M basemap tiles a month). Resultant Output is used "only within Customer Applications" with an attribution
+	// (§3.1.d.3-4); it may not be scraped, downloaded or stored except for pre-caching as the HTTP headers permit (d.6.A) - the app
+	// stores nothing - and may be used "in a static format (i.e. PDF, GIF, JPEG, HTML), in an unalterable final form" (d.6.B).
+	// Video isn't named; Esri's own guidance (arcgis.esri.de, "Dos and Don'ts") accepts a film by its customer with the credit.
+	private static readonly MapTerms EsriTerms = new(MapUse.Allowed, MapUse.Conditional, MapCreditRule.WhileMapVisible,
+		"https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf", MapCache.Forbidden, Note: CoreStrings.Map_NoteEsri);
 
-	// The same imagery without a key: Esri's public service is for Esri's own products and ArcGIS accounts - in another
-	// app, let alone a published film, it's against its terms. The default's pick without a key because the user chose
-	// it over GUGiK; its terms are shown as they are.
+	// Esri's keyless public servers aren't built in: they are for Esri's own products and ArcGIS accounts. Typed in as a custom
+	// source they preview, but a render with them is refused (ExportMaps.Blocked) and nothing of theirs is stored.
 	private static readonly MapTerms EsriPublicTerms = new(MapUse.NotAllowed, MapUse.NotAllowed, MapCreditRule.WhileMapVisible,
-		"https://www.esri.com/en-us/legal/terms/full-master-agreement", MapCache.Forbidden, Note: CoreStrings.Map_NoteEsriPublic);
+		"https://www.esri.com/en-us/legal/terms/full-master-agreement", MapCache.Forbidden);
 
-	private static readonly MapTerms EsriStreetsPublicTerms = EsriPublicTerms with { Note = CoreStrings.Map_NoteEsriStreetsPublic };
+	// Servers that aren't built in but may be typed in as a custom URL: their own rules on caching ask for no more than a few days.
+	// OpenStreetMap's own server (tile usage policy §4, read 2026-12-04): "Bulk downloading is any pre-emptive fetching of tiles
+	// other than those a user is actively viewing", and it is prohibited.
+	private static readonly MapTerms OsmServerTerms = new(MapUse.NotStated, MapUse.NotStated, MapCreditRule.WhileMapVisible,
+		"https://operations.osmfoundation.org/policies/tiles", MapCache.Temporary, 7, NoPrefetch: true);
+
+	// Stadia Maps (terms effective 2026-11-09, §8): a local cache may not keep data longer than the HTTP caching headers say,
+	// or 7 days without them. The app doesn't read the headers, so it stores nothing. A film is fine only when strictly
+	// non-commercial or under a commercial licence.
+	private static readonly MapTerms StadiaTerms = new(MapUse.NotStated, MapUse.Conditional, MapCreditRule.WhileMapVisible,
+		"https://stadiamaps.com/terms-of-service/", MapCache.Forbidden);
+
+	internal const string EsriImageryLabelsUrl =
+		"https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{hz}/{hy}/{hx}?token={api_key}";
+
+	/// <summary>The terms of a server the app knows, by its host - so a built-in provider's address typed in as a custom one keeps its cache and credit rules. Null for any other.</summary>
+	internal static MapTerms? TermsForHost(string host)
+	{
+		bool Is(string domain)
+		{
+			return host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
+		}
+
+		if (Is("basemaps.cartocdn.com")) return CartoTerms;
+		// Esri's basemap servers only: other hosts under arcgis.com also serve users' own layers.
+		if (Is("server.arcgisonline.com") || Is("services.arcgisonline.com")) return EsriPublicTerms;
+		if (Is("ibasemaps-api.arcgis.com") || Is("basemaps-api.arcgis.com") || Is("static-map-tiles-api.arcgis.com")) return EsriTerms;
+		if (Is("api.maptiler.com")) return MapTilerTerms;
+		if (Is("tile.thunderforest.com")) return ThunderforestTerms;
+		if (Is("mapy.geoportal.gov.pl")) return GugikTerms;
+		if (Is("tile.opentopomap.org")) return OpenTopoMapTerms;
+		if (Is("tile.openstreetmap.org")) return OsmServerTerms;
+		return Is("stadiamaps.com") ? StadiaTerms : null;
+	}
 
 	private const string OsmCredit = "© OpenStreetMap contributors";
+
+	// A video can't be clicked, so the credit spells out where the licence of the data is stated.
+	private const string OsmCopyright = "openstreetmap.org/copyright";
+
+	// The office's conditions for reusing public sector information ask for its full name, when the data was retrieved
+	// (MapDataCredit) and that it was processed. Whether they reach this service isn't settled; saying it costs a line.
+	internal const string GugikCredit = "Orthophoto © Główny Urząd Geodezji i Kartografii (GUGiK)\nProcessed with Telemavix Studio";
 
 	public static readonly IReadOnlyList<MapProvider> BuiltIn =
 	[
 		new(EsriImageryId, "Esri World Imagery", "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token={api_key}",
 			"Powered by Esri | Esri, Vantor, Earthstar Geographics, and the GIS User Community", EsriTerms, EsriKeyGroup),
 		new(MapTilerSatelliteId, "MapTiler Satellite", "https://api.maptiler.com/maps/satellite/256/{z}/{x}/{y}.jpg?key={api_key}",
-			$"© MapTiler {OsmCredit}", MapTilerTerms, MapTilerKeyGroup),
+			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
 		new("maptiler-hybrid", "MapTiler Hybrid", "https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}.jpg?key={api_key}",
-			$"© MapTiler {OsmCredit}", MapTilerTerms, MapTilerKeyGroup),
+			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
 		new(GugikId, CoreStrings.Map_GugikName,
 			"https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0" +
 			"&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&tileMatrixSet=EPSG:3857&tileMatrix=EPSG:3857:{z}&tileRow={y}&tileCol={x}",
-			"Orthophoto © Główny Urząd Geodezji i Kartografii", GugikTerms),
+			GugikCredit, GugikTerms),
 		new(EsriStreetsId, CoreStrings.Map_EsriStreetsName,
 			"https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/navigation/static/tile/{hz}/{hy}/{hx}?token={api_key}",
 			"Powered by Esri | Esri, TomTom, Garmin, FAO, NOAA, USGS,\n© OpenStreetMap contributors, and the GIS User Community", EsriTerms, EsriKeyGroup),
 		new(MapTilerStreetsId, "MapTiler Streets", "https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key={api_key}",
-			$"© MapTiler {OsmCredit}", MapTilerTerms, MapTilerKeyGroup),
+			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
 		new("maptiler-topo", "MapTiler Topo", "https://api.maptiler.com/maps/topo-v2/256/{z}/{x}/{y}.png?key={api_key}",
-			$"© MapTiler {OsmCredit}", MapTilerTerms, MapTilerKeyGroup),
+			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
 		new("maptiler-outdoor", "MapTiler Outdoor", "https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key={api_key}",
-			$"© MapTiler {OsmCredit}", MapTilerTerms, MapTilerKeyGroup),
+			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
 		new(OpenTopoMapId, "OpenTopoMap", "https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
-			$"Map data: {OsmCredit}, SRTM | Map style: © OpenTopoMap (CC-BY-SA)", OpenTopoMapTerms),
+			$"Map data: {OsmCredit}, SRTM\nMap style: © OpenTopoMap (CC-BY-SA) | {OsmCopyright}", OpenTopoMapTerms),
 		new("thunderforest-cycle", "Thunderforest OpenCycleMap", "https://tile.thunderforest.com/cycle/{z}/{x}/{y}.png?apikey={api_key}",
 			"Maps © www.thunderforest.com, Data © www.osm.org/copyright", ThunderforestTerms, ThunderforestKeyGroup),
 		new("thunderforest-outdoors", "Thunderforest Outdoors", "https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey={api_key}",
@@ -239,28 +289,46 @@ public static class MapProviders
 		new("thunderforest-neighbourhood", "Thunderforest Neighbourhood", "https://tile.thunderforest.com/neighbourhood/{z}/{x}/{y}.png?apikey={api_key}",
 			"Maps © www.thunderforest.com, Data © www.osm.org/copyright", ThunderforestTerms, ThunderforestKeyGroup),
 		new("carto-positron", CoreStrings.Map_CartoPositronName, "https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key={api_key}",
-			$"{OsmCredit}, © CARTO", CartoTerms, CartoKeyGroup),
+			$"{OsmCredit}, © CARTO\n{OsmCopyright}", CartoTerms, CartoKeyGroup),
 		new("carto-dark", CoreStrings.Map_CartoDarkName, "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key={api_key}",
-			$"{OsmCredit}, © CARTO", CartoTerms, CartoKeyGroup),
+			$"{OsmCredit}, © CARTO\n{OsmCopyright}", CartoTerms, CartoKeyGroup),
 		new("carto-voyager", "CARTO Voyager", "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key={api_key}",
-			$"{OsmCredit}, © CARTO", CartoTerms, CartoKeyGroup),
-		new(EsriPublicId, CoreStrings.Map_EsriPublicName,
-			"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-			"Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community", EsriPublicTerms),
-		new(EsriStreetsPublicId, CoreStrings.Map_EsriStreetsPublicName,
-			"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-			"Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI,\nEsri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC,\n© OpenStreetMap contributors, and the GIS User Community", EsriStreetsPublicTerms)
+			$"{OsmCredit}, © CARTO\n{OsmCopyright}", CartoTerms, CartoKeyGroup),
 	];
 
+	private const string OsmCopyrightUrl = "https://www.openstreetmap.org/copyright";
+
+	/// <summary>The pages a map's credit stands for - the interface offers them as links, which the terms ask of an application.</summary>
+	public static IReadOnlyList<MapCreditLink> CreditLinks(MapProvider provider)
+	{
+		var osm = new MapCreditLink("© OpenStreetMap", OsmCopyrightUrl);
+		return provider.KeyGroup switch
+		{
+			MapTilerKeyGroup => [new("© MapTiler", "https://www.maptiler.com/copyright/"), osm],
+			CartoKeyGroup => [new("© CARTO", "https://carto.com/attribution/"), osm],
+			ThunderforestKeyGroup => [new("© Thunderforest", "https://www.thunderforest.com"), osm],
+			EsriKeyGroup => [new("Powered by Esri", "https://www.esri.com"), osm],
+			_ => provider.Id switch
+			{
+				OpenTopoMapId => [new("© OpenTopoMap", "https://opentopomap.org/about"), osm],
+				GugikId => [new("© GUGiK", provider.Terms.TermsUrl)],
+				_ => []
+			}
+		};
+	}
+
 	/// <summary>
-	///     The built-in provider with this id - Esri's public imagery (the default's pick without a key, which covers the
-	///     world) for null, the auto id or an id this version doesn't know (a removed one: "esri", "osm", "eox-2016"). Not the custom one.
+	///     The built-in provider with this id - Esri's imagery (the default, which covers the world) for null, the auto id or
+	///     an id this version doesn't know (a removed one: "esri", "osm", "eox-2016"). Not the custom one.
 	/// </summary>
 	public static MapProvider Get(string? id)
 	{
-		return BuiltIn.FirstOrDefault(p => p.Id == id) ?? BuiltIn.First(p => p.Id == EsriPublicId);
+		return BuiltIn.FirstOrDefault(p => p.Id == id) ?? BuiltIn.First(p => p.Id == EsriImageryId);
 	}
 }
+
+/// <summary>A page a map's credit names.</summary>
+public sealed record MapCreditLink(string Label, string Url);
 
 /// <summary>
 ///     What turns a provider id into a tile URL and a credit line: the built-in list plus the settings shared by every
@@ -289,8 +357,8 @@ public sealed record MapSources(
 
 	/// <summary>
 	///     The provider a map really uses. No choice (null) is the default style (DefaultProviderId, satellite unless the
-	///     first-run window said streets). The two "best available" picks are Esri's, one source: with its key the keyed
-	///     service, else Esri's public one, as the user chose over GUGiK. Any other id as it is.
+	///     first-run window said streets). The two automatic picks are Esri's keyed services; without a key (SetupProblem)
+	///     nothing is fetched - never Esri's public server, whose terms rule out a film. Any other id as it is.
 	/// </summary>
 	public string Resolve(string? providerId)
 	{
@@ -299,9 +367,7 @@ public sealed record MapSources(
 		if (providerId != MapProviders.AutoSatelliteId && providerId != MapProviders.StreetsAutoId && MapProviders.BuiltIn.Any(p => p.Id == providerId))
 			return providerId;
 
-		bool streets = providerId == MapProviders.StreetsAutoId;
-		if (ApiKey(MapProviders.EsriKeyGroup) is not null) return streets ? MapProviders.EsriStreetsId : MapProviders.EsriImageryId;
-		return streets ? MapProviders.EsriStreetsPublicId : MapProviders.EsriPublicId;
+		return providerId == MapProviders.StreetsAutoId ? MapProviders.EsriStreetsId : MapProviders.EsriImageryId;
 	}
 
 	/// <summary>The key group a provider's URL takes a key from, or null when it needs none.</summary>
@@ -313,7 +379,7 @@ public sealed record MapSources(
 			: MapProviders.Get(id).KeyGroup;
 	}
 
-	/// <summary>The key the maps use: null without one, and for one Esri has rejected (MapKeyCheck) - the public service takes over.</summary>
+	/// <summary>The key the maps use: null without one, and for one Esri has rejected (MapKeyCheck).</summary>
 	public string? ApiKey(string? group)
 	{
 		return StoredApiKey(group) is { } key && !MapKeyCheck.IsRejected(group, key) ? key : null;
@@ -338,7 +404,11 @@ public sealed record MapSources(
 	public string? SetupProblem(string? providerId)
 	{
 		if (Resolve(providerId) == MapProviders.CustomId && string.IsNullOrWhiteSpace(CustomUrlTemplate)) return CoreStrings.Map_CustomUrlMissing;
-		return MissesApiKey(providerId) ? string.Format(CoreStrings.Map_ApiKeyMissing, NameOf(providerId)) : null;
+		if (TermsOf(providerId) is { NoPrefetch: true }) return string.Format(CoreStrings.Map_ServerForbidsPrefetch, NameOf(providerId));
+		if (!MissesApiKey(providerId)) return null;
+		return KeyGroupOf(providerId) is { } group && StoredApiKey(group) is not null
+			? CoreStrings.Map_EsriKeyRejected
+			: string.Format(CoreStrings.Map_ApiKeyMissing, NameOf(providerId));
 	}
 
 	/// <summary>The provider's name as the picker shows it - the custom server's is its URL's host.</summary>
@@ -356,7 +426,7 @@ public sealed record MapSources(
 	public string UrlTemplate(string? providerId)
 	{
 		string id = Resolve(providerId);
-		if (id is MapProviders.EsriPublicId or MapProviders.EsriStreetsPublicId && StoredApiKey(MapProviders.EsriKeyGroup) is { } stored &&
+		if (id is MapProviders.EsriImageryId or MapProviders.EsriStreetsId && StoredApiKey(MapProviders.EsriKeyGroup) is { } stored &&
 		    MapKeyCheck.IsRejected(MapProviders.EsriKeyGroup, stored))
 			MapKeyCheck.NoteRejectedKeyUsed(stored);
 		string template = id == MapProviders.CustomId
@@ -367,32 +437,29 @@ public sealed record MapSources(
 
 	public bool SupportsLabels(string? providerId)
 	{
-		return Resolve(providerId) is MapProviders.EsriImageryId or MapProviders.EsriPublicId;
+		return Resolve(providerId) == MapProviders.EsriImageryId;
 	}
 
 	public string? LabelsUrlTemplate(string? providerId, bool routeIntro = false, bool? showLabels = null)
 	{
 		if (!(showLabels ?? (routeIntro ? ShowRouteIntroEsriLabels : ShowEsriLabels)) || !SupportsLabels(providerId)) return null;
-		if (Resolve(providerId) == MapProviders.EsriPublicId)
-			// Place names alone show nothing at a street map's zoom: the street names are Esri's separate transportation layer.
-		{
-			return MapLabelLayers.Join("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
-				"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}");
-		}
-
 		if (ApiKey(MapProviders.EsriKeyGroup) is not { } key) return null;
-		return "https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{hz}/{hy}/{hx}?token=" + Uri.EscapeDataString(key);
+		return MapProviders.EsriImageryLabelsUrl.Replace("{api_key}", Uri.EscapeDataString(key));
 	}
 
 	/// <summary>The credit line the provider requires - null for a custom server given none.</summary>
-	public string? Attribution(string? providerId, bool routeIntro = false, bool? showLabels = null)
+	/// <param name="data">What the shown tiles add (RouteMapMosaic.DataCredit): without it, the provider's built-in line.</param>
+	public string? Attribution(string? providerId, bool routeIntro = false, bool? showLabels = null, MapDataCredit? data = null)
 	{
 		string id = Resolve(providerId);
-		if (LabelsUrlTemplate(providerId, routeIntro, showLabels) is not null)
+		bool labels = LabelsUrlTemplate(providerId, routeIntro, showLabels) is not null;
+		if (data?.ImagerySources is { Count: > 0 } sources && id == MapProviders.EsriImageryId)
+			return EsriAttribution.Compose(sources, true, labels);
+		if (data?.Retrieved is { } retrieved && id == MapProviders.GugikId)
+			return string.Create(CultureInfo.InvariantCulture, $"{MapProviders.GugikCredit}, data retrieved {retrieved:yyyy-MM-dd}");
+		if (labels)
 		{
-			return id == MapProviders.EsriPublicId
-				? "Esri, Vantor, Earthstar Geographics, HERE, Garmin,\n© OpenStreetMap contributors, and the GIS User Community"
-				: "Powered by Esri | Esri, Vantor, Earthstar Geographics, TomTom, Garmin,\nFAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community";
+			return "Powered by Esri | Esri, Vantor, Earthstar Geographics, TomTom, Garmin,\nFAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community";
 		}
 
 		string? text = id == MapProviders.CustomId ? CustomAttribution : MapProviders.Get(id).Attribution;
@@ -407,22 +474,39 @@ public sealed record MapSources(
 
 	public string? Credit(IEnumerable<(string? ProviderId, bool? ShowLabels)> maps)
 	{
-		string[] texts = [.. maps.Select(map => Attribution(map.ProviderId, showLabels: map.ShowLabels)).OfType<string>().Distinct()];
+		return Credit(maps.Select(map => (map.ProviderId, map.ShowLabels, (MapDataCredit?)null)));
+	}
+
+	public string? Credit(IEnumerable<(string? ProviderId, bool? ShowLabels, MapDataCredit? Data)> maps)
+	{
+		string[] texts = [.. maps.Select(map => Attribution(map.ProviderId, showLabels: map.ShowLabels, data: map.Data)).OfType<string>().Distinct()];
 		return texts.Length == 0 ? null : string.Join("\n", texts);
 	}
 
-	/// <summary>How long the credit must stay: the provider's terms, or the user's own word for a custom server.</summary>
+	/// <summary>How long the credit must stay: the provider's terms, or the user's own word for a custom server the app knows nothing about.</summary>
 	public MapCreditRule CreditRule(string? providerId)
 	{
 		string id = Resolve(providerId);
 		if (id != MapProviders.CustomId) return MapProviders.Get(id).Terms.Credit;
+		if (CustomServerTerms()?.Credit == MapCreditRule.WhileMapVisible) return MapCreditRule.WhileMapVisible;
 		return CustomCreditBriefly ? MapCreditRule.Briefly : MapCreditRule.WhileMapVisible;
 	}
 
 	/// <summary>How long a fetched tile may be kept - null for as long as wanted.</summary>
 	public TimeSpan? CacheMaxAge(string? providerId)
 	{
+		return TermsOf(providerId)?.CacheMaxAge;
+	}
+
+	/// <summary>The terms the app follows for a map: the provider's, or those of a known server typed in as a custom one; null for the user's own.</summary>
+	public MapTerms? TermsOf(string? providerId)
+	{
 		string id = Resolve(providerId);
-		return id != MapProviders.CustomId ? MapProviders.Get(id).Terms.CacheMaxAge : null;
+		return id != MapProviders.CustomId ? MapProviders.Get(id).Terms : CustomServerTerms();
+	}
+
+	private MapTerms? CustomServerTerms()
+	{
+		return Uri.TryCreate(CustomUrlTemplate?.Trim(), UriKind.Absolute, out Uri? uri) ? MapProviders.TermsForHost(uri.Host) : null;
 	}
 }

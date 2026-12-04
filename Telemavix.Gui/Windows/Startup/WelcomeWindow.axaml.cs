@@ -646,6 +646,12 @@ public partial class WelcomeWindow : Window
 	{
 		image.Source = null;
 		credit.IsVisible = false;
+		if (sources.MissesApiKey(providerId))
+		{
+			status.Text = Strings.Welcome_MapPreviewNeedsKey;
+			return true;
+		}
+
 		status.Text = Strings.Welcome_MapPreviewLoading;
 		Bitmap? preview = await MapPreviewAsync(sources.UrlTemplate(providerId), zoom, sources.CacheMaxAge(providerId), sources.LabelsUrlTemplate(providerId), areaScale);
 		if (key != _mapPreviewKey) return true;
@@ -653,7 +659,7 @@ public partial class WelcomeWindow : Window
 		image.Source = preview;
 		credit.Text = sources.Attribution(providerId);
 		credit.IsVisible = preview is not null;
-		status.Text = preview is not null ? "" : sources.Resolve(providerId) == MapProviders.EsriStreetsId ? Strings.Welcome_MapPreviewFailedKey : Strings.Welcome_MapPreviewFailed;
+		status.Text = preview is not null ? "" : Strings.Welcome_MapPreviewFailedKey;
 		return preview is not null;
 	}
 

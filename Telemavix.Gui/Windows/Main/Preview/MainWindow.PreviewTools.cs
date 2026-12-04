@@ -1,5 +1,6 @@
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Telemavix.Core.Mapping;
 using Telemavix.Core;
 
 namespace Telemavix.Gui;
@@ -26,6 +27,13 @@ public partial class MainWindow
 	private async void OnSnapshotClick(object? sender, RoutedEventArgs e)
 	{
 		if (_summary is null) return;
+
+		// A saved frame is an export too: no picture with a map whose terms rule out publishing it. A track's picture is its map.
+		if ((_showOverlay || _trackOnly) && ExportMaps.Refusal(CurrentExportMaps()) is { } refusal)
+		{
+			AppendLog(refusal, LogLevel.Error);
+			return;
+		}
 
 		var position = TimeSpan.FromSeconds(PreviewTimeline.Value);
 		string? source = _summary.InputPaths.Count > 0 ? _summary.InputPaths[0] : _trackOnlyPath;

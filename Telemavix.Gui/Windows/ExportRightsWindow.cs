@@ -12,7 +12,8 @@ namespace Telemavix.Gui;
 /// <summary>What the exported film may and may not be used for, as ticks and crosses, and the terms of the maps in the export. Closes with true once confirmed.</summary>
 internal sealed class ExportRightsWindow : Window
 {
-	public ExportRightsWindow(IReadOnlyList<ExportMap> maps, bool confirm)
+	/// <param name="refuseForbidden">False for the queue, whose other jobs may still run: a job with a forbidden map fails on its own.</param>
+	public ExportRightsWindow(IReadOnlyList<ExportMap> maps, bool confirm, bool refuseForbidden = true)
 	{
 		Title = Strings.ExportNotice_Title;
 		Width = 820;
@@ -45,6 +46,8 @@ internal sealed class ExportRightsWindow : Window
 		var mapRows = new List<Control>();
 		if (maps.Count == 0) mapRows.Add(Hint(Strings.ExportNotice_NoMaps));
 		foreach (ExportMap map in maps) mapRows.Add(MapCard(map));
+		bool forbidden = ExportMaps.Blocked(maps).Count > 0;
+		if (forbidden) mapRows.Add(Row(false, refuseForbidden ? Strings.ExportNotice_Refused : Strings.ExportNotice_RefusedInQueue));
 		body.Children.Add(Card(Strings.ExportNotice_MapsHeader, [.. mapRows]));
 
 		body.Children.Add(Hint(Strings.ExportNotice_Footer));
@@ -59,7 +62,10 @@ internal sealed class ExportRightsWindow : Window
 		});
 		body.Children.Add(Hint(Strings.MapTerms_Disclaimer));
 
-		var ok = new Button { Content = Strings.ExportNotice_Confirm, IsDefault = true, Classes = { "accent" } };
+		var ok = new Button
+		{
+			Content = Strings.ExportNotice_Confirm, IsDefault = true, Classes = { "accent" }, IsEnabled = !(confirm && refuseForbidden && forbidden)
+		};
 		ok.Click += (_, _) => Close(true);
 		var buttons = new StackPanel
 		{
@@ -90,13 +96,13 @@ internal sealed class ExportRightsWindow : Window
 
 	private static Control MapCard(ExportMap map)
 	{
-		if (map.Provider is not { } provider)
+		if (map.Provider is not { } provider || map.Problem is not null)
 		{
-			return new StackPanel
-			{
-				Spacing = 4,
-				Children = { new TextBlock { Text = map.Name, FontWeight = FontWeight.SemiBold }, Row(null, Strings.ExportNotice_CustomMap) }
-			};
+			var card = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = map.Name, FontWeight = FontWeight.SemiBold } } };
+			if (map.Problem is { } problem) card.Children.Add(Row(null, problem));
+			else if (map.Terms?.Video == MapUse.NotAllowed) card.Children.Add(Row(false, Strings.MapTerms_VideoNotAllowed));
+			else card.Children.Add(Row(null, Strings.ExportNotice_CustomMap));
+			return card;
 		}
 
 		MapTerms terms = provider.Terms;

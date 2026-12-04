@@ -20,28 +20,25 @@ namespace Telemavix.Gui;
 /// </summary>
 public sealed partial class MapSourcePicker : UserControl
 {
-	// Esri's own entries are what the two best-available picks resolve to (its key when there is one, else its public service), so
-	// listing them again would only offer the same maps twice - one of them failing without a key. A map that already has one chosen
-	// (an older preset) still shows it, see Load.
-	internal static readonly HashSet<string> EsriDuplicates =
-		[MapProviders.EsriImageryId, MapProviders.EsriStreetsId, MapProviders.EsriPublicId, MapProviders.EsriStreetsPublicId];
+	// What the two automatic picks resolve to, so neither is offered in the list. A map that already has one chosen (an older
+	// preset) still shows it, see Load.
+	internal static readonly HashSet<string> EsriDuplicates = [MapProviders.EsriImageryId, MapProviders.EsriStreetsId];
 
 	internal static readonly HashSet<string> SatelliteIds =
-		[MapProviders.EsriImageryId, MapProviders.EsriPublicId, MapProviders.MapTilerSatelliteId, "maptiler-hybrid", MapProviders.GugikId];
+		[MapProviders.EsriImageryId, MapProviders.MapTilerSatelliteId, "maptiler-hybrid", MapProviders.GugikId];
 
 	/// <summary>
-	///     The list top to bottom: the two best-available picks, each saying which map it really is now (Esri's keyed service, or
-	///     its public one without a key), then the others under their headings, the custom server last. `own` is a provider the
+	///     The list top to bottom: the two automatic picks, each saying which map it is (and that it still needs Esri's key),
+	///     then the others under their headings, the custom server last. `own` is a provider the
 	///     map already has chosen that the list no longer offers (an Esri one), kept so the box still shows it.
 	/// </summary>
 	private static List<object> BuildItems(MapSources sources, string? own)
 	{
 		string withoutKey = sources.ApiKey(MapProviders.EsriKeyGroup) is null ? Strings.MapSource_WithoutKey : "";
-		bool keyed = withoutKey.Length == 0;
 		List<object> items =
 		[
 			new ProviderOption(MapProviders.AutoSatelliteId, string.Format(Strings.MapSource_AutoSatellite, "Esri World Imagery" + withoutKey)),
-			new ProviderOption(MapProviders.StreetsAutoId, string.Format(Strings.MapSource_AutoStreets, (keyed ? "Esri Navigation" : "Esri World Street Map") + withoutKey))
+			new ProviderOption(MapProviders.StreetsAutoId, string.Format(Strings.MapSource_AutoStreets, "Esri Navigation" + withoutKey))
 		];
 
 		MapProvider[] others = [.. MapProviders.BuiltIn.Where(p => !EsriDuplicates.Contains(p.Id) || p.Id == own)];
@@ -180,7 +177,6 @@ public sealed partial class MapSourcePicker : UserControl
 		string resolved = sources.Resolve(SelectedId);
 		MapProvider provider = MapProviders.Get(resolved);
 		MapTerms terms = provider.Terms;
-		bool publicEsri = resolved is MapProviders.EsriPublicId or MapProviders.EsriStreetsPublicId;
 
 		(IBrush color, Geometry icon, string verdict) = terms.Video switch
 		{
@@ -233,7 +229,7 @@ public sealed partial class MapSourcePicker : UserControl
 		(string cache, IBrush? cacheColor) = terms.Cache switch
 		{
 			MapCache.Allowed => (Strings.MapTerms_CacheAllowed, Palette.Success),
-			MapCache.Forbidden => (Strings.MapTerms_CacheForbidden, Palette.Warning),
+			MapCache.Forbidden => (Strings.MapTerms_CacheForbidden, Palette.Danger),
 			MapCache.Temporary => (Strings.MapTerms_CacheTemporary, Palette.Warning),
 			_ => (Strings.MapTerms_CacheNotStated, (IBrush?)null)
 		};
@@ -241,15 +237,20 @@ public sealed partial class MapSourcePicker : UserControl
 		if (terms.Region is { } region) Fact(Strings.MapTerms_Coverage, region.Name);
 		panel.Children.Add(facts);
 
+		var credits = new WrapPanel { ItemSpacing = 12, LineSpacing = 3 };
+		foreach (MapCreditLink link in MapProviders.CreditLinks(provider)) credits.Children.Add(Link(link.Label, link.Url));
+		panel.Children.Add(credits);
+
+		bool needsKey = best && sources.MissesApiKey(SelectedId);
 		string? detail = best
-			? publicEsri ? Strings.MapSource_BestNoKey : string.Format(Strings.MapSource_BestUses, provider.Name)
+			? needsKey ? Strings.MapSource_BestNoKey : string.Format(Strings.MapSource_BestUses, provider.Name)
 			: terms.Note;
 		if (detail is not null) panel.Children.Add(Hint(detail));
 		panel.Children.Add(Hint(CacheInfo(terms)));
 		if (terms.Credit == MapCreditRule.Briefly) panel.Children.Add(Hint(Strings.MapTerms_CreditBrieflyInfo));
 		if (terms.ShareAlike) panel.Children.Add(Hint(Strings.ExportNotice_ShareAlike));
 
-		if (publicEsri && !best) panel.Children.Add(Link(Strings.MapSource_GetEsriKey, MapProviders.KeyPages[MapProviders.EsriKeyGroup]));
+		if (needsKey) panel.Children.Add(Link(Strings.MapSource_GetEsriKey, MapProviders.KeyPages[MapProviders.EsriKeyGroup]));
 		panel.Children.Add(Hint(Strings.MapTerms_Disclaimer));
 
 		var card = new Border { Padding = new Thickness(12, 10), Child = panel };
@@ -300,8 +301,7 @@ public sealed partial class MapSourcePicker : UserControl
 	private void UpdateKeyValidation(string? group)
 	{
 		string? key = ApiKeyBox.Text;
-		// A best-available pick works without a key too (Esri's public service), so a missing one is no error there.
-		ApiKeyMissingHint.IsVisible = group is not null && string.IsNullOrWhiteSpace(key) && !IsBestAvailable;
+		ApiKeyMissingHint.IsVisible = group is not null && string.IsNullOrWhiteSpace(key);
 		ApiKeyHint.IsVisible = group == MapProviders.CartoKeyGroup && !string.IsNullOrWhiteSpace(key) && !CartoApiKeyPattern().IsMatch(key.Trim());
 		ApiKeyRejectedHint.IsVisible = MapKeyCheck.IsRejected(group, key);
 	}
@@ -366,7 +366,7 @@ public sealed partial class MapSourcePicker : UserControl
 
 	/// <summary>
 	///     Asks Esri about the key (once per run - MapKeyCheck) and, if it says no, redraws what a rejected key changes: the pick's
-	///     label and terms fall back to the public server, and the preview fetches its maps again.
+	///     label says it needs a key, and the preview prepares its maps again.
 	/// </summary>
 	private async Task VerifyEsriKeyAsync(string key)
 	{
@@ -382,7 +382,7 @@ public sealed partial class MapSourcePicker : UserControl
 		if (TopLevel.GetTopLevel(this) is Window owner) await MapKeyNotice.ShowAsync(owner, key);
 	}
 
-	// The best-available picks take Esri's key - the one that makes them sharp and allowed in a film - whatever they resolve to now.
+	// The automatic picks take Esri's key.
 	private string? KeyGroupShown(MapSources sources)
 	{
 		return SelectedId is MapProviders.AutoSatelliteId or MapProviders.StreetsAutoId ? MapProviders.EsriKeyGroup : sources.KeyGroupOf(SelectedId);
@@ -429,6 +429,8 @@ public sealed partial class MapSourcePicker : UserControl
 		if (settings == OverlaySettingsStore.Load()) return;
 
 		OverlaySettingsStore.Save(settings);
+		// A changed or removed key may end the use of a server whose cached tiles must then go (MapTerms.DeleteWhenUnused).
+		MapTileCache.SweepInBackground();
 		SharedChanged?.Invoke();
 	}
 

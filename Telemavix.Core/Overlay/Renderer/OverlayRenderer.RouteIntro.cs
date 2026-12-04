@@ -296,8 +296,9 @@ public sealed partial class OverlayRenderer
 		DrawRouteIntroMapLabel(canvas, mapRect);
 
 		// On the map, the whole time the card is: what every provider's terms ask for at the least.
-		if (MapSources.Attribution(RouteIntro.MapProviderId, true) is { } credit)
-			DrawCredit(canvas, credit, mapRect.Left + 24f, mapRect.Bottom - 24f, _smallFont, White);
+		if (MapSources.Attribution(RouteIntro.MapProviderId, true, data: _routeIntroMosaic?.DataCredit) is { } credit)
+			DrawCredit(canvas, credit, mapRect.Left + 24f, mapRect.Bottom - 24f, _smallFont, White,
+				mapTilerLogo: MapSources.TermsOf(RouteIntro.MapProviderId) is { MapTilerLogo: true });
 	}
 
 	// Mipmaps of the mosaic would be rebuilt on every frame of the zoom: the image is too big for Skia's cache to keep them.

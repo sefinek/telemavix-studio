@@ -71,8 +71,9 @@ public sealed class MapKeyCheckTests
 
 			Assert.IsNull(sources.ApiKey(MapProviders.EsriKeyGroup));
 			Assert.AreEqual(key, sources.StoredApiKey(MapProviders.EsriKeyGroup));
-			Assert.AreEqual(MapProviders.EsriPublicId, sources.Resolve(MapProviders.AutoSatelliteId));
-			Assert.AreEqual(MapProviders.EsriStreetsPublicId, sources.Resolve(MapProviders.StreetsAutoId));
+			Assert.AreEqual(MapProviders.EsriImageryId, sources.Resolve(MapProviders.AutoSatelliteId));
+			Assert.IsNotNull(sources.SetupProblem(MapProviders.AutoSatelliteId), "nothing is fetched with it, from any server");
+			Assert.IsNotNull(sources.SetupProblem(MapProviders.StreetsAutoId));
 		}
 		finally
 		{

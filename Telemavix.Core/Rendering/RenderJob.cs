@@ -161,9 +161,18 @@ public static class RenderJob
 			bool noAudio = options.NoAudio ?? settings.NoAudio;
 			var routeIntro = RouteIntroSettings.ForRecording(settings, hasGpsFix, camera, plan.StartsLate);
 			await MapKeyCheck.EnsureAsync(settings.MapApiKeys, ct);
+			var mapSources = MapSources.From(settings);
+			IReadOnlyList<ExportMap> maps = ExportMaps.Used(layout, settings with { ShowRouteIntro = routeIntro.Enabled });
+			foreach (string notice in ExportMaps.Notices(maps))
+				Report(RenderPhase.Probing, notice);
+			if (ExportMaps.Refusal(maps) is { } refusal)
+				return new RenderResult(false, refusal, sw.Elapsed);
+			layout = ExportMaps.Drawable(layout, mapSources);
+			if (routeIntro.Enabled && mapSources.SetupProblem(routeIntro.MapProviderId) is not null)
+				routeIntro = RouteIntroSettings.Disabled;
 			using var renderer = new OverlayRenderer(output.Width, output.Height,
 				startAltitude, layout, derived, maxSpeedKmh, true, cameraModel,
-				first.Source.ContainerCreationTimeUtc, MapSources.From(settings), routeIntro)
+				first.Source.ContainerCreationTimeUtc, mapSources, routeIntro)
 			{
 				OutputDurationSeconds = plan.TotalFrames / fps,
 				CutCaptions = outputTimeline.Captions,

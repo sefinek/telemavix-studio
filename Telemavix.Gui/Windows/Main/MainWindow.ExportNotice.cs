@@ -9,9 +9,9 @@ namespace Telemavix.Gui;
 public partial class MainWindow
 {
 	/// <summary>True when the render may go on: the notice was confirmed now. The one gate every way of starting an export passes.</summary>
-	private async Task<bool> ConfirmExportRightsAsync(Func<IReadOnlyList<ExportMap>> maps)
+	private async Task<bool> ConfirmExportRightsAsync(Func<IReadOnlyList<ExportMap>> maps, bool refuseForbidden = true)
 	{
-		return await ExportNotice.AskAsync(this, maps());
+		return await ExportNotice.AskAsync(this, maps(), refuseForbidden);
 	}
 
 	private IReadOnlyList<ExportMap> CurrentExportMaps()

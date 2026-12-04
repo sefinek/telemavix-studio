@@ -14,16 +14,4 @@ public sealed class MapLabelLayersTests
 		Assert.IsEmpty(MapLabelLayers.Split(null));
 		Assert.IsEmpty(MapLabelLayers.Split(""));
 	}
-
-	[TestMethod]
-	public void PublicEsriLabels_IncludeTheStreetNamesNotOnlyThePlaces()
-	{
-		var sources = new MapSources();
-
-		string[] layers = MapLabelLayers.Split(sources.LabelsUrlTemplate(MapProviders.AutoSatelliteId));
-
-		Assert.HasCount(2, layers);
-		Assert.Contains("World_Transportation", layers[0]);
-		Assert.Contains("World_Boundaries_and_Places", layers[1]);
-	}
 }

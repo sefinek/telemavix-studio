@@ -28,7 +28,7 @@
     <value>Route intro map: ready</value>
   </data>
   <data name="Preview_MapCancelled" xml:space="preserve">
-    <value>Map: download cancelled</value>
+    <value>Map: download canceled</value>
   </data>
   <data name="Cache_DeleteFailed" xml:space="preserve">
     <value>Failed to delete stale cache entry {0}</value>
@@ -91,7 +91,7 @@
     <value>{0} is already up to date</value>
   </data>
   <data name="Install_AuthorizationDenied" xml:space="preserve">
-    <value>Authorization was cancelled or denied</value>
+    <value>Authorization was canceled or denied</value>
   </data>
   <data name="Install_CouldNotStartUpdate" xml:space="preserve">
     <value>Couldn't start the update: {0}</value>
@@ -180,6 +180,9 @@
   <data name="Map_AccessDenied" xml:space="preserve">
     <value>Map server {0} refused the request (HTTP {1}). Check this map's API key (Map widget settings) or pick another map style.</value>
   </data>
+  <data name="Map_AttributionFailed" xml:space="preserve">
+    <value>Could not get the list of Esri&apos;s imagery sources - the map keeps its built-in credit</value>
+  </data>
   <data name="Map_ApiKeyMissing" xml:space="preserve">
     <value>The API key required for the {0} map is missing, so tiles will not be downloaded. Enter the key in the Map widget settings.</value>
   </data>
@@ -188,6 +191,24 @@
   </data>
   <data name="Map_CacheTileFailed" xml:space="preserve">
     <value>Failed to cache map tile {0}</value>
+  </data>
+  <data name="Map_CacheSweepFailed" xml:space="preserve">
+    <value>Failed to delete expired map tiles from disk</value>
+  </data>
+  <data name="Map_ExportCheckTerms" xml:space="preserve">
+    <value>Map terms of {0}: use in a video has conditions or is not addressed. Check the terms before publishing: {1}</value>
+  </data>
+  <data name="Map_ExportCustom" xml:space="preserve">
+    <value>Map terms of {0}: a custom source whose license the app does not know. Check the provider's terms before publishing.</value>
+  </data>
+  <data name="Map_ExportNotAllowed" xml:space="preserve">
+    <value>Map terms of {0}: it may not be used in a published film. Terms: {1}</value>
+  </data>
+  <data name="Map_ExportRefused" xml:space="preserve">
+    <value>Export blocked: the terms do not allow publishing material with these maps: {0}. Choose another map source or turn the map off.</value>
+  </data>
+  <data name="Map_ServerForbidsPrefetch" xml:space="preserve">
+    <value>The {0} map is not downloaded: this server's policy forbids fetching tiles in advance, which a map of a route requires. Choose another map source.</value>
   </data>
   <data name="Map_CartoDarkName" xml:space="preserve">
     <value>CARTO Dark Matter</value>
@@ -199,31 +220,19 @@
     <value>GUGiK orthophoto (Poland only)</value>
   </data>
   <data name="Map_NoteMapTilerVideo" xml:space="preserve">
-    <value>Maps may be shown in videos published on platforms such as YouTube and Vimeo, on channels with up to 100,000 subscribers. The free plan is for non-commercial use only. The terms prohibit bulk tile downloads but do not specify whether downloading a map of an entire route falls under this restriction. The app stores tiles on disk only temporarily.</value>
+    <value>Maps may be shown in videos published on platforms such as YouTube and Vimeo, on channels with up to 100,000 subscribers. The free plan is for non-commercial use only. The app adds the MapTiler logo, which the free plan requires, next to the credit. The terms prohibit bulk tile downloads and, without written consent, exporting maps outside the service; they do not say how this applies to a map of an entire route in a video, so ask MapTiler if in doubt. The app stores tiles on disk only temporarily.</value>
   </data>
   <data name="Map_NoteThunderforest" xml:space="preserve">
-    <value>The terms allow tiles to be stored on disk. However, downloading them in bulk or in advance requires a suitable plan, so preparing a map of an entire route may require a paid subscription. The free plan includes 150,000 tiles per month.</value>
+    <value>The terms allow tiles to be stored on disk, but prohibit downloading them in bulk or in advance without a suitable plan (Small Business or higher). A map of an entire route is downloaded before rendering, so it may require a paid subscription. The free plan includes 150,000 tiles per month.</value>
   </data>
   <data name="Map_NoteSharedServer" xml:space="preserve">
     <value>A free community server: it mustn't be overloaded, and tiles may load more slowly.</value>
   </data>
   <data name="Map_NoteEsri" xml:space="preserve">
-    <value>A free ArcGIS Location Platform account provides an API key and a monthly allowance of 2 million tiles, including for commercial use. Videos must credit Esri and the imagery sources. The app does not save tiles to disk, as required by the terms.</value>
+    <value>A free ArcGIS Location Platform account provides an API key and a monthly allowance of 2 million tiles, including for commercial applications. Esri and the imagery sources must be credited. The agreement allows maps to be used within the customer's application and in an unalterable static form (such as PDF, JPEG or HTML), and does not mention videos. Before publishing a video, it is best to get Esri's written confirmation. The app does not save these tiles to disk.</value>
   </data>
   <data name="Map_NoteCarto" xml:space="preserve">
-    <value>You get a free key without making an account: up to 5 million requests a month for non-commercial use, up to 1 million for commercial use.</value>
-  </data>
-  <data name="Map_EsriPublicName" xml:space="preserve">
-    <value>Esri World Imagery without a key (against its terms)</value>
-  </data>
-  <data name="Map_NoteEsriPublic" xml:space="preserve">
-    <value>Want this map in a film? Pick Esri World Imagery from the list and paste a free ArcGIS key. The imagery is the same, and with a key you may use it in a film, commercially too (2 million tiles a month free). Without a key the tiles come from Esri's public server, meant for Esri's products and ArcGIS accounts, and using them in a film breaks its terms.</value>
-  </data>
-  <data name="Map_NoteEsriStreetsPublic" xml:space="preserve">
-    <value>Want a street map in a film? Pick Esri Navigation from the list and paste a free ArcGIS key. With a key you may use it in a film, commercially too. Without a key the tiles come from Esri's public server, meant for Esri's products and ArcGIS accounts, and using them in a film breaks its terms.</value>
-  </data>
-  <data name="Map_EsriStreetsPublicName" xml:space="preserve">
-    <value>Esri Street Map without a key (against its terms)</value>
+    <value>You can get a free key without an account. Monthly limits are 5 million requests for noncommercial use and 1 million for commercial use. The terms allow static maps with a legible source credit for illustrative, editorial, or documentary purposes, but say nothing about videos and prohibit bulk tile downloads, which a map of an entire route may count as. Get CARTO's permission before publishing a video with this map. CARTO allows up to 30 days of tile caching and requires deletion when you stop using the service. The app reuses saved tiles for 7 days. If you change or remove the key, the app clears the old tiles during its next cache cleanup.</value>
   </data>
   <data name="Map_EsriStreetsName" xml:space="preserve">
     <value>Esri Navigation (streets like Google)</value>
@@ -337,7 +346,7 @@
     <value>The project points at a file that isn't on a local drive (a network share or a relative path).</value>
   </data>
   <data name="Render_Cancelled" xml:space="preserve">
-    <value>Cancelled by user</value>
+    <value>Canceled by user</value>
   </data>
   <data name="Render_CheckingGpuEncoder" xml:space="preserve">
     <value>Checking the graphics card's encoder...</value>
@@ -600,7 +609,7 @@
     <value>Map unavailable</value>
   </data>
   <data name="Map_EsriKeyRejected" xml:space="preserve">
-    <value>The Esri API key was not accepted. The app is now using Esri's public maps, which may not be included in published videos. Enter a valid API key in the map source settings.</value>
+    <value>The Esri API key was not accepted, so Esri maps are not downloaded. Enter a valid API key in the map source settings.</value>
   </data>
   <data name="Overlay_MapDownloading" xml:space="preserve">
     <value>Downloading map...</value>

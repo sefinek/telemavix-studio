@@ -613,7 +613,7 @@ public sealed class TrackBackdrop : IDisposable
 	}
 
 	/// <summary>The map this picture shows, for its credit: drawn by the overlay (OverlayRenderer.BackdropMap), not here.</summary>
-	public BackdropMap Map => new(_options.ProviderId, _options.ShowLabels);
+	public BackdropMap Map => new(_options.ProviderId, _options.ShowLabels, MapDataCredit.Merge(_mosaic.DataCredit, _wide?.DataCredit));
 
 	public void Dispose()
 	{

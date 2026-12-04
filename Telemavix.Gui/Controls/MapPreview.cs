@@ -20,7 +20,8 @@ internal static class MapPreview
 			using SKImage? view = mosaic.Image.Subset(SKRectI.Round(mosaic.View));
 			if (view is null) return null;
 
-			using SKData png = view.Encode(SKEncodedImageFormat.Png, 100);
+			using SKImage? withLogo = MapTilerLogo.AppliesTo(urlTemplate) ? WithLogo(view) : null;
+			using SKData png = (withLogo ?? view).Encode(SKEncodedImageFormat.Png, 100);
 			using var stream = new MemoryStream(png.ToArray());
 			return new Bitmap(stream);
 		}
@@ -33,5 +34,14 @@ internal static class MapPreview
 			AppLogger.Info($"Map preview failed: {ex.Message}");
 			return null;
 		}
+	}
+
+	private static SKImage WithLogo(SKImage map)
+	{
+		const float height = 20, margin = 6;
+		using var surface = SKSurface.Create(new SKImageInfo(map.Width, map.Height));
+		surface.Canvas.DrawImage(map, 0, 0, SKSamplingOptions.Default);
+		MapTilerLogo.Draw(surface.Canvas, margin, map.Height - height - margin, height);
+		return surface.Snapshot();
 	}
 }

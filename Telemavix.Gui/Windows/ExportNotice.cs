@@ -10,9 +10,9 @@ namespace Telemavix.Gui;
 /// </summary>
 internal static class ExportNotice
 {
-	public static Task<bool> AskAsync(Window owner, IReadOnlyList<ExportMap> maps)
+	public static Task<bool> AskAsync(Window owner, IReadOnlyList<ExportMap> maps, bool refuseForbidden = true)
 	{
-		return new ExportRightsWindow(maps, true).ShowDialog<bool>(owner);
+		return new ExportRightsWindow(maps, true, refuseForbidden).ShowDialog<bool>(owner);
 	}
 
 	public static Task<bool> ShowAsync(Window owner, IReadOnlyList<ExportMap> maps)

@@ -133,6 +133,20 @@ begin
     end;
 end;
 
+// Passed to the previous version's uninstaller by an update (UninstallPreviousVersion): the map cache has to survive that.
+function KeepsMapCache(): Boolean;
+var
+  i: Integer;
+begin
+  Result := False;
+  for i := 1 to ParamCount do
+    if CompareText(ParamStr(i), '/KEEPMAPCACHE') = 0 then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;
+
 function KeepDesktopShortcut(): Boolean;
 begin
   Result := IsUpdating() and HadDesktopShortcut;
@@ -208,10 +222,17 @@ begin
   UninstallString := RemoveQuotes(GetUninstallString());
   if UninstallString = '' then Exit;
 
-  if not Exec(UninstallString, '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+  if not Exec(UninstallString, '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /KEEPMAPCACHE', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
     Log(Format('UninstallPreviousVersion: failed to start "%s"', [UninstallString]))
   else if ResultCode <> 0 then
     Log(Format('UninstallPreviousVersion: "%s" exited with code %d', [UninstallString, ResultCode]));
+end;
+
+// Removing the program ends its use of the map providers, whose cached tiles go with it - a silent uninstall (winget) included.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usPostUninstall) and not KeepsMapCache() then
+    DelTree(ExpandConstant('{localappdata}\Telemavix\map-tiles'), True, True, True);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

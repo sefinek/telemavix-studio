@@ -190,11 +190,11 @@ internal sealed class MapComparisonWindow : Window
 			double height = e.NewSize.Width / 2;
 			if (double.IsNaN(picture.Height) || Math.Abs(picture.Height - height) > 0.5) picture.Height = height;
 		};
-		var body = new StackPanel
-		{
-			Spacing = 6,
-			Children = { picture, new TextBlock { Text = _sources.NameOf(id), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, verdictRow }
-		};
+		var body = new StackPanel { Spacing = 6, Children = { picture } };
+		// The providers' terms ask for the credit wherever their map is shown, a thumbnail included.
+		if (_sources.Attribution(id) is { } credit) body.Children.Add(new TextBlock { Text = credit, Classes = { "hint" }, FontSize = 11, TextWrapping = TextWrapping.Wrap });
+		body.Children.Add(new TextBlock { Text = _sources.NameOf(id), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+		body.Children.Add(verdictRow);
 		var card = new Border
 		{
 			Padding = new Thickness(8), Margin = new Thickness(0, 0, CardGap, CardGap), Child = body, Cursor = new Cursor(StandardCursorType.Hand),

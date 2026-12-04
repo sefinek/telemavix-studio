@@ -9,6 +9,7 @@ using Telemavix.Core.Dependencies;
 using Telemavix.Core.Ffmpeg;
 using Telemavix.Core.Localization;
 using Telemavix.Core.Logging;
+using Telemavix.Core.Mapping;
 using Telemavix.Core.Overlay;
 using Telemavix.Core.Reframe;
 using Telemavix.Core.Telemetry;
@@ -88,6 +89,9 @@ if (await RemoteAccess.CheckAsync(CancellationToken.None) is { Blocked: true } a
 	AppLogger.Error($"Telemavix Studio {AppUpdates.CurrentVersionLabel} is switched off. Version {access.MinVersion} or newer is required.{(access.Url is null ? "" : $" See {access.Url}")}");
 	return 1;
 }
+
+// Cached map tiles their terms no longer let the app keep (MapTileCache).
+if (args[0] is not ("--help" or "-h")) MapTileCache.Sweep();
 
 switch (args[0])
 {
@@ -558,7 +562,7 @@ static async Task<int> RenderProjectsAsync(IReadOnlyList<string> projects, strin
 			{
 				QueueState.Done => $"  Done: {item.OutputPath} (render time: {item.Elapsed:hh\\:mm\\:ss})",
 				QueueState.Skipped => $"  Skipped: {item.Message}",
-				QueueState.Cancelled => "  Cancelled",
+				QueueState.Cancelled => "  Canceled",
 				_ => $"  Error: {item.Message}"
 			});
 		}

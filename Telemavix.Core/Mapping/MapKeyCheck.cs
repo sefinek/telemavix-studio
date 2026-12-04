@@ -17,7 +17,7 @@ public enum MapKeyVerdict
 /// <summary>
 ///     Asks Esri whether a key is one. Its image service (ibasemaps-api) hands tiles to any non-empty token, so the check goes to
 ///     the basemap styles service the Navigation map is served from, which answers 401 (code 498/499) to a token it doesn't know. A
-///     rejected key counts as no key (MapSources.ApiKey) - the public server is used, with the terms that come with it - for as long as
+///     rejected key counts as no key (MapSources.ApiKey) - Esri's maps aren't fetched - for as long as
 ///     the process lives; an answer that says nothing (offline, a server's trouble) is not remembered and asked again. One key is asked
 ///     about once at a time, whoever wants to know (startup, the settings, a render).
 /// </summary>
@@ -31,7 +31,7 @@ public static class MapKeyCheck
 	private static readonly ConcurrentDictionary<string, byte> Reported = new(StringComparer.Ordinal);
 
 	/// <summary>
-	///     A map is about to be fetched with the public server because Esri rejected the stored key - once per key and run, the first time a
+	///     A map asked for its tiles while Esri rejects the stored key, so it gets none - once per key and run, the first time a
 	///     map really asks for it (not at startup). Raised on whatever thread asked, so a listener hands it over to its own.
 	/// </summary>
 	public static event Action<string>? RejectedKeyUsed;

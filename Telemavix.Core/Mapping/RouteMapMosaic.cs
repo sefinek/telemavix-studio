@@ -63,6 +63,9 @@ public sealed class RouteMapMosaic : IDisposable
 	/// <summary>How many times wider than the view the tiles reach, around it: what was asked for, or less where the tile budget ran out. 1 = the view only.</summary>
 	public double Coverage { get; }
 
+	/// <summary>What these tiles add to their provider's credit (MapSources.Attribution), or null.</summary>
+	public MapDataCredit? DataCredit { get; private init; }
+
 	/// <summary>The bounding box of the points the mosaic was built around - its padding counts on it.</summary>
 	public GeoBounds Route { get; }
 
@@ -154,6 +157,11 @@ public sealed class RouteMapMosaic : IDisposable
 		int tilesHigh = maxTileY - minTileY + 1;
 		int totalTiles = tilesWide * tilesHigh;
 
+		IReadOnlyList<string>? imagery = EsriAttribution.Covers(urlTemplate)
+			? await EsriAttribution.SourcesAsync(WebMercator.TileBounds(zoom, minTileX, minTileY, maxTileX, maxTileY), zoom, ct)
+			: null;
+		DateTime? oldestTile = null;
+
 		var bitmap = new SKBitmap(tilesWide * WebMercator.TileSize, tilesHigh * WebMercator.TileSize);
 		bool fetchedAny = false;
 		int fetchedCount = 0;
@@ -187,7 +195,13 @@ public sealed class RouteMapMosaic : IDisposable
 			{
 				(int tileX, int tileY) = coordinate;
 				// The labels come in parallel with the tile, not after it.
-				Task<SKBitmap?> tileTask = MapTileFetcher.FetchAsync(urlTemplate, zoom, tileX, tileY, cacheMaxAge, token);
+				Task<SKBitmap?> tileTask = MapTileFetcher.FetchAsync(MapTileCache.Root, urlTemplate, zoom, tileX, tileY, cacheMaxAge, token, retrieved =>
+				{
+					lock (drawLock)
+					{
+						if (oldestTile is null || retrieved < oldestTile) oldestTile = retrieved;
+					}
+				});
 				Task<SKBitmap?>[] labelTasks = [.. labelLayers.Select(layer => MapTileFetcher.FetchAsync(layer, zoom, tileX, tileY, cacheMaxAge, token))];
 				SKBitmap? tile = null;
 				SKBitmap?[] labels = [];
@@ -267,7 +281,12 @@ public sealed class RouteMapMosaic : IDisposable
 			viewWorld is { } view
 				? SKRect.Create((float)(view.Left - originWorldX), (float)(view.Top - originWorldY), (float)view.Width, (float)view.Height)
 				: new SKRect(0, 0, bitmap.Width, bitmap.Height),
-			viewWorld is null ? 1 : reach);
+			viewWorld is null ? 1 : reach)
+		{
+			DataCredit = imagery is null && oldestTile is null
+				? null
+				: new MapDataCredit(imagery, oldestTile is { } oldest ? DateOnly.FromDateTime(oldest.ToLocalTime()) : null)
+		};
 	}
 }
 

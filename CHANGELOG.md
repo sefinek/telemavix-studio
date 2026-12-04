@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.3
+
+1. Added a picture orientation control for upside-down recordings. The preview, export, and tilt follow it. In the CLI, use `--orientation` with `auto`, `0`, or `180`.
+2. The GPS alert and timeline now identify a stopped DJI GPS feed when the camera keeps repeating its last reading. An external track can fill the gap in Supplement mode.
+3. The GPS alert now shows when a track was paused or resumed. Fixed GPS loss totals for gaps that include a pause.
+4. Improved GPS timing when joining recording segments and fixed a case where GPS cleanup discarded valid speed readings after a sharp start.
+5. The track summary now shows where Telemavix GPS timestamps came from when the file includes that information. Studio also reads subsecond timestamps from Telemavix GPS FIT files that include them.
+6. The default Esri maps now require an ArcGIS API key and are skipped if the key is missing. The keyless public Esri basemaps were removed; a map that used one now uses the default.
+7. Updated map usage guidance in the source picker and export dialog, which now also link to each map's copyright pages. MapTiler, CARTO and OpenTopoMap credits name openstreetmap.org/copyright. The render log, including CLI output, now tells you when to check a map provider's video terms.
+8. MapTiler maps now show the logo next to the credit. Esri satellite credits name the imagery sources for the area shown when available, and GUGiK orthophoto credits show the retrieval date.
+9. Added map credits to the comparison window and fixed missing credits in track-only exports. Required credits stay at full opacity while the map is visible.
+10. The app now removes expired map tiles and cleans up old CARTO tiles after a key change or removal. The Windows uninstaller clears the map cache when you remove Telemavix.
+11. Stadia Maps tiles now stay in memory. Telemavix blocks `tile.openstreetmap.org` as a custom source because its policy prohibits prefetching route tiles.
+12. Release packages now include third-party licenses and notices.
+13. Updated Avalonia to 12.2.1 and SkiaSharp to 4.159.0.
+
 ## 0.6.2
 
 1. The LOG panel now shows the progress of an app update download.

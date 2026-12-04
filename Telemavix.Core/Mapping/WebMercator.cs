@@ -29,6 +29,24 @@ public static class WebMercator
 		return ((int)Math.Floor(worldX / TileSize), (int)Math.Floor(worldY / TileSize));
 	}
 
+	/// <summary>The area a block of tiles covers, both corners' tiles included.</summary>
+	internal static GeoBounds TileBounds(int zoom, int minX, int minY, int maxX, int maxY)
+	{
+		double tiles = Math.Pow(2, zoom);
+
+		double Longitude(double x)
+		{
+			return Math.Clamp(x / tiles * 360 - 180, -180, 180);
+		}
+
+		double Latitude(double y)
+		{
+			return Math.Atan(Math.Sinh(Math.PI * (1 - 2 * Math.Clamp(y / tiles, 0, 1)))) * 180 / Math.PI;
+		}
+
+		return new GeoBounds(Latitude(maxY + 1), Latitude(minY), Longitude(minX), Longitude(maxX + 1));
+	}
+
 	/// <summary>Longitude wraps around the world; tiles beyond either pole do not exist.</summary>
 	internal static bool TryNormalizeTile(int zoom, int x, int y, out int wrappedX)
 	{

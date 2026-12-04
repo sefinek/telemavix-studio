@@ -1,6 +1,4 @@
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using SkiaSharp;
 using Telemavix.Core.Localization;
 using Telemavix.Core.Logging;
@@ -11,8 +9,9 @@ namespace Telemavix.Core.Mapping;
 /// <summary>
 ///     Downloads XYZ map tiles and caches them on disk, so re-rendering the same or an overlapping route doesn't re-fetch
 ///     what's already there - for as long as the provider's terms allow (MapTerms.CacheMaxAge: a few days where they say
-///     nothing or only "temporary", unlimited where they allow it, a custom URL for good);
+///     nothing or only "temporary", unlimited where they allow it, a custom URL for good unless its host is a known one);
 ///     a provider whose terms forbid storing its data (MapCache.Forbidden, a zero max age: Esri) is never written or read.
+///     A tile too old to use is deleted here; the ones nobody asks for again are MapTileCache.Sweep's.
 ///     Identifies itself with a real User-Agent, as tile servers ask; a custom tile URL (OverlaySettings.CustomMapUrlTemplate)
 ///     is the user's own responsibility to use within its provider's terms.
 /// </summary>
@@ -22,9 +21,6 @@ public static class MapTileFetcher
 	private static readonly MapTileHttpClient Downloads = new(Http,
 		onCooldown: (host, cooldown) => AppLogger.Warn(string.Format(CoreStrings.Map_RateLimited, host, Math.Ceiling(cooldown.TotalSeconds))),
 		onAccessDenied: (host, status) => AppLogger.Warn(string.Format(CoreStrings.Map_AccessDenied, host, (int)status)));
-
-	private static readonly string CacheDir = Path.Combine(
-		Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Telemavix", "map-tiles");
 
 	private static HttpClient CreateHttpClient()
 	{
@@ -38,20 +34,39 @@ public static class MapTileFetcher
 	private const int MaxFetchAttempts = 3;
 
 	/// <summary>Null after MaxFetchAttempts failures (offline, 404, timeout, corrupt image) - callers draw a placeholder instead of failing the render.</summary>
-	public static async Task<SKBitmap?> FetchAsync(string urlTemplate, int zoom, int x, int y, TimeSpan? cacheMaxAge, CancellationToken ct)
+	public static Task<SKBitmap?> FetchAsync(string urlTemplate, int zoom, int x, int y, TimeSpan? cacheMaxAge, CancellationToken ct)
+	{
+		return FetchAsync(MapTileCache.Root, urlTemplate, zoom, x, y, cacheMaxAge, ct);
+	}
+
+	/// <param name="retrieved">Told when the returned tile was fetched from its server (UTC): now, or when the cached copy was written.</param>
+	internal static async Task<SKBitmap?> FetchAsync(string cacheRoot, string urlTemplate, int zoom, int x, int y, TimeSpan? cacheMaxAge,
+		CancellationToken ct, Action<DateTime>? retrieved = null)
 	{
 		ct.ThrowIfCancellationRequested();
 		if (!WebMercator.TryNormalizeTile(zoom, x, y, out int wrappedX)) return null;
 		x = wrappedX;
 		bool store = cacheMaxAge != TimeSpan.Zero;
-		string cachePath = CachePath(urlTemplate, zoom, x, y);
+		string serverFolder = Path.Combine(cacheRoot, MapTileCache.ServerId(urlTemplate));
+		string cachePath = CachePath(serverFolder, zoom, x, y);
 		var cacheFile = new FileInfo(cachePath);
-		// An older one is fetched again and written over.
-		if (store && cacheFile.Exists && (cacheMaxAge is not { } maxAge || cacheFile.LastWriteTimeUtc > DateTime.UtcNow - maxAge))
+		if (cacheFile.Exists)
 		{
-			// Not `using`: the caller owns and disposes the bitmap.
-			var cached = SKBitmap.Decode(cachePath);
-			if (cached is not null) return cached;
+			if (store && (cacheMaxAge is not { } maxAge || cacheFile.LastWriteTimeUtc > DateTime.UtcNow - maxAge))
+			{
+				// Not `using`: the caller owns and disposes the bitmap.
+				var cached = SKBitmap.Decode(cachePath);
+				if (cached is not null)
+				{
+					retrieved?.Invoke(cacheFile.LastWriteTimeUtc);
+					return cached;
+				}
+			}
+			else
+			{
+				// Deleted before the new download, which may fail: it may not stay any longer.
+				MapTileCache.TryDelete(cacheFile);
+			}
 		}
 
 		for (int attempt = 1; attempt <= MaxFetchAttempts; attempt++)
@@ -65,6 +80,7 @@ public static class MapTileFetcher
 					try
 					{
 						Directory.CreateDirectory(Path.GetDirectoryName(cachePath)!);
+						MapTileCache.NoteServer(serverFolder, urlTemplate);
 						await AtomicFile.WriteAllBytesAsync(cachePath, bytes, ct);
 					}
 					catch (Exception ex) when (ex is not OperationCanceledException)
@@ -79,6 +95,7 @@ public static class MapTileFetcher
 					}
 				}
 
+				retrieved?.Invoke(DateTime.UtcNow);
 				return bitmap;
 			}
 			catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -158,14 +175,9 @@ public static class MapTileFetcher
 		return SharedDownloads.GetAsync(url, ct);
 	}
 
-	/// <summary>
-	///     Tiles are cached per tile-server (hashed from the URL template, since two templates could
-	///     otherwise collide on the same z/x/y path) under a directory tree mirroring the usual
-	///     {z}/{x}/{y} layout, so the cache stays inspectable on disk.
-	/// </summary>
-	private static string CachePath(string urlTemplate, int zoom, int x, int y)
+	/// <summary>A server's tiles (MapTileCache.ServerId) mirror the usual {z}/{x}/{y} layout, so the cache stays inspectable on disk.</summary>
+	internal static string CachePath(string serverFolder, int zoom, int x, int y)
 	{
-		string serverId = Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(urlTemplate)))[..8];
-		return Path.Combine(CacheDir, serverId, zoom.ToString(), x.ToString(), $"{y}.png");
+		return Path.Combine(serverFolder, zoom.ToString(), x.ToString(), $"{y}.png");
 	}
 }

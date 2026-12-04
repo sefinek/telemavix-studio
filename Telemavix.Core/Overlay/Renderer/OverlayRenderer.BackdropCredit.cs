@@ -1,12 +1,19 @@
+using Telemavix.Core.Mapping;
+
 namespace Telemavix.Core.Overlay;
 
 /// <summary>The map the picture itself is (TrackBackdrop) - what its credit is written for.</summary>
-public sealed record BackdropMap(string? ProviderId, bool ShowLabels);
+public sealed record BackdropMap(string? ProviderId, bool ShowLabels, MapDataCredit? Data = null);
 
 public sealed partial class OverlayRenderer
 {
 	/// <summary>The map under the whole picture (a GPS track with no recording). Its credit is drawn here, not in the picture.</summary>
 	public BackdropMap? Backdrop { get; set; }
+
+	private bool BackdropNeedsLogo()
+	{
+		return Backdrop is { } map && MapSources.TermsOf(map.ProviderId) is { MapTilerLogo: true };
+	}
 
 	/// <summary>
 	///     The backdrop map's credit, drawn by the credit widget with OverlayPreset.BackdropCreditId (its place, scale and look - the other
@@ -16,7 +23,7 @@ public sealed partial class OverlayRenderer
 	/// </summary>
 	private (MapAttributionElement Element, string Text)? BackdropCredit(string? widgetCredit)
 	{
-		if (Backdrop is not { } map || MapSources.Attribution(map.ProviderId, showLabels: map.ShowLabels) is not { } text) return null;
+		if (Backdrop is not { } map || MapSources.Attribution(map.ProviderId, showLabels: map.ShowLabels, data: map.Data) is not { } text) return null;
 		if (widgetCredit is not null && widgetCredit.Contains(text, StringComparison.Ordinal)) return null;
 
 		MapAttributionElement? own = null, first = null;

@@ -150,7 +150,7 @@ public partial class MainWindow
 			return;
 		}
 
-		if (!await ConfirmExportRightsAsync(QueuedExportMaps)) return;
+		if (!await ConfirmExportRightsAsync(QueuedExportMaps, false)) return;
 
 		_previewPlayer.Pause();
 		_queueCts = new CancellationTokenSource();

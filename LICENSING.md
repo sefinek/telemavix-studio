@@ -1,83 +1,79 @@
 # Licensing and video publication
 
-Telemavix Studio is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-This guide explains how the project's licence summary applies to common uses. It
-does not amend the licence, grant additional permissions, or replace its full text.
-If a summary in this guide or the app differs from `LICENSE`, the licence controls.
+## Using and sharing Telemavix Studio
 
-## Permitted purposes
+The [PolyForm Noncommercial License 1.0.0](LICENSE) allows any noncommercial use.
+You can add telemetry to a personal ride video and share it as a hobby project.
+The license also allows the organizations listed under
+[Noncommercial Organizations](LICENSE#noncommercial-organizations) to use the app
+regardless of their funding or the obligations that come with it.
 
-The licence permits any noncommercial purpose. It also expressly permits personal
-research, experiments and testing for public knowledge, study, private entertainment,
-hobby projects, amateur pursuits and religious observance without an anticipated
-commercial application.
+For commercial use outside those permissions, email
+[contact@sefinek.net](mailto:contact@sefinek.net) before using the app. Examples
+include selling videos, making them to earn ad revenue, creating sponsored or
+promotional content, and editing for paying clients. Consider the purpose of each
+project. A business ad is commercial even with ads disabled, and a monetized
+channel can also carry personal work.
 
-The **Noncommercial Organizations** section permits use by charitable organizations,
-educational institutions, public research organizations, public safety or health
-organizations, environmental protection organizations and government institutions,
-regardless of their funding or obligations resulting from that funding. The licence
-also preserves applicable fair use rights.
+If you distribute the app or a permitted modification, include the license text
+or its official URL, plus all applicable `Required Notice:` lines. Release packages
+list bundled components in `THIRD-PARTY-NOTICES.txt` and include their licenses in
+`licenses/`.
 
-Examples of ordinary noncommercial use include adding telemetry to a personal travel
-video or sharing a hobby project without a commercial purpose.
+## Publishing videos with maps
 
-## Uses requiring separate permission
+Before publishing, make sure you have the rights to the footage, music, and logos
+in your video, and that your map provider and plan allow video publication. Keep
+the required map credits when you edit the footage or composite an overlay.
 
-Unless a purpose is already permitted by the licence, obtain separate permission
-before using Telemavix Studio for commercial purposes. Examples include:
+- **MapTiler Cloud** allows videos for online channels with up to 100,000
+  subscribers, subject to the plan and the service's tile download limits. Keep
+  the credit on screen whenever the map is visible. Telemavix adds the logo. The
+  terms also forbid exporting map content outside the service without written
+  consent; ask MapTiler if you are unsure whether your video is covered.
+  [MapTiler Cloud terms](https://www.maptiler.com/terms/cloud/)
+- **Thunderforest and OpenTopoMap** publish map images under CC BY-SA. When you
+  publish the map, give credit, link to the applicable license, and indicate any
+  changes. If you publish an adaptation, share it under the same or a compatible
+  license. Whether the video is an adaptation depends on how it uses the map.
+  Thunderforest also forbids bulk and advance downloads without an eligible plan
+  (Small Business or higher). Telemavix downloads the map of a route before it
+  renders, so check that your plan covers this.
+  [Thunderforest terms](https://www.thunderforest.com/terms/) ·
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ·
+  [OpenTopoMap license information](https://github.com/der-stefan/OpenTopoMap#mapnik)
+- **Esri** basemaps need your own ArcGIS Location Platform API key. The
+  agreement allows their use within your application and in an unalterable static
+  form, and does not mention videos. Get Esri's written confirmation before you
+  publish one. A custom source on Esri's keyless public servers can be previewed,
+  but Telemavix blocks video and still frame exports that include it.
+  [ArcGIS Location Platform agreement](https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf)
+- **CARTO** allows static images of its maps for illustrative, editorial or
+  documentary purposes. Its terms say nothing about videos and forbid bulk tile
+  downloads. Get CARTO's permission before you publish a video with its maps.
+  [CARTO basemap terms](https://carto.com/legal/basemap-terms/)
 
-- Creating videos to earn advertising revenue or to sell them.
-- Creating sponsored content or promotional videos for a business.
-- Providing paid rendering or editing services to clients.
-- Other use of the software for a commercial purpose.
+The export notice and render log flag sources whose terms need checking. If a
+required key is missing, Telemavix leaves that map out of the video. A failed
+tile download can leave a "Map unavailable" message in the video.
 
-Contact [contact@sefinek.net](mailto:contact@sefinek.net) to discuss separate terms.
-These examples explain the existing licence; they do not override its permitted
-purposes or impose additional restrictions.
+### Map tile cache
 
-The purpose of using the software matters. Disabling monetization does not make a
-business advertisement noncommercial. Conversely, a channel's participation in a
-partner programme alone does not determine the purpose of every use of Telemavix Studio.
-Consider the intended use and expected commercial benefit of the particular project.
+| Source | Disk cache in Telemavix |
+| --- | --- |
+| Esri and Stadia Maps | Tiles are never saved. |
+| MapTiler, CARTO, Geoportal (GUGiK), and OpenTopoMap | Tiles are reused for up to 7 days. |
+| Thunderforest and custom servers Telemavix does not recognize | Tiles have no automatic expiration. |
 
-## Rights to videos and other materials
+Custom URLs on recognized hosts follow that host's rule. Telemavix skips
+`tile.openstreetmap.org` because it prohibits prefetching route tiles.
+[OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
 
-The software licence governs use, modification and distribution of Telemavix Studio. It
-does not place your original footage or music under PolyForm, transfer ownership of
-your materials, or grant rights to third-party content. You must have the rights
-needed for the recording, music, logos, maps and other materials you include.
+Telemavix removes expired tiles while it runs. CARTO allows up to 30 days of
+local caching and requires deletion when you stop using its service. If you
+change or remove your CARTO key, Telemavix clears the old tiles during its next
+cache cleanup. [CARTO terms](https://carto.com/legal/basemap-terms/)
 
-A map provider's permission for commercial use concerns that provider's content or
-service. It does not authorize commercial use of Telemavix Studio beyond the permissions
-in the software licence.
-
-## Maps and attribution
-
-Check the terms of each map source and the service plan you use. Permission to use a
-service commercially does not by itself establish permission to publish its maps in
-a video. An unspecified use is presented as unknown, rather than as permission or
-a prohibition.
-
-Some map images, including those from [Thunderforest](https://www.thunderforest.com/terms/)
-and [OpenTopoMap](https://www.opentopomap.org/about), use CC BY-SA. The applicable
-licence requires attribution and share-alike for adaptations. Follow the licence's
-requirements for identifying the licence and changes, too. Whether a particular video
-is an adaptation or a collection depends on how the map is incorporated; the app
-does not determine that for you. See the [CC BY-SA 4.0 overview](https://creativecommons.org/licenses/by-sa/4.0/)
-for Thunderforest and the licence identified by OpenTopoMap for its maps.
-
-Keep required map credits when editing an export in another application, including
-when compositing a green screen or alpha export. Other provider conditions continue
-to apply. Recheck the terms if you change the map source, service plan or materials.
-
-The app's acceptance button records acceptance of the software licence. It is not
-proof that a map provider has authorized a particular use, and does not replace
-registration or acceptance required by that provider. The map summary is informational
-and does not certify that an export meets every applicable condition.
-
-## Sharing the software
-
-When distributing Telemavix Studio or permitted modifications, follow the licence's
-distribution and notice requirements. Recipients must receive the licence text or
-its specified URL, together with the applicable `Required Notice:` lines. Third-party
-libraries and tools retain their own licences and notices.
+To clear the cache yourself, delete `map-tiles` in the app's data folder
+(`%LOCALAPPDATA%\Telemavix\map-tiles` on Windows). The Windows uninstaller clears
+this folder when you remove Telemavix.

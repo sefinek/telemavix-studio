@@ -1794,7 +1794,7 @@ Cancel asks again on the next start.</value>
     <value>Allowed in a film, with conditions</value>
   </data>
   <data name="MapSource_BestNoKey" xml:space="preserve">
-    <value>The map is currently downloaded from Esri's public server, which is intended for previews and testing only. To use the same map in a video, paste a free Esri API key below.</value>
+    <value>This map needs a free Esri API key. Without it the map is not downloaded and will not appear in the film. Paste a key below or choose another source.</value>
   </data>
   <data name="MapSource_BestUses" xml:space="preserve">
     <value>Currently showing {0}, downloaded using your API key.</value>
@@ -1839,13 +1839,13 @@ Cancel asks again on the next start.</value>
     <value>Generate a free Esri key</value>
   </data>
   <data name="MapSource_KeyRejected" xml:space="preserve">
-    <value>The API key was not accepted. The app is now using Esri's public maps, which may not be included in published videos.</value>
+    <value>The API key was not accepted, so Esri maps are not downloaded.</value>
   </data>
   <data name="MapKeyNotice_Title" xml:space="preserve">
     <value>Esri API key not accepted</value>
   </data>
   <data name="MapKeyNotice_Message" xml:space="preserve">
-    <value>The app is now using Esri's public maps. You can use them for previews and testing, but the terms do not allow them to be included in published videos. Enter a valid API key in the map source settings.</value>
+    <value>Esri maps are not downloaded and will not appear in the film. Enter a valid API key in the map source settings or choose another source.</value>
   </data>
   <data name="MapCompare_Button" xml:space="preserve">
     <value>Compare maps</value>
@@ -1896,13 +1896,13 @@ Cancel asks again on the next start.</value>
     <value>The terms allow tiles to be stored on disk without a time limit. The app reuses saved copies instead of downloading the same tiles again.</value>
   </data>
   <data name="MapTerms_CacheForbiddenInfo" xml:space="preserve">
-    <value>The terms prohibit saving tiles to disk. The app stores them only temporarily in memory, so map previews and rendering require an internet connection.</value>
+    <value>The app does not save these tiles to disk, because the terms prohibit it or tightly restrict it. It stores them only temporarily in memory, so map previews and rendering require an internet connection.</value>
   </data>
   <data name="MapTerms_CacheTemporaryInfo" xml:space="preserve">
-    <value>The terms allow only temporary tile storage. The app reuses copies saved on disk for {0} day, then downloads the tiles again when needed.|The terms allow only temporary tile storage. The app reuses copies saved on disk for {0} days, then downloads the tiles again when needed.</value>
+    <value>The terms allow only temporary tile storage. The app reuses copies saved on disk for {0} day, then deletes them and downloads the tiles again when needed.|The terms allow only temporary tile storage. The app reuses copies saved on disk for {0} days, then deletes them and downloads the tiles again when needed.</value>
   </data>
   <data name="MapTerms_CacheNotStatedInfo" xml:space="preserve">
-    <value>The terms do not specify rules for storing tiles on disk. The app reuses saved copies for {0} day, then downloads the tiles again when needed.|The terms do not specify rules for storing tiles on disk. The app reuses saved copies for {0} days, then downloads the tiles again when needed.</value>
+    <value>The terms do not specify rules for storing tiles on disk. The app reuses saved copies for {0} day, then deletes them and downloads the tiles again when needed.|The terms do not specify rules for storing tiles on disk. The app reuses saved copies for {0} days, then deletes them and downloads the tiles again when needed.</value>
   </data>
   <data name="MapTerms_CreditBrieflyInfo" xml:space="preserve">
     <value>The credit must remain visible long enough to be read. Set its display duration in the Map credit widget.</value>
@@ -1926,7 +1926,7 @@ Cancel asks again on the next start.</value>
     <value>required while the map is shown</value>
   </data>
   <data name="MapTerms_Disclaimer" xml:space="preserve">
-    <value>Based on the providers' terms as of 4 October 2026. Check the current terms before publishing. This information is for guidance and is not legal advice.</value>
+    <value>Based on the providers' terms as checked between October and December 2026. Check the current terms before publishing. This information is for guidance and is not legal advice.</value>
   </data>
   <data name="MapTerms_NotStated" xml:space="preserve">
     <value>not specified</value>
@@ -2269,7 +2269,7 @@ Continue rendering?</value>
 The card is already under load, for example from a game, OBS or background recording. Rendering may take longer. If the limit on simultaneous encoding sessions is reached, rendering cannot start.</value>
   </data>
   <data name="Render_LogCancelled" xml:space="preserve">
-    <value>Cancelled: {0}</value>
+    <value>Canceled: {0}</value>
   </data>
   <data name="Render_LogCli" xml:space="preserve">
     <value>CLI equivalent: {0}</value>
@@ -2604,7 +2604,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>Telemavix Studio tag in the file</value>
   </data>
   <data name="Settings_TagExportedVideoHint" xml:space="preserve">
-    <value>Writes the app name and version, telemetry calculation version, tilt measurement source, project links and the licence note (non-commercial use only) to the exported file's metadata. This helps compare videos rendered with different Telemavix Studio versions. Always on.</value>
+    <value>Writes the app name and version, telemetry calculation version, tilt measurement source, project links and the license note (non-commercial use only) to the exported file's metadata. This helps compare videos rendered with different Telemavix Studio versions. Always on.</value>
   </data>
   <data name="Settings_OutputAspect" xml:space="preserve">
     <value>Aspect ratio</value>
@@ -2928,10 +2928,10 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>Roll, pitch and G-meter widgets aren't available for this camera - its accelerometer's axes relative to the picture are unknown</value>
   </data>
   <data name="Summary_LogNoGps" xml:space="preserve">
-    <value>GPS: not present in this recording - position-based widgets (Compass, Map, Elevation, Gradient, Distance, Speed gauge, Trip progress bar, Elevation / speed chart, Trip statistic, Sun) are unavailable and greyed out</value>
+    <value>GPS: not present in this recording - position-based widgets (Compass, Map, Elevation, Gradient, Distance, Speed gauge, Trip progress bar, Elevation / speed chart, Trip statistic, Sun) are unavailable and grayed out</value>
   </data>
   <data name="Summary_LogNoGpsTime" xml:space="preserve">
-    <value>GPS timestamp: not present in this recording, and no usable recording-start time either - Date &amp; time / UTC time are unavailable and greyed out</value>
+    <value>GPS timestamp: not present in this recording, and no usable recording-start time either - Date &amp; time / UTC time are unavailable and grayed out</value>
   </data>
   <data name="Summary_LogNoGpsTimeFallback" xml:space="preserve">
     <value>GPS timestamp: not present in this recording - Date &amp; time / UTC time fall back to the file's own recording-start time instead (approximate, not GPS-synced; flagged with a warning icon in the widget list)</value>
@@ -3608,7 +3608,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
     <value>Rendering and files</value>
   </data>
   <data name="Welcome_SummaryMapNoKey" xml:space="preserve">
-    <value>Esri without a key - for testing only</value>
+    <value>Esri without a key - the map will not be shown</value>
   </data>
   <data name="Welcome_SummaryMapEsriKey" xml:space="preserve">
     <value>Esri with your key</value>
@@ -3661,13 +3661,16 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
     <value>{0}, {1}</value>
   </data>
   <data name="Welcome_MapRuleWithoutKey" xml:space="preserve">
-    <value>Without a key: for previews and testing only - not allowed in a published film.</value>
+    <value>Without a key Esri maps are not downloaded. You can add a key later or choose another source in the widget settings.</value>
   </data>
   <data name="Welcome_MapRuleWithKey" xml:space="preserve">
-    <value>A free Esri key lets you use these maps in videos. The app automatically adds the required Esri attribution.</value>
+    <value>An API key gives you access to Esri maps. The app adds the source credit. Check Esri's terms before publishing a video with these maps.</value>
   </data>
   <data name="Welcome_MapPreviewFailed" xml:space="preserve">
     <value>Couldn't load the preview - check the connection or the key.</value>
+  </data>
+  <data name="Welcome_MapPreviewNeedsKey" xml:space="preserve">
+    <value>Paste an Esri API key to see a preview.</value>
   </data>
   <data name="Welcome_MapPreviewLoading" xml:space="preserve">
     <value>Loading the preview...</value>
@@ -4884,7 +4887,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Skipped</value>
   </data>
   <data name="Queue_StateCancelled" xml:space="preserve">
-    <value>Cancelled</value>
+    <value>Canceled</value>
   </data>
   <data name="Queue_Added" xml:space="preserve">
     <value>Added to the queue: {0}</value>
@@ -5479,13 +5482,13 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Distance</value>
   </data>
   <data name="Welcome_UnitsDistanceHint" xml:space="preserve">
-    <value>Trip distance and distance from home: kilometres and metres, or miles and feet.</value>
+    <value>Trip distance and distance from home: kilometers and meters, or miles and feet.</value>
   </data>
   <data name="Welcome_UnitsAltitude" xml:space="preserve">
     <value>Altitude</value>
   </data>
   <data name="Welcome_UnitsAltitudeHint" xml:space="preserve">
-    <value>Elevation, a drone&apos;s height above take-off and its climb rate: metres or feet.</value>
+    <value>Elevation, a drone&apos;s height above takeoff and its climb rate: meters or feet.</value>
   </data>
   <data name="Welcome_UnitsTemperature" xml:space="preserve">
     <value>Temperature</value>
@@ -5500,7 +5503,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Couldn&apos;t load the preview. Check the connection, the API key and the tile limit in ArcGIS Location Platform.</value>
   </data>
   <data name="MapSource_WithoutKey" xml:space="preserve">
-    <value>, no key</value>
+    <value>, needs a key</value>
   </data>
   <data name="MapSource_GroupSatellite" xml:space="preserve">
     <value>Satellite</value>
@@ -5599,7 +5602,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Rights to the exported film</value>
   </data>
   <data name="ExportNotice_Confirm" xml:space="preserve">
-    <value>I accept the licence terms</value>
+    <value>I accept the license terms</value>
   </data>
   <data name="Main_ExportRights" xml:space="preserve">
     <value>Export rights</value>
@@ -5611,7 +5614,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Check the terms for publishing your video and using the included materials and maps.</value>
   </data>
   <data name="ExportNotice_ProgramHeader" xml:space="preserve">
-    <value>App licence - PolyForm Noncommercial 1.0.0</value>
+    <value>App license - PolyForm Noncommercial 1.0.0</value>
   </data>
   <data name="ExportNotice_Allow_Private" xml:space="preserve">
     <value>Personal and hobby use without an anticipated commercial purpose</value>
@@ -5632,16 +5635,16 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Other use of the app for commercial purposes</value>
   </data>
   <data name="ExportNotice_ProgramNote" xml:space="preserve">
-    <value>The purpose of using the app matters. Turning off video monetization does not change a commercial purpose, and channel membership in a partner programme alone does not determine whether use is prohibited. Uses outside those permitted by the licence require the author's separate permission.</value>
+    <value>The purpose of using the app matters. Turning off video monetization does not change a commercial purpose, and channel membership in a partner program alone does not determine whether use is prohibited. Uses outside those permitted by the license require the author's separate permission.</value>
   </data>
   <data name="ExportNotice_MaterialsHeader" xml:space="preserve">
     <value>Rights to your recording, music and maps</value>
   </data>
   <data name="ExportNotice_Allow_Organizations" xml:space="preserve">
-    <value>Use by organizations specified in the licence, including educational institutions and charities</value>
+    <value>Use by organizations specified in the license, including educational institutions and charities</value>
   </data>
   <data name="ExportNotice_MaterialsText" xml:space="preserve">
-    <value>The app's licence does not change the rights to your materials. Make sure you may use the recording, music and maps as intended. A map provider's permission for commercial use does not remove the app's licence restrictions.</value>
+    <value>The app's license does not change the rights to your materials. Make sure you may use the recording, music and maps as intended. A map provider's permission for commercial use does not remove the app's license restrictions.</value>
   </data>
   <data name="ExportNotice_MapsHeader" xml:space="preserve">
     <value>Maps in this export</value>
@@ -5653,16 +5656,22 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>This export contains no maps, so map providers' terms do not apply.</value>
   </data>
   <data name="ExportNotice_CustomMap" xml:space="preserve">
-    <value>Custom map source: check the provider's terms. The app has no information about its licence.</value>
+    <value>Custom map source: check the provider's terms. The app has no information about its license.</value>
+  </data>
+  <data name="ExportNotice_Refused" xml:space="preserve">
+    <value>This film cannot be rendered: the terms do not allow one of its maps in it. Choose another map source or turn the map off.</value>
+  </data>
+  <data name="ExportNotice_RefusedInQueue" xml:space="preserve">
+    <value>Jobs with a map whose terms do not allow it in a film will fail. The others will be rendered.</value>
   </data>
   <data name="ExportNotice_ShareAlike" xml:space="preserve">
-    <value>The map images are licensed under CC BY-SA. Credit the authors and licence, and indicate any changes. Adaptations of the map must be shared under the same or a compatible licence. Whether this requirement covers the whole video depends on how the map is used.</value>
+    <value>The map images are licensed under CC BY-SA. Credit the authors and license, and indicate any changes. Adaptations of the map must be shared under the same or a compatible license. Whether this requirement covers the whole video depends on how the map is used.</value>
   </data>
   <data name="ExportNotice_Footer" xml:space="preserve">
     <value>These terms apply to the current export. Check them again if you change the map, service plan or materials. They also apply when compositing a green screen or alpha export in another editor, including the requirement to keep map credits.</value>
   </data>
   <data name="ExportNotice_LicenseLink" xml:space="preserve">
-    <value>Program licence (PolyForm)</value>
+    <value>Program license (PolyForm)</value>
   </data>
   <data name="ExportNotice_UsageGuideLink" xml:space="preserve">
     <value>Usage and publication guide</value>
@@ -5734,7 +5743,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Heart rate</value>
   </data>
   <data name="Sensor_ColorByZone" xml:space="preserve">
-    <value>Colour the reading by heart rate zone</value>
+    <value>Color the reading by heart rate zone</value>
   </data>
   <data name="Sensor_ColorByZoneHint" xml:space="preserve">
     <value>When enabled, the reading's color will depend on the heart rate zone. Five zones are defined by thresholds of 60%, 70%, 80% and 90% of the maximum heart rate stored in the track. You can enter your own maximum below (e.g. 196). If the track has no maximum and you do not enter one, the reading will use the accent color.</value>

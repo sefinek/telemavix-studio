@@ -39,6 +39,7 @@ public sealed partial class OverlayRenderer : IDisposable
 	private MapSources _mapSources = new();
 	// The credit of the maps on the frame being drawn - set only inside DrawWidgets (MapCreditText).
 	private string? _mapCreditText;
+	private bool _mapCreditLogo;
 	private (double Lateral, double Longitudinal)[] _gMeterDeltas = [];
 	private double _startAltitude;
 	private double _observedMaxSpeedKmh;
@@ -488,7 +489,8 @@ public sealed partial class OverlayRenderer : IDisposable
 		double sampleTime = frame.Raw.SampleTimeSeconds;
 		MapCredit? credit = MapCreditAt(sampleTime);
 		_mapCreditText = credit?.Text;
-		bool creditPlaced = false;
+		_mapCreditLogo = credit?.Logo ?? false;
+		bool creditPlaced = false, creditShown = false;
 		IEnumerable<OverlayElement> drawn = Layout;
 		if (credit is { Required: true } && !Layout.Any(e => e is MapAttributionElement { Id: not OverlayPreset.BackdropCreditId }))
 			drawn = drawn.Append(DefaultMapCredit);
@@ -538,14 +540,17 @@ public sealed partial class OverlayRenderer : IDisposable
 
 				if (state.Progress <= 0f) continue;
 
-				Emit(element, state);
+				creditShown |= element is MapAttributionElement;
+				Emit(element is MapAttributionElement && credit is { Required: true } ? Unfaded(element) : element, state);
 			}
 
-			// The map under the picture itself, when it isn't the one a widget's credit already says.
-			if (BackdropCredit(creditPlaced ? credit?.Text : null) is var (backdropElement, backdropText))
+			// The map under the picture itself, when it isn't the one a widget's credit on screen already says.
+			if (BackdropCredit(creditShown ? credit?.Text : null) is var (backdropElement, backdropText))
 			{
 				_mapCreditText = backdropText;
-				Emit(backdropElement, ElementState.Shown);
+				_mapCreditLogo = BackdropNeedsLogo();
+				bool required = MapSources.CreditRule(Backdrop!.ProviderId) == MapCreditRule.WhileMapVisible;
+				Emit(required ? Unfaded(backdropElement) : backdropElement, ElementState.Shown);
 			}
 
 			Composite(canvas, widgets);
@@ -557,7 +562,11 @@ public sealed partial class OverlayRenderer : IDisposable
 		}
 	}
 
-	private const float MapCreditOpacity = 0.6f;
+	/// <summary>A credit the terms require is never faded, whatever its widget's opacity says (CARTO: "Not hidden, faded or behind a click").</summary>
+	private static OverlayElement Unfaded(OverlayElement credit)
+	{
+		return credit.Opacity < 1f ? credit with { Opacity = 1f } : credit;
+	}
 
 	public const double TripProgressSpeedGateDefaultKmh = 2;
 
@@ -694,7 +703,7 @@ public sealed partial class OverlayRenderer : IDisposable
 	}
 
 	/// <summary>The credit line of the maps on screen and whether any of their terms require it (MapCreditRule.WhileMapVisible).</summary>
-	private readonly record struct MapCredit(string Text, bool Required);
+	private readonly record struct MapCredit(string Text, bool Required, bool Logo);
 
 	/// <summary>Where the watermark goes, and for how long, in a layout without a watermark widget - the default preset's.</summary>
 	private static readonly WatermarkElement DefaultWatermark =
@@ -717,19 +726,23 @@ public sealed partial class OverlayRenderer : IDisposable
 
 	private MapCredit? CreditOf(IReadOnlyList<MapWidgetElement> maps)
 	{
-		if (MapSources.Credit(maps.Select(m => (m.MapProviderId, m.ShowEsriLabels))) is not { } text) return null;
+		if (MapSources.Credit(maps.Select(m => (m.MapProviderId, m.ShowEsriLabels, _mapLayerOf.GetValueOrDefault(SourceOf(m))?.Mosaic?.DataCredit))) is not { } text)
+			return null;
 
 		bool required = maps.Any(m => MapSources.CreditRule(m.MapProviderId) == MapCreditRule.WhileMapVisible);
-		return new MapCredit(text, required);
+		return new MapCredit(text, required, maps.Any(m => MapSources.TermsOf(m.MapProviderId) is { MapTilerLogo: true }));
 	}
 
 	/// <summary>
 	///     The credit widget's text: the maps on screen while a frame is drawn, otherwise (measuring it for the editor) every
 	///     visible Map widget's, or a sample so the widget has a size without one.
 	/// </summary>
-	private string MapCreditText()
+	private (string Text, bool Logo) ShownMapCredit()
 	{
-		return _mapCreditText ?? CreditOf([.. Layout.OfType<MapWidgetElement>().Where(m => m.Visible)])?.Text ?? OverlayElementBounds.SampleMapCredit;
+		if (_mapCreditText is { } text) return (text, _mapCreditLogo);
+		return CreditOf([.. Layout.OfType<MapWidgetElement>().Where(m => m.Visible)]) is { } credit
+			? (credit.Text, credit.Logo)
+			: (OverlayElementBounds.SampleMapCredit, false);
 	}
 
 	/// <summary>
@@ -874,8 +887,10 @@ public sealed partial class OverlayRenderer : IDisposable
 				DrawGpsAlert(canvas, frame, gpsAlert);
 				break;
 			case MapAttributionElement mapCredit:
-				DrawCredit(canvas, MapCreditText(), 0, 0, TextFont(mapCredit, OverlayElementBounds.CreditFontSize), TextColorOf(mapCredit),
-					MapCreditOpacity, OutlineColorOf(mapCredit), mapCredit.OutlineWidth * 0.6f, mapCredit.TextAlign == TextAlign.Right ? SKTextAlign.Right : SKTextAlign.Left);
+				(string creditText, bool creditLogo) = ShownMapCredit();
+				DrawCredit(canvas, creditText, 0, 0, TextFont(mapCredit, OverlayElementBounds.CreditFontSize), TextColorOf(mapCredit),
+					1f, OutlineColorOf(mapCredit), mapCredit.OutlineWidth * 0.6f, mapCredit.TextAlign == TextAlign.Right ? SKTextAlign.Right : SKTextAlign.Left,
+					creditLogo);
 				break;
 			case GMeterElement gMeter:
 				DrawGMeter(canvas, frame, gMeter);
@@ -910,9 +925,13 @@ public sealed partial class OverlayRenderer : IDisposable
 		if (RoundWidgetBounds(element) is { } round) return round;
 
 		string? previousCredit = _mapCreditText;
+		bool previousLogo = _mapCreditLogo;
 		if (element is MapAttributionElement { Id: OverlayPreset.BackdropCreditId } && Backdrop is { } map
-		                                                                            && MapSources.Attribution(map.ProviderId, showLabels: map.ShowLabels) is { } backdropText)
+		                                                                            && MapSources.Attribution(map.ProviderId, showLabels: map.ShowLabels, data: map.Data) is { } backdropText)
+		{
 			_mapCreditText = backdropText;
+			_mapCreditLogo = BackdropNeedsLogo();
+		}
 
 		SKPicture recorded;
 		try
@@ -922,6 +941,7 @@ public sealed partial class OverlayRenderer : IDisposable
 		finally
 		{
 			_mapCreditText = previousCredit;
+			_mapCreditLogo = previousLogo;
 		}
 
 		using SKPicture picture = recorded;
@@ -1024,9 +1044,18 @@ public sealed partial class OverlayRenderer : IDisposable
 	///     of several lines grows away from the frame's edge it sits at, never past it.
 	/// </summary>
 	private void DrawCredit(SKCanvas canvas, string text, float x, float y, SKFont font, SKColor color,
-		float opacity = 1f, SKColor? outlineColor = null, float outlineWidthScale = 1f, SKTextAlign align = SKTextAlign.Left)
+		float opacity = 1f, SKColor? outlineColor = null, float outlineWidthScale = 1f, SKTextAlign align = SKTextAlign.Left, bool mapTilerLogo = false)
 	{
 		string[] lines = text.Split('\n');
+		if (mapTilerLogo)
+		{
+			// Beside the lines, on the side the block grows to, and never faded with them: the provider's terms ask for it to be seen.
+			float height = font.Size * 1.8f, width = MapTilerLogo.WidthFor(height), gap = font.Size * 0.4f;
+			float left = align == SKTextAlign.Right ? x - lines.Max(line => font.MeasureText(line)) - gap - width : x;
+			MapTilerLogo.Draw(canvas, left, y + font.Metrics.Descent - height, height);
+			if (align == SKTextAlign.Left) x += width + gap;
+		}
+
 		for (int i = 0; i < lines.Length; i++)
 		{
 			DrawOutlined(canvas, lines[i], x, y - (lines.Length - 1 - i) * font.Spacing, font, color,

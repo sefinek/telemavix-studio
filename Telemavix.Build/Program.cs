@@ -3,6 +3,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Xml.Linq;
+using Telemavix.Build;
 
 const string usage = """
                      Usage: dotnet run --project Telemavix.Build -- [options]
@@ -163,6 +164,8 @@ List<string> Package(string rid, Flavor flavor)
 	if (rid.StartsWith("linux-", StringComparison.Ordinal)) WriteDesktopEntryInstaller(packageDir);
 	foreach (string document in new[] { "README.md", "LICENSE", "LICENSING.md" })
 		File.Copy(Path.Combine(root, document), Path.Combine(packageDir, document));
+	ThirdPartyNotices.Write(publishDir, Path.Combine(root, "Telemavix.Build", "Licenses"));
+	if (publishDir != packageDir) MoveNotices(publishDir, packageDir);
 
 	List<string> produced = [];
 	if (buildInstaller)
@@ -188,6 +191,13 @@ List<string> Package(string rid, Flavor flavor)
 	else WriteTarGz(packageDir, archivePath);
 	Directory.Delete(packageDir, true);
 	return [archivePath, .. produced];
+}
+
+// A macOS package keeps them beside the other documents, not inside the app bundle.
+static void MoveNotices(string from, string to)
+{
+	File.Move(Path.Combine(from, "THIRD-PARTY-NOTICES.txt"), Path.Combine(to, "THIRD-PARTY-NOTICES.txt"));
+	Directory.Move(Path.Combine(from, "licenses"), Path.Combine(to, "licenses"));
 }
 
 static string? InstallerArchitecture(string rid)
@@ -500,4 +510,7 @@ internal enum Flavor
 	FrameworkDependent
 }
 
-internal sealed class BuildFailedException(string message) : Exception(message);
+namespace Telemavix.Build
+{
+	internal sealed class BuildFailedException(string message) : Exception(message);
+}

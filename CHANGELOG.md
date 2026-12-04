@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.3
+## 0.7.0
 
 1. Added a picture orientation control for upside-down recordings. The preview, export, and tilt follow it. In the CLI, use `--orientation` with `auto`, `0`, or `180`.
 2. The GPS alert and timeline now identify a stopped DJI GPS feed when the camera keeps repeating its last reading. An external track can fill the gap in Supplement mode.

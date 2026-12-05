@@ -157,7 +157,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $archive = Get-ChildItem packages -Filter '*-${{ matrix.package }}-self-contained.zip' | Select-Object -First 1
+          $archive = Get-ChildItem packages -Filter '*-${{ matrix.package }}-standalone.zip' | Select-Object -First 1
           Expand-Archive $archive.FullName -DestinationPath app
           $exe = Get-ChildItem app -Recurse -Filter Telemavix.exe | Select-Object -First 1
           $process = Start-Process $exe.FullName -ArgumentList '--smoke-test' -PassThru
@@ -172,7 +172,7 @@ jobs:
         shell: bash
         run: |
           mkdir app
-          tar -xzf packages/*-${{ matrix.package }}-self-contained.tar.gz -C app
+          tar -xzf packages/*-${{ matrix.package }}-standalone.tar.gz -C app
           exe=$(find app -type f -name Telemavix -perm -u+x | head -n 1)
           [ -n "$exe" ] || { echo "::error::no executable Telemavix in the package"; exit 1; }
           if [ "$RUNNER_OS" = Linux ]; then timeout 120 xvfb-run -a "$exe" --smoke-test; else perl -e 'alarm 120; exec @ARGV' "$exe" --smoke-test; fi

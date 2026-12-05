@@ -8,6 +8,8 @@
 #define ProjectExt ".ovproj"
 #define ProjectProgId "OsmoOverlay.Project"
 
+#include "dependencies\CodeDependencies.iss"
+
 [Setup]
 AppId={{{#AppGuid}}
 AppMutex={#AppMutexName}
@@ -187,6 +189,12 @@ begin
   HadDesktopShortcut := FileExists(ExpandConstant('{autodesktop}\OsmoOverlay.lnk')) or FileExists(ExpandConstant('{autodesktop}\Telemavix Studio.lnk'));
   HadStartMenuShortcut := FileExists(ExpandConstant('{autoprograms}\OsmoOverlay.lnk')) or FileExists(ExpandConstant('{autoprograms}\Telemavix Studio.lnk'));
   HadProjectAssociation := RegKeyExists(HKCU, 'Software\Classes\{#ProjectExt}');
+
+#if Architecture == "x64compatible"
+  // The x64 build needs the x64 runtime even when it runs on ARM64.
+  Dependency_ForceX64 := True;
+#endif
+  Dependency_AddDotNet100;
   Result := True;
 end;
 

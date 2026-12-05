@@ -96,8 +96,9 @@ string outputDir = Path.GetFullPath(outputArg ?? Path.Combine(root, "artifacts")
 string buildDir = Path.Combine(root, "artifacts", ".build");
 Directory.CreateDirectory(outputDir);
 
-string? iscc = installer && rids.Any(r => InstallerArchitecture(r) is not null) && flavors.Contains(Flavor.SelfContained) ? FindIscc() : null;
-if (installer && iscc is null && rids.Any(r => InstallerArchitecture(r) is not null) && flavors.Contains(Flavor.SelfContained))
+bool buildWindowsInstallers = installer && flavors.Contains(Flavor.FrameworkDependent) && rids.Any(r => InstallerArchitecture(r) is not null);
+string? iscc = buildWindowsInstallers ? FindIscc() : null;
+if (buildWindowsInstallers && iscc is null)
 	Console.WriteLine("Inno Setup 7 (ISCC.exe) not found - skipping the Windows installers. Pass --iscc <path> or --no-installer.");
 
 string? storeVersion = StoreVersion(version);
@@ -145,13 +146,13 @@ finally
 
 List<string> Package(string rid, Flavor flavor)
 {
-	string name = $"Telemavix-{displayVersion}-{rid}-{Suffix(flavor)}";
+	string name = $"Telemavix-{displayVersion}-{rid}" + (flavor == Flavor.SelfContained ? "-standalone" : "");
 	string packageDir = Path.Combine(outputDir, name);
 	bool isWindows = rid.StartsWith("win-", StringComparison.Ordinal);
 	string archivePath = Path.Combine(outputDir, name + (isWindows ? ".zip" : ".tar.gz"));
 	string installerName = $"Telemavix-{displayVersion}-{rid}-setup";
 	string installerPath = Path.Combine(outputDir, installerName + ".exe");
-	bool buildInstaller = iscc is not null && flavor == Flavor.SelfContained && InstallerArchitecture(rid) is not null;
+	bool buildInstaller = iscc is not null && flavor == Flavor.FrameworkDependent && InstallerArchitecture(rid) is not null;
 
 	Console.WriteLine($"\n=== {name}");
 

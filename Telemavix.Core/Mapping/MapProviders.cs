@@ -64,7 +64,13 @@ public sealed record MapTerms(
 	// MapTiler's logo goes next to the credit (MapTilerLogo).
 	bool MapTilerLogo = false,
 	// The server forbids fetching tiles the user isn't viewing, which a map of a whole route is: nothing is fetched from it.
-	bool NoPrefetch = false)
+	bool NoPrefetch = false,
+	// The same fetching ahead is allowed only on a paid plan: nothing is fetched until the user confirms having one (MapSources.BulkPlanConfirmed).
+	bool PrefetchNeedsPlan = false,
+	// A shorter life the server's Cache-Control gives a tile wins over the app's own days (MapTileFetcher).
+	bool CacheByHeaders = false,
+	// An app-defined floor for an always-visible credit, where its opacity can be adjusted.
+	float MinimumCreditOpacity = 1f)
 {
 	public const int UnstatedCacheDays = 7;
 
@@ -170,14 +176,15 @@ public static class MapProviders
 	// whether a route's mosaic is that, the terms leave open. A free account's maps carry the MapTiler logo too (General Terms,
 	// "Map Data Attribution"); the app can't tell the plan, so it always draws it.
 	private static readonly MapTerms MapTilerTerms = new(MapUse.PaidPlanOnly, MapUse.Conditional, MapCreditRule.WhileMapVisible,
-		"https://www.maptiler.com/terms/cloud", MapCache.Temporary, 7, Note: CoreStrings.Map_NoteMapTilerVideo, MapTilerLogo: true);
+		"https://www.maptiler.com/terms/cloud", MapCache.Temporary, 7, Note: CoreStrings.Map_NoteMapTilerVideo, MapTilerLogo: true,
+		DeleteWhenUnused: true, CacheByHeaders: true);
 
 	// "Commercial use is permitted and encouraged"; map images are CC-BY-SA 4.0; tiles "may be cached in-browser and
 	// on-device for offline use", kept "beyond the HTTP Expiry date, until fresh tiles are downloaded"; but "no bulk-downloading
 	// scraping, pre-downloading, pre-caching or anything similar without an appropriate plan", and no caching proxies or
 	// redistribution. CC-BY-SA permits use in any medium subject to its attribution and share-alike requirements.
 	private static readonly MapTerms ThunderforestTerms = new(MapUse.Allowed, MapUse.Conditional, MapCreditRule.WhileMapVisible,
-		"https://www.thunderforest.com/terms", MapCache.Allowed, Note: CoreStrings.Map_NoteThunderforest, ShareAlike: true);
+		"https://www.thunderforest.com/terms", MapCache.Allowed, Note: CoreStrings.Map_NoteThunderforest, ShareAlike: true, PrefetchNeedsPlan: true);
 
 	// Basemaps terms of 2026-09-29. Commercial use within the free tier's limit, each customer with their own key; the credit
 	// "prominent and conspicuous" (§13). §9.c forbids "downloading or extracting map content in bulk", server-side caching, and
@@ -194,7 +201,8 @@ public static class MapProviders
 	// stores nothing - and may be used "in a static format (i.e. PDF, GIF, JPEG, HTML), in an unalterable final form" (d.6.B).
 	// Video isn't named; Esri's own guidance (arcgis.esri.de, "Dos and Don'ts") accepts a film by its customer with the credit.
 	private static readonly MapTerms EsriTerms = new(MapUse.Allowed, MapUse.Conditional, MapCreditRule.WhileMapVisible,
-		"https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf", MapCache.Forbidden, Note: CoreStrings.Map_NoteEsri);
+		"https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf", MapCache.Forbidden, Note: CoreStrings.Map_NoteEsri,
+		MinimumCreditOpacity: 0.30f);
 
 	// Esri's keyless public servers aren't built in: they are for Esri's own products and ArcGIS accounts. Typed in as a custom
 	// source they preview, but a render with them is refused (ExportMaps.Blocked) and nothing of theirs is stored.
@@ -208,7 +216,7 @@ public static class MapProviders
 		"https://operations.osmfoundation.org/policies/tiles", MapCache.Temporary, 7, NoPrefetch: true);
 
 	// Stadia Maps (terms effective 2026-11-09, §8): a local cache may not keep data longer than the HTTP caching headers say,
-	// or 7 days without them. The app doesn't read the headers, so it stores nothing. A film is fine only when strictly
+	// or 7 days without them. The app follows those headers for MapTiler only (CacheByHeaders), so it stores nothing of Stadia's. A film is fine only when strictly
 	// non-commercial or under a commercial licence.
 	private static readonly MapTerms StadiaTerms = new(MapUse.NotStated, MapUse.Conditional, MapCreditRule.WhileMapVisible,
 		"https://stadiamaps.com/terms-of-service/", MapCache.Forbidden);
@@ -344,7 +352,9 @@ public sealed record MapSources(
 	MapBounds? RouteBounds = null,
 	string? DefaultProviderId = null,
 	bool ShowEsriLabels = true,
-	bool ShowRouteIntroEsriLabels = false)
+	bool ShowRouteIntroEsriLabels = false,
+	// The user's word that their plan allows fetching ahead of the view (MapTerms.PrefetchNeedsPlan).
+	bool BulkPlanConfirmed = false)
 {
 	public const string CustomKeyGroup = "custom";
 
@@ -352,7 +362,7 @@ public sealed record MapSources(
 	{
 		return new MapSources(settings.MapApiKeys, settings.CustomMapUrlTemplate, settings.CustomMapAttribution, settings.CustomMapCreditBriefly,
 			DefaultProviderId: settings.DefaultMapProvider, ShowEsriLabels: settings.ShowEsriMapLabels,
-			ShowRouteIntroEsriLabels: settings.RouteIntroShowEsriMapLabels);
+			ShowRouteIntroEsriLabels: settings.RouteIntroShowEsriMapLabels, BulkPlanConfirmed: settings.ThunderforestBulkPlan);
 	}
 
 	/// <summary>
@@ -405,10 +415,15 @@ public sealed record MapSources(
 	{
 		if (Resolve(providerId) == MapProviders.CustomId && string.IsNullOrWhiteSpace(CustomUrlTemplate)) return CoreStrings.Map_CustomUrlMissing;
 		if (TermsOf(providerId) is { NoPrefetch: true }) return string.Format(CoreStrings.Map_ServerForbidsPrefetch, NameOf(providerId));
-		if (!MissesApiKey(providerId)) return null;
+		if (!MissesApiKey(providerId)) return LacksBulkPlan(providerId) ? string.Format(CoreStrings.Map_NeedsBulkPlan, NameOf(providerId)) : null;
 		return KeyGroupOf(providerId) is { } group && StoredApiKey(group) is not null
 			? CoreStrings.Map_EsriKeyRejected
 			: string.Format(CoreStrings.Map_ApiKeyMissing, NameOf(providerId));
+	}
+
+	private bool LacksBulkPlan(string? providerId)
+	{
+		return !BulkPlanConfirmed && TermsOf(providerId) is { PrefetchNeedsPlan: true };
 	}
 
 	/// <summary>The provider's name as the picker shows it - the custom server's is its URL's host.</summary>
@@ -421,11 +436,14 @@ public sealed record MapSources(
 
 	/// <summary>
 	///     The tile URL with "{api_key}" filled in. Baking the key into the string means a key edit alone changes it, so the
-	///     renderer's "already fetched?" comparisons catch it. A custom server with no URL has an empty one (SetupProblem).
+	///     renderer's "already fetched?" comparisons catch it. A custom server with no URL has an empty one (SetupProblem), and so
+	///     has one waiting for the plan to be confirmed, for the same comparisons to see the confirmation.
 	/// </summary>
 	public string UrlTemplate(string? providerId)
 	{
 		string id = Resolve(providerId);
+		if (LacksBulkPlan(id)) return "";
+
 		if (id is MapProviders.EsriImageryId or MapProviders.EsriStreetsId && StoredApiKey(MapProviders.EsriKeyGroup) is { } stored &&
 		    MapKeyCheck.IsRejected(MapProviders.EsriKeyGroup, stored))
 			MapKeyCheck.NoteRejectedKeyUsed(stored);
@@ -454,7 +472,9 @@ public sealed record MapSources(
 		string id = Resolve(providerId);
 		bool labels = LabelsUrlTemplate(providerId, routeIntro, showLabels) is not null;
 		if (data?.ImagerySources is { Count: > 0 } sources && id == MapProviders.EsriImageryId)
-			return EsriAttribution.Compose(sources, true, labels);
+			return EsriAttribution.Compose(sources, true, labels, data.LabelSources);
+		if (data?.StreetSources is { Count: > 0 } streets && id == MapProviders.EsriStreetsId)
+			return EsriAttribution.ComposeStreets(streets);
 		if (data?.Retrieved is { } retrieved && id == MapProviders.GugikId)
 			return string.Create(CultureInfo.InvariantCulture, $"{MapProviders.GugikCredit}, data retrieved {retrieved:yyyy-MM-dd}");
 		if (labels)
@@ -490,6 +510,11 @@ public sealed record MapSources(
 		if (id != MapProviders.CustomId) return MapProviders.Get(id).Terms.Credit;
 		if (CustomServerTerms()?.Credit == MapCreditRule.WhileMapVisible) return MapCreditRule.WhileMapVisible;
 		return CustomCreditBriefly ? MapCreditRule.Briefly : MapCreditRule.WhileMapVisible;
+	}
+
+	public float MinimumCreditOpacity(string? providerId)
+	{
+		return CreditRule(providerId) == MapCreditRule.Briefly ? 0f : TermsOf(providerId)?.MinimumCreditOpacity ?? 1f;
 	}
 
 	/// <summary>How long a fetched tile may be kept - null for as long as wanted.</summary>

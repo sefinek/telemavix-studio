@@ -90,7 +90,7 @@ public partial class ElementStyleEditor : UserControl
 
 	public event Action? ApplyToAllRequested;
 
-	public void Populate(StyledOverlayElement element)
+	public void Populate(StyledOverlayElement element, float minimumOpacity = 0f)
 	{
 		_populating = true;
 		FontCombo.SelectedItem = FontOptions.FirstOrDefault(o => o.Family == element.FontFamily) ?? FontOptions[0];
@@ -99,8 +99,10 @@ public partial class ElementStyleEditor : UserControl
 		TextColorBox.Text = element.TextColor ?? OverlayRenderer.DefaultTextColorHex;
 		OutlineColorBox.Text = element.OutlineColor ?? OverlayRenderer.DefaultOutlineColorHex;
 		OutlineWidthBox.Value = (decimal)element.OutlineWidth;
-		OpacityBox.Minimum = element is WatermarkElement ? (decimal)(WatermarkElement.MinimumOpacity * 100) : 0;
-		OpacityBox.Value = (decimal)Math.Round(element.Opacity * 100);
+		if (element is WatermarkElement) minimumOpacity = WatermarkElement.MinimumOpacity;
+		OpacityBox.Minimum = (decimal)Math.Round(minimumOpacity * 100);
+		OpacityBox.IsEnabled = minimumOpacity < 1f;
+		OpacityBox.Value = Math.Max(OpacityBox.Minimum, (decimal)Math.Round(element.Opacity * 100));
 		ReadoutPanel.IsVisible = OverlayElementBounds.SupportsStatParts(element);
 		DecimalsPanel.IsVisible = OverlayElementBounds.SupportsDecimals(element);
 		if (element is LabeledStatElement stat)
@@ -132,7 +134,7 @@ public partial class ElementStyleEditor : UserControl
 			NormalizeHex(OutlineColorBox.Text),
 			OutlineWidthBox.Value is { } width ? (float)width : null,
 			_align,
-			OpacityBox.Value is { } opacity ? (float)opacity / 100f : null,
+			OpacityBox.IsEnabled && OpacityBox.Value is { } opacity ? (float)opacity / 100f : null,
 			DecimalsCombo.SelectedIndex > 0 ? DecimalsCombo.SelectedIndex - 1 : null,
 			ShowLabelCheck.IsChecked != false,
 			ShowUnitCheck.IsChecked != false,

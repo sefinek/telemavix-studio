@@ -1829,6 +1829,9 @@ Jeśli anulujesz, aplikacja zapyta o to ponownie przy następnym uruchomieniu.</
   <data name="MapSource_CustomCreditBriefly" xml:space="preserve">
     <value>Warunki tego serwera pozwalają pokazać podpis tylko przez chwilę</value>
   </data>
+  <data name="MapSource_BulkPlan" xml:space="preserve">
+    <value>Mam płatny plan Thunderforest, który pozwala pobierać mapy z wyprzedzeniem (od Small Business)</value>
+  </data>
   <data name="MapSource_CustomTileUrlTemplate" xml:space="preserve">
     <value>Własny szablon URL kafelków</value>
   </data>
@@ -3629,7 +3632,7 @@ Uwaga: Telemavix Studio jest udostępniany bezpłatnie. Jeśli ktoś żąda od c
     <value>Otwórz ArcGIS Location Platform</value>
   </data>
   <data name="EsriKeyGuide_Expiry" xml:space="preserve">
-    <value>Klucz działa najwyżej rok - potem wygeneruj nowy w tym samym miejscu.</value>
+    <value>Klucz działa najwyżej rok - potem wygeneruj nowy w tym samym miejscu. Klucz z konta ArcGIS Online się nie nadaje - Esri na to nie pozwala.</value>
   </data>
   <data name="EsriKeyGuide_Steps" xml:space="preserve">
     <value>1. Załóż darmowe konto na location.arcgis.com i zaloguj się.

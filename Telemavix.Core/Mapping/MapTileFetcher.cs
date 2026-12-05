@@ -11,6 +11,7 @@ namespace Telemavix.Core.Mapping;
 ///     what's already there - for as long as the provider's terms allow (MapTerms.CacheMaxAge: a few days where they say
 ///     nothing or only "temporary", unlimited where they allow it, a custom URL for good unless its host is a known one);
 ///     a provider whose terms forbid storing its data (MapCache.Forbidden, a zero max age: Esri) is never written or read.
+///     Where the terms follow the server's headers (MapTerms.CacheByHeaders) a shorter life from them wins.
 ///     A tile too old to use is deleted here; the ones nobody asks for again are MapTileCache.Sweep's.
 ///     Identifies itself with a real User-Agent, as tile servers ask; a custom tile URL (OverlaySettings.CustomMapUrlTemplate)
 ///     is the user's own responsibility to use within its provider's terms.
@@ -73,7 +74,9 @@ public static class MapTileFetcher
 		{
 			try
 			{
-				(SKBitmap bitmap, byte[]? bytes) = await DownloadTileAsync(urlTemplate, zoom, x, y, store, ct);
+				(SKBitmap bitmap, byte[]? bytes, TimeSpan? lifetime) = await DownloadTileAsync(urlTemplate, zoom, x, y, store, ct);
+				if (!FollowsHeaders(urlTemplate)) lifetime = null;
+				if (lifetime == TimeSpan.Zero) bytes = null;
 
 				if (bytes is not null)
 				{
@@ -82,6 +85,7 @@ public static class MapTileFetcher
 						Directory.CreateDirectory(Path.GetDirectoryName(cachePath)!);
 						MapTileCache.NoteServer(serverFolder, urlTemplate);
 						await AtomicFile.WriteAllBytesAsync(cachePath, bytes, ct);
+						ShortenLife(cachePath, cacheMaxAge, lifetime, DateTime.UtcNow);
 					}
 					catch (Exception ex) when (ex is not OperationCanceledException)
 					{
@@ -114,6 +118,20 @@ public static class MapTileFetcher
 		return null;
 	}
 
+	private static bool FollowsHeaders(string urlTemplate)
+	{
+		return Uri.TryCreate(urlTemplate, UriKind.Absolute, out Uri? uri) && MapProviders.TermsForHost(uri.Host) is { CacheByHeaders: true };
+	}
+
+	/// <summary>
+	///     A tile's age is its file's write time, for reuse here and for MapTileCache.Sweep alike, so a tile the server gives less than
+	///     `maxAge` is dated back by the difference.
+	/// </summary>
+	internal static void ShortenLife(string path, TimeSpan? maxAge, TimeSpan? lifetime, DateTime utcNow)
+	{
+		if (maxAge is { } limit && lifetime is { } given && given < limit) File.SetLastWriteTimeUtc(path, utcNow - (limit - given));
+	}
+
 	// A timeout is a TaskCanceledException too, hence the token check in FetchAsync rather than the exception type. Only what a second try can
 	// change: a network error, a server's own trouble, an answer that wasn't an image. A bad URL or a refusal (401/403/404) stays what it is.
 	private static bool IsTransient(Exception ex)
@@ -138,15 +156,15 @@ public static class MapTileFetcher
 	///     three neighbours, so this one is its quarter, at the same resolution - and the four share one download. The
 	///     quarter is encoded for the cache only when it's stored.
 	/// </summary>
-	private static async Task<(SKBitmap Bitmap, byte[]? Bytes)> DownloadTileAsync(string urlTemplate, int zoom, int x, int y, bool store,
+	private static async Task<(SKBitmap Bitmap, byte[]? Bytes, TimeSpan? Lifetime)> DownloadTileAsync(string urlTemplate, int zoom, int x, int y, bool store,
 		CancellationToken ct)
 	{
 		if (!urlTemplate.Contains("{hz}"))
 		{
 			string url = urlTemplate.Replace("{z}", zoom.ToString()).Replace("{x}", x.ToString()).Replace("{y}", y.ToString());
-			byte[] bytes = store ? await Downloads.GetBytesAsync(url, ct) : await DownloadSharedAsync(url, ct);
+			(byte[] bytes, TimeSpan? lifetime) = store ? await Downloads.GetAsync(url, ct) : (await DownloadSharedAsync(url, ct), null);
 			SKBitmap bitmap = SKBitmap.Decode(bytes) ?? throw NotAnImage(bytes);
-			return (bitmap, store ? bytes : null);
+			return (bitmap, store ? bytes : null, lifetime);
 		}
 
 		string halfUrl = urlTemplate.Replace("{hz}", (zoom - 1).ToString()).Replace("{hx}", (x >> 1).ToString()).Replace("{hy}", (y >> 1).ToString());
@@ -156,11 +174,11 @@ public static class MapTileFetcher
 		using var subset = new SKBitmap();
 		if (!big.ExtractSubset(subset, SKRectI.Create((x & 1) * size, (y & 1) * size, size, size))) throw NotAnImage(whole);
 		SKBitmap quarter = subset.Copy() ?? throw NotAnImage(whole);
-		if (!store) return (quarter, null);
+		if (!store) return (quarter, null, null);
 
 		using var image = SKImage.FromBitmap(quarter);
 		using SKData png = image.Encode(SKEncodedImageFormat.Png, 100);
-		return (quarter, png.ToArray());
+		return (quarter, png.ToArray(), null);
 	}
 
 	private static InvalidDataException NotAnImage(byte[] bytes)

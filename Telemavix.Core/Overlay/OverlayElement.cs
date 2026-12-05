@@ -593,6 +593,11 @@ public sealed record CameraModelTextElement : StyledOverlayElement
 /// </summary>
 public sealed record MapAttributionElement : StyledOverlayElement
 {
+	public MapAttributionElement()
+	{
+		Opacity = 0.85f;
+	}
+
 	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.MapAttribution;
 }
 

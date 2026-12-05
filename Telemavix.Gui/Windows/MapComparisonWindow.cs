@@ -310,6 +310,12 @@ internal sealed class MapComparisonWindow : Window
 			return;
 		}
 
+		if (_sources.SetupProblem(card.Id) is { } problem)
+		{
+			card.Status.Text = problem;
+			return;
+		}
+
 		card.Status.Text = Strings.Welcome_MapPreviewLoading;
 		Bitmap? bitmap;
 		try

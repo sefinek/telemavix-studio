@@ -210,6 +210,9 @@
   <data name="Map_ServerForbidsPrefetch" xml:space="preserve">
     <value>Mapa {0} nie jest pobierana: zasady tego serwera zabraniają pobierania z wyprzedzeniem, a mapa trasy tego wymaga. Wybierz inne źródło mapy.</value>
   </data>
+  <data name="Map_NeedsBulkPlan" xml:space="preserve">
+    <value>Mapa {0} nie jest pobierana: pobieranie mapy trasy z wyprzedzeniem wymaga płatnego planu Thunderforest (od Small Business). Jeśli go masz, potwierdź to w ustawieniach źródła mapy.</value>
+  </data>
   <data name="Map_CartoDarkName" xml:space="preserve">
     <value>CARTO Dark Matter</value>
   </data>
@@ -220,19 +223,19 @@
     <value>Ortofotomapa GUGiK (tylko Polska)</value>
   </data>
   <data name="Map_NoteMapTilerVideo" xml:space="preserve">
-    <value>Mapę można pokazywać w filmach publikowanych w serwisach takich jak YouTube i Vimeo, na kanałach mających do 100 tys. subskrybentów. Darmowy plan jest dostępny wyłącznie do użytku niekomercyjnego. Obok podpisu aplikacja dodaje logo MapTiler, którego wymaga darmowy plan. Regulamin zabrania masowego pobierania kafelków i bez pisemnej zgody eksportu map poza usługę; nie precyzuje, jak to się ma do mapy całej trasy w filmie, więc w razie wątpliwości zapytaj MapTiler. Aplikacja przechowuje kafelki na dysku tylko tymczasowo.</value>
+    <value>Mapę można pokazywać w filmach publikowanych w serwisach takich jak YouTube i Vimeo, na kanałach mających do 100 tys. subskrybentów. Większe kanały, telewizja i kino wymagają osobnej umowy. Darmowy plan jest dostępny wyłącznie do użytku niekomercyjnego, więc film zarobkowy wymaga płatnego planu. Obok podpisu aplikacja dodaje logo MapTiler, którego wymaga darmowy plan. Regulamin zabrania masowego pobierania kafelków i bez pisemnej zgody eksportu map poza usługę; nie precyzuje, jak to się ma do mapy całej trasy w filmie, więc w razie wątpliwości zapytaj MapTiler. Aplikacja przechowuje kafelki na dysku najdłużej 7 dni, krócej, jeśli tak wskazuje serwer, i usuwa je po zmianie lub usunięciu klucza.</value>
   </data>
   <data name="Map_NoteThunderforest" xml:space="preserve">
-    <value>Regulamin pozwala przechowywać kafelki na dysku, ale zabrania pobierania ich masowo i z wyprzedzeniem bez odpowiedniego planu (od Small Business). Mapa całej trasy jest pobierana przed renderowaniem, więc może wymagać płatnej subskrypcji. Darmowy plan obejmuje 150 tys. kafelków miesięcznie.</value>
+    <value>Regulamin pozwala przechowywać kafelki na dysku, ale zabrania pobierania ich masowo i z wyprzedzeniem bez odpowiedniego planu (od Small Business). Mapa całej trasy jest pobierana przed renderowaniem, więc może wymagać płatnej subskrypcji. Darmowy plan obejmuje 150 tys. kafelków miesięcznie. Program pobiera tę mapę dopiero po potwierdzeniu takiego planu.</value>
   </data>
   <data name="Map_NoteSharedServer" xml:space="preserve">
     <value>Darmowy serwer społeczności: nie może być nadmiernie obciążany, kafelki mogą się wczytywać wolniej.</value>
   </data>
   <data name="Map_NoteEsri" xml:space="preserve">
-    <value>Darmowe konto ArcGIS Location Platform zapewnia klucz API i limit 2 mln kafelków miesięcznie, także dla aplikacji komercyjnych. Wymagany jest podpis Esri oraz źródeł zdjęć. Umowa pozwala używać map w aplikacji klienta i w niezmiennej, statycznej formie (np. PDF, JPEG, HTML), a filmów nie wymienia. Przed publikacją filmu najlepiej uzyskaj pisemne potwierdzenie Esri. Aplikacja nie zapisuje tych kafelków na dysku.</value>
+    <value>Darmowe konto ArcGIS Location Platform zapewnia klucz API i limit 2 mln kafelków miesięcznie, także dla aplikacji komercyjnych. Wymagany jest podpis Esri oraz źródeł zdjęć. Umowa pozwala używać map w aplikacji klienta i w niezmiennej, statycznej formie (np. PDF, JPEG, HTML), a filmów nie wymienia. Przed publikacją filmu najlepiej uzyskaj pisemne potwierdzenie Esri. Aplikacja nie zapisuje tych kafelków na dysku. Klucz musi pochodzić z ArcGIS Location Platform, nie z konta ArcGIS Online. Korzystając z tych map, musisz przestrzegać umowy ArcGIS Location Platform.</value>
   </data>
   <data name="Map_NoteCarto" xml:space="preserve">
-    <value>Darmowy klucz dostaniesz bez zakładania konta. Miesięczny limit to 5 mln zapytań przy użytku niekomercyjnym i 1 mln przy komercyjnym. Regulamin pozwala używać statycznych map z czytelnym podpisem źródła do celów ilustracyjnych, redakcyjnych i dokumentalnych, ale o filmach nie mówi nic, a masowego pobierania kafelków zabrania, w co mapa całej trasy może się wliczać. Przed publikacją filmu z tą mapą uzyskaj zgodę CARTO. CARTO pozwala przechowywać kafelki do 30 dni i wymaga ich usunięcia po zakończeniu korzystania z usługi. Program korzysta z zapisanych kafelków przez 7 dni. Po zmianie lub usunięciu klucza usuwa stare kafelki przy najbliższym czyszczeniu pamięci podręcznej.</value>
+    <value>Darmowy klucz dostaniesz bez zakładania konta. Miesięczny limit to 5 mln zapytań przy użytku niekomercyjnym i 1 mln przy komercyjnym. Regulamin pozwala używać statycznych map z czytelnym podpisem źródła do celów ilustracyjnych, redakcyjnych i dokumentalnych, ale o filmach nie mówi nic, a masowego pobierania kafelków zabrania, w co mapa całej trasy może się wliczać. Przed publikacją filmu z tą mapą uzyskaj zgodę CARTO. CARTO pozwala przechowywać kafelki do 30 dni i wymaga ich usunięcia po zakończeniu korzystania z usługi. Program korzysta z zapisanych kafelków przez 7 dni. Po zmianie lub usunięciu klucza od razu usuwa stare kafelki.</value>
   </data>
   <data name="Map_EsriStreetsName" xml:space="preserve">
     <value>Esri Navigation (ulice jak w Google)</value>

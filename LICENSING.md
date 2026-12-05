@@ -27,7 +27,9 @@ in your video, and that your map provider and plan allow video publication. Keep
 the required map credits when you edit the footage or composite an overlay.
 
 - **MapTiler Cloud** allows videos for online channels with up to 100,000
-  subscribers, subject to the plan and the service's tile download limits. Keep
+  subscribers, subject to the plan and the service's tile download limits. Larger
+  channels, television and cinema need a separate agreement, and the free plan is
+  for non-commercial use only. Keep
   the credit on screen whenever the map is visible. Telemavix adds the logo. The
   terms also forbid exporting map content outside the service without written
   consent; ask MapTiler if you are unsure whether your video is covered.
@@ -42,7 +44,9 @@ the required map credits when you edit the footage or composite an overlay.
   [Thunderforest terms](https://www.thunderforest.com/terms/) ·
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ·
   [OpenTopoMap license information](https://github.com/der-stefan/OpenTopoMap#mapnik)
-- **Esri** basemaps need your own ArcGIS Location Platform API key. The
+- **Esri** basemaps need your own ArcGIS Location Platform API key; Esri does not
+  allow keys from ArcGIS Online accounts here. Using these maps, you have to follow
+  the agreement. The
   agreement allows their use within your application and in an unalterable static
   form, and does not mention videos. Get Esri's written confirmation before you
   publish one. A custom source on Esri's keyless public servers can be previewed,
@@ -62,7 +66,8 @@ tile download can leave a "Map unavailable" message in the video.
 | Source | Disk cache in Telemavix |
 | --- | --- |
 | Esri and Stadia Maps | Tiles are never saved. |
-| MapTiler, CARTO, Geoportal (GUGiK), and OpenTopoMap | Tiles are reused for up to 7 days. |
+| MapTiler | Tiles are reused for up to 7 days, less if the server's headers say so. |
+| CARTO, Geoportal (GUGiK), and OpenTopoMap | Tiles are reused for up to 7 days. |
 | Thunderforest and custom servers Telemavix does not recognize | Tiles have no automatic expiration. |
 
 Custom URLs on recognized hosts follow that host's rule. Telemavix skips
@@ -71,8 +76,8 @@ Custom URLs on recognized hosts follow that host's rule. Telemavix skips
 
 Telemavix removes expired tiles while it runs. CARTO allows up to 30 days of
 local caching and requires deletion when you stop using its service. If you
-change or remove your CARTO key, Telemavix clears the old tiles during its next
-cache cleanup. [CARTO terms](https://carto.com/legal/basemap-terms/)
+change or remove your CARTO or MapTiler key, Telemavix deletes the old tiles
+right away. [CARTO terms](https://carto.com/legal/basemap-terms/)
 
 To clear the cache yourself, delete `map-tiles` in the app's data folder
 (`%LOCALAPPDATA%\Telemavix\map-tiles` on Windows). The Windows uninstaller clears

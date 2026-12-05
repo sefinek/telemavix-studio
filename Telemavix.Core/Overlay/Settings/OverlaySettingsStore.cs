@@ -177,7 +177,9 @@ public sealed record OverlaySettings(
 	// The resolution and frame rate last chosen for a GPS track viewed with no recording; null = TrackOnlyFormat.Default.
 	TrackOnlyFormat? TrackFormat = null,
 	// The invitation to test Telemavix GPS (GpsTestInvite) is shown once, at startup.
-	bool GpsTestInviteShown = false)
+	bool GpsTestInviteShown = false,
+	// The user's word that their Thunderforest plan allows fetching maps ahead (MapTerms.PrefetchNeedsPlan). It goes with the key.
+	bool ThunderforestBulkPlan = false)
 {
 	/// <summary>Whether the preview draws the widgets' shadows: on in the preview and not turned off everywhere.</summary>
 	[JsonIgnore]

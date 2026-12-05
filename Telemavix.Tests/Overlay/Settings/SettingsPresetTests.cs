@@ -11,7 +11,7 @@ public sealed class SettingsPresetTests
 	private static readonly string[] SharedSettings =
 	[
 		nameof(OverlaySettings.ActivePresetId), nameof(OverlaySettings.ActiveSettingsPresetId), nameof(OverlaySettings.WelcomeShown), nameof(OverlaySettings.MeasurementUnits),
-		nameof(OverlaySettings.DefaultOutputFolder), nameof(OverlaySettings.PreviewMaxWidth), nameof(OverlaySettings.MapApiKeys),
+		nameof(OverlaySettings.DefaultOutputFolder), nameof(OverlaySettings.PreviewMaxWidth), nameof(OverlaySettings.MapApiKeys), nameof(OverlaySettings.ThunderforestBulkPlan),
 		nameof(OverlaySettings.CustomMapUrlTemplate), nameof(OverlaySettings.CustomMapAttribution), nameof(OverlaySettings.DefaultMapProvider),
 		nameof(OverlaySettings.CustomMapCreditBriefly), nameof(OverlaySettings.ShowEsriMapLabels), nameof(OverlaySettings.PreviewSnapToGrid),
 		nameof(OverlaySettings.PreviewTimeFormat), nameof(OverlaySettings.PreviewTimelineExpanded), nameof(OverlaySettings.PreviewAudioMuted),

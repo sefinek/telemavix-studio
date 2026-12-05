@@ -1829,6 +1829,9 @@ Cancel asks again on the next start.</value>
   <data name="MapSource_CustomCreditBriefly" xml:space="preserve">
     <value>This server's terms allow showing the credit only for a while</value>
   </data>
+  <data name="MapSource_BulkPlan" xml:space="preserve">
+    <value>I have a paid Thunderforest plan that allows downloading maps in advance (Small Business or higher)</value>
+  </data>
   <data name="MapSource_CustomTileUrlTemplate" xml:space="preserve">
     <value>Custom tile URL template</value>
   </data>
@@ -3629,7 +3632,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
     <value>Open ArcGIS Location Platform</value>
   </data>
   <data name="EsriKeyGuide_Expiry" xml:space="preserve">
-    <value>The key works for a year at most - then generate a new one in the same place.</value>
+    <value>The key works for a year at most - then generate a new one in the same place. A key from an ArcGIS Online account won't do - Esri doesn't allow it.</value>
   </data>
   <data name="EsriKeyGuide_Steps" xml:space="preserve">
     <value>1. Create a free account at location.arcgis.com and sign in.

@@ -37,6 +37,9 @@
 		           TextWrapping="Wrap" Text="{x:Static local:Strings.MapSource_DoesnTLookLikeA}" />
 		<TextBlock Name="ApiKeyRejectedHint" Classes="hint" Opacity="1" Foreground="{StaticResource DangerBrush}" IsVisible="False"
 		           TextWrapping="Wrap" Text="{x:Static local:Strings.MapSource_KeyRejected}" />
+		<CheckBox Name="BulkPlanCheck" IsVisible="False" Click="OnBulkPlanClick">
+			<TextBlock Text="{x:Static local:Strings.MapSource_BulkPlan}" TextWrapping="Wrap" />
+		</CheckBox>
 		<TextBlock Name="SharedHint" Classes="hint" IsVisible="False" TextWrapping="Wrap"
 		           Text="{x:Static local:Strings.MapSource_TheKeyAndTheCustom}" />
 

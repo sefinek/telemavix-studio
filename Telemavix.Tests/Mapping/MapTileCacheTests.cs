@@ -97,7 +97,7 @@ public sealed class MapTileCacheTests
 	[TestMethod]
 	public void UnlimitedCaches_StayAfterAChangeOfKeyOrServer()
 	{
-		var sources = new MapSources(new Dictionary<string, string> { [MapProviders.ThunderforestKeyGroup] = "t" }, "https://tiles.example.com/{z}/{x}/{y}.png");
+		var sources = new MapSources(new Dictionary<string, string> { [MapProviders.ThunderforestKeyGroup] = "t" }, "https://tiles.example.com/{z}/{x}/{y}.png", BulkPlanConfirmed: true);
 		string thunderforest = Tile(TemplateOf(sources, "thunderforest-cycle"), 400);
 		string custom = Tile(TemplateOf(sources, MapProviders.CustomId), 400);
 		Assert.AreEqual(0, Sweep(sources));

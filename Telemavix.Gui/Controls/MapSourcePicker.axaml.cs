@@ -106,7 +106,8 @@ public sealed partial class MapSourcePicker : UserControl
 	private MapSources CurrentSources(OverlaySettings settings)
 	{
 		return new MapSources(settings.MapApiKeys, CustomUrlBox.Text, CustomAttributionBox.Text, CustomCreditBrieflyCheck.IsChecked == true,
-			ShowEsriLabels: settings.ShowEsriMapLabels, ShowRouteIntroEsriLabels: settings.RouteIntroShowEsriMapLabels);
+			ShowEsriLabels: settings.ShowEsriMapLabels, ShowRouteIntroEsriLabels: settings.RouteIntroShowEsriMapLabels,
+			BulkPlanConfirmed: settings.ThunderforestBulkPlan);
 	}
 
 	private bool IsBestAvailable => SelectedId is MapProviders.AutoSatelliteId or MapProviders.StreetsAutoId;
@@ -145,6 +146,8 @@ public sealed partial class MapSourcePicker : UserControl
 		ApiKeyPageLink.Text = group == MapProviders.EsriKeyGroup ? Strings.MapSource_GetKeyShort
 			: group is not null && KeyGroupNames.TryGetValue(group, out string? site) ? string.Format(Strings.MapSource_KeyPage, site) : "";
 		ApiKeyBox.Text = sources.StoredApiKey(group);
+		BulkPlanCheck.IsVisible = sources.TermsOf(SelectedId) is { PrefetchNeedsPlan: true };
+		BulkPlanCheck.IsChecked = settings.ThunderforestBulkPlan;
 		SharedHint.IsVisible = group is not null || custom;
 		UpdateKeyValidation(group);
 
@@ -354,7 +357,10 @@ public sealed partial class MapSourcePicker : UserControl
 		if (key.Length == 0) keys.Remove(group);
 		else keys[group] = key;
 
-		SaveShared(settings with { MapApiKeys = keys.Count == 0 ? null : keys });
+		// Another key may belong to another plan.
+		bool planKey = group == MapProviders.ThunderforestKeyGroup || group == MapSources.CustomKeyGroup && NeedsBulkPlan(settings.CustomMapUrlTemplate);
+		bool bulkPlan = settings.ThunderforestBulkPlan && !planKey;
+		SaveShared(settings with { MapApiKeys = keys.Count == 0 ? null : keys, ThunderforestBulkPlan = bulkPlan });
 		OverlaySettings saved = OverlaySettingsStore.Load();
 		bool loading = _loading;
 		_loading = true;
@@ -392,7 +398,9 @@ public sealed partial class MapSourcePicker : UserControl
 	{
 		OverlaySettings settings = OverlaySettingsStore.Load();
 		string? url = string.IsNullOrWhiteSpace(CustomUrlBox.Text) ? null : CustomUrlBox.Text.Trim();
-		SaveShared(settings with { CustomMapUrlTemplate = url });
+		// The confirmation was given for the server the address named then.
+		bool planServer = url != settings.CustomMapUrlTemplate && (NeedsBulkPlan(url) || NeedsBulkPlan(settings.CustomMapUrlTemplate));
+		SaveShared(settings with { CustomMapUrlTemplate = url, ThunderforestBulkPlan = settings.ThunderforestBulkPlan && !planServer });
 		ShowSelected(OverlaySettingsStore.Load());
 	}
 
@@ -419,9 +427,20 @@ public sealed partial class MapSourcePicker : UserControl
 			: settings with { ShowEsriMapLabels = showLabels });
 	}
 
+	private void OnBulkPlanClick(object? sender, RoutedEventArgs e)
+	{
+		SaveShared(OverlaySettingsStore.Load() with { ThunderforestBulkPlan = BulkPlanCheck.IsChecked == true });
+		ShowSelected(OverlaySettingsStore.Load());
+	}
+
 	private void OnCustomCreditBrieflyClick(object? sender, RoutedEventArgs e)
 	{
 		SaveShared(OverlaySettingsStore.Load() with { CustomMapCreditBriefly = CustomCreditBrieflyCheck.IsChecked == true });
+	}
+
+	private static bool NeedsBulkPlan(string? customUrl)
+	{
+		return new MapSources(CustomUrlTemplate: customUrl).TermsOf(MapProviders.CustomId) is { PrefetchNeedsPlan: true };
 	}
 
 	private void SaveShared(OverlaySettings settings)

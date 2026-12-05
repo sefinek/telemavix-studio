@@ -135,18 +135,36 @@ public sealed class BackdropCreditTests
 	}
 
 	[TestMethod]
-	public void ARequiredCreditIsNeverFaded()
+	[DataRow(MapProviders.OpenTopoMapId, 0.05f, 255)]
+	[DataRow(MapProviders.EsriImageryId, null, 216)]
+	[DataRow(MapProviders.EsriImageryId, 0.55f, 140)]
+	[DataRow(MapProviders.EsriImageryId, 0.05f, 76)]
+	[DataRow(MapProviders.EsriImageryId, 0f, 76)]
+	public void ARequiredCreditUsesTheProvidersMinimumOpacity(string providerId, float? opacity, int expectedAlpha)
 	{
 		List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
-		OverlayElement[] layout = [new MapAttributionElement { X = 12, Y = 2100, Scale = 2, Opacity = 0.2f, ShadowEnabled = false, Id = OverlayPreset.BackdropCreditId }];
-		using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false)
+		var credit = new MapAttributionElement
 		{
-			Backdrop = new BackdropMap(MapProviders.OpenTopoMapId, false)
+			X = 12, Y = 2100, Scale = 2, Visible = false, ShadowEnabled = false,
+			TextColor = "#FFFFFF", OutlineColor = "#00000000"
 		};
-		byte[] bgra = new byte[Width * Height * 4];
-		renderer.RenderInto(frames[0], bgra);
+		credit = credit with { Opacity = opacity ?? credit.Opacity };
 
-		Assert.IsTrue(bgra.Where((_, i) => i % 4 == 3).Any(alpha => alpha == 255));
+		foreach (bool backdrop in new[] { false, true })
+		{
+			OverlayElement[] layout = backdrop
+				? [credit with { Id = OverlayPreset.BackdropCreditId }]
+				: [new MapWidgetElement { X = 1920, Y = 620, MapProviderId = providerId }, credit];
+			using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false)
+			{
+				Backdrop = backdrop ? new BackdropMap(providerId, false) : null
+			};
+			byte[] bgra = new byte[Width * Height * 4];
+			renderer.RenderInto(frames[0], bgra);
+
+			int maxAlpha = bgra.Skip(Width * 600 * 4).Where((_, i) => i % 4 == 3).Max();
+			Assert.AreEqual(expectedAlpha, maxAlpha, backdrop ? "backdrop credit" : "map widget credit");
+		}
 	}
 
 	[TestMethod]

@@ -541,7 +541,8 @@ public sealed partial class OverlayRenderer : IDisposable
 				if (state.Progress <= 0f) continue;
 
 				creditShown |= element is MapAttributionElement;
-				Emit(element is MapAttributionElement && credit is { Required: true } ? Unfaded(element) : element, state);
+				Emit(element is MapAttributionElement && credit is { } mapCredit
+					? WithMinimumCreditOpacity(element, mapCredit.MinimumOpacity) : element, state);
 			}
 
 			// The map under the picture itself, when it isn't the one a widget's credit on screen already says.
@@ -549,8 +550,7 @@ public sealed partial class OverlayRenderer : IDisposable
 			{
 				_mapCreditText = backdropText;
 				_mapCreditLogo = BackdropNeedsLogo();
-				bool required = MapSources.CreditRule(Backdrop!.ProviderId) == MapCreditRule.WhileMapVisible;
-				Emit(required ? Unfaded(backdropElement) : backdropElement, ElementState.Shown);
+				Emit(WithMinimumCreditOpacity(backdropElement, MapSources.MinimumCreditOpacity(Backdrop!.ProviderId)), ElementState.Shown);
 			}
 
 			Composite(canvas, widgets);
@@ -562,10 +562,9 @@ public sealed partial class OverlayRenderer : IDisposable
 		}
 	}
 
-	/// <summary>A credit the terms require is never faded, whatever its widget's opacity says (CARTO: "Not hidden, faded or behind a click").</summary>
-	private static OverlayElement Unfaded(OverlayElement credit)
+	private static OverlayElement WithMinimumCreditOpacity(OverlayElement credit, float minimumOpacity)
 	{
-		return credit.Opacity < 1f ? credit with { Opacity = 1f } : credit;
+		return credit.Opacity < minimumOpacity ? credit with { Opacity = minimumOpacity } : credit;
 	}
 
 	public const double TripProgressSpeedGateDefaultKmh = 2;
@@ -703,7 +702,7 @@ public sealed partial class OverlayRenderer : IDisposable
 	}
 
 	/// <summary>The credit line of the maps on screen and whether any of their terms require it (MapCreditRule.WhileMapVisible).</summary>
-	private readonly record struct MapCredit(string Text, bool Required, bool Logo);
+	private readonly record struct MapCredit(string Text, bool Required, float MinimumOpacity, bool Logo);
 
 	/// <summary>Where the watermark goes, and for how long, in a layout without a watermark widget - the default preset's.</summary>
 	private static readonly WatermarkElement DefaultWatermark =
@@ -729,8 +728,9 @@ public sealed partial class OverlayRenderer : IDisposable
 		if (MapSources.Credit(maps.Select(m => (m.MapProviderId, m.ShowEsriLabels, _mapLayerOf.GetValueOrDefault(SourceOf(m))?.Mosaic?.DataCredit))) is not { } text)
 			return null;
 
+		float minimumOpacity = maps.Max(m => MapSources.MinimumCreditOpacity(m.MapProviderId));
 		bool required = maps.Any(m => MapSources.CreditRule(m.MapProviderId) == MapCreditRule.WhileMapVisible);
-		return new MapCredit(text, required, maps.Any(m => MapSources.TermsOf(m.MapProviderId) is { MapTilerLogo: true }));
+		return new MapCredit(text, required, minimumOpacity, maps.Any(m => MapSources.TermsOf(m.MapProviderId) is { MapTilerLogo: true }));
 	}
 
 	/// <summary>

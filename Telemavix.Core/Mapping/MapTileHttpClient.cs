@@ -35,6 +35,12 @@ internal sealed class MapTileHttpClient(
 
 	public async Task<byte[]> GetBytesAsync(string url, CancellationToken ct)
 	{
+		return (await GetAsync(url, ct)).Bytes;
+	}
+
+	/// <summary>The body, and how much longer the server's headers let it be reused: zero for not at all, null when they don't say.</summary>
+	public async Task<(byte[] Bytes, TimeSpan? Lifetime)> GetAsync(string url, CancellationToken ct)
+	{
 		var uri = new Uri(url);
 		ServerState server = _servers.GetOrAdd(uri.Authority, _ => new ServerState());
 		ThrowIfDenied(server);
@@ -80,12 +86,22 @@ internal sealed class MapTileHttpClient(
 				}
 			}
 
-			return bytes;
+			return (bytes, LifetimeOf(response));
 		}
 		finally
 		{
 			if (holdingRecovery) server.Recovery.Release();
 		}
+	}
+
+	private static TimeSpan? LifetimeOf(HttpResponseMessage response)
+	{
+		if (response.Headers.CacheControl is not { } control) return null;
+		if (control.NoStore || control.NoCache) return TimeSpan.Zero;
+		if (control.MaxAge is not { } maxAge) return null;
+
+		TimeSpan left = maxAge - (response.Headers.Age ?? TimeSpan.Zero);
+		return left > TimeSpan.Zero ? left : TimeSpan.Zero;
 	}
 
 	private void ThrowIfDenied(ServerState server)

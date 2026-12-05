@@ -1150,7 +1150,6 @@ public partial class MainWindow
 			case OverlayElementType.MapAttribution:
 			{
 				var x = (MapAttributionElement)el;
-				MapCreditStyle.Populate(x);
 				MapCreditTiming.Populate(x);
 				MapCreditShadow.Populate(x);
 				UpdateMapCreditPanel();

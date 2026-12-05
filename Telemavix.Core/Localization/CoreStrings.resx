@@ -210,6 +210,9 @@
   <data name="Map_ServerForbidsPrefetch" xml:space="preserve">
     <value>The {0} map is not downloaded: this server's policy forbids fetching tiles in advance, which a map of a route requires. Choose another map source.</value>
   </data>
+  <data name="Map_NeedsBulkPlan" xml:space="preserve">
+    <value>The {0} map is not downloaded: fetching a map of a route in advance requires a paid Thunderforest plan (Small Business or higher). If you have one, confirm it in the map source settings.</value>
+  </data>
   <data name="Map_CartoDarkName" xml:space="preserve">
     <value>CARTO Dark Matter</value>
   </data>
@@ -220,19 +223,19 @@
     <value>GUGiK orthophoto (Poland only)</value>
   </data>
   <data name="Map_NoteMapTilerVideo" xml:space="preserve">
-    <value>Maps may be shown in videos published on platforms such as YouTube and Vimeo, on channels with up to 100,000 subscribers. The free plan is for non-commercial use only. The app adds the MapTiler logo, which the free plan requires, next to the credit. The terms prohibit bulk tile downloads and, without written consent, exporting maps outside the service; they do not say how this applies to a map of an entire route in a video, so ask MapTiler if in doubt. The app stores tiles on disk only temporarily.</value>
+    <value>Maps may be shown in videos published on platforms such as YouTube and Vimeo, on channels with up to 100,000 subscribers. Larger channels, television and cinema need a separate agreement. The free plan is for non-commercial use only, so a video that earns money needs a paid plan. The app adds the MapTiler logo, which the free plan requires, next to the credit. The terms prohibit bulk tile downloads and, without written consent, exporting maps outside the service; they do not say how this applies to a map of an entire route in a video, so ask MapTiler if in doubt. The app keeps tiles on disk for up to 7 days, less if the server says so, and deletes them when you change or remove the key.</value>
   </data>
   <data name="Map_NoteThunderforest" xml:space="preserve">
-    <value>The terms allow tiles to be stored on disk, but prohibit downloading them in bulk or in advance without a suitable plan (Small Business or higher). A map of an entire route is downloaded before rendering, so it may require a paid subscription. The free plan includes 150,000 tiles per month.</value>
+    <value>The terms allow tiles to be stored on disk, but prohibit downloading them in bulk or in advance without a suitable plan (Small Business or higher). A map of an entire route is downloaded before rendering, so it may require a paid subscription. The free plan includes 150,000 tiles per month. The app downloads this map only after you confirm that you have such a plan.</value>
   </data>
   <data name="Map_NoteSharedServer" xml:space="preserve">
     <value>A free community server: it mustn't be overloaded, and tiles may load more slowly.</value>
   </data>
   <data name="Map_NoteEsri" xml:space="preserve">
-    <value>A free ArcGIS Location Platform account provides an API key and a monthly allowance of 2 million tiles, including for commercial applications. Esri and the imagery sources must be credited. The agreement allows maps to be used within the customer's application and in an unalterable static form (such as PDF, JPEG or HTML), and does not mention videos. Before publishing a video, it is best to get Esri's written confirmation. The app does not save these tiles to disk.</value>
+    <value>A free ArcGIS Location Platform account provides an API key and a monthly allowance of 2 million tiles, including for commercial applications. Esri and the imagery sources must be credited. The agreement allows maps to be used within the customer's application and in an unalterable static form (such as PDF, JPEG or HTML), and does not mention videos. Before publishing a video, it is best to get Esri's written confirmation. The app does not save these tiles to disk. The key must come from ArcGIS Location Platform, not from an ArcGIS Online account. Using these maps, you have to follow the ArcGIS Location Platform agreement.</value>
   </data>
   <data name="Map_NoteCarto" xml:space="preserve">
-    <value>You can get a free key without an account. Monthly limits are 5 million requests for noncommercial use and 1 million for commercial use. The terms allow static maps with a legible source credit for illustrative, editorial, or documentary purposes, but say nothing about videos and prohibit bulk tile downloads, which a map of an entire route may count as. Get CARTO's permission before publishing a video with this map. CARTO allows up to 30 days of tile caching and requires deletion when you stop using the service. The app reuses saved tiles for 7 days. If you change or remove the key, the app clears the old tiles during its next cache cleanup.</value>
+    <value>You can get a free key without an account. Monthly limits are 5 million requests for noncommercial use and 1 million for commercial use. The terms allow static maps with a legible source credit for illustrative, editorial, or documentary purposes, but say nothing about videos and prohibit bulk tile downloads, which a map of an entire route may count as. Get CARTO's permission before publishing a video with this map. CARTO allows up to 30 days of tile caching and requires deletion when you stop using the service. The app reuses saved tiles for 7 days. If you change or remove the key, the app deletes the old tiles right away.</value>
   </data>
   <data name="Map_EsriStreetsName" xml:space="preserve">
     <value>Esri Navigation (streets like Google)</value>

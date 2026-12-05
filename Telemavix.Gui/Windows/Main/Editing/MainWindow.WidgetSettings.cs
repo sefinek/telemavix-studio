@@ -620,7 +620,6 @@ public partial class MainWindow
 		if (_suppressOverlayEvents || _editingElementId is not { } id) return;
 
 		UpdateElement(id, el => el is MapWidgetElement m ? m with { MapProviderId = providerId } : el);
-		UpdateMapCreditPanel();
 	}
 
 	/// <summary>The active preset's visible Map widget's own provider - null when it follows the default style.</summary>
@@ -649,18 +648,22 @@ public partial class MainWindow
 	/// </summary>
 	private void UpdateMapCreditPanel()
 	{
+		if (EditedElement is not MapAttributionElement element) return;
+		MapSources sources = MapSourcesForRoute();
+
 		// The second credit widget is the map behind a track's picture, always drawn with that map's own credit - not the Map widgets'.
-		if (_editingElementId == OverlayPreset.BackdropCreditId)
+		if (element.Id == OverlayPreset.BackdropCreditId)
 		{
 			BackdropMap? backdrop = _fullTelemetry?.Backdrop?.Map;
-			MapCreditTextBox.Text = backdrop is null ? null : MapSourcesForRoute().Attribution(backdrop.ProviderId, showLabels: backdrop.ShowLabels);
+			MapCreditStyle.Populate(element, backdrop is null ? 0f : sources.MinimumCreditOpacity(backdrop.ProviderId));
+			MapCreditTextBox.Text = backdrop is null ? null : sources.Attribution(backdrop.ProviderId, showLabels: backdrop.ShowLabels);
 			MapCreditLockedHint.IsVisible = backdrop is not null;
 			MapCreditTiming.IsEnabled = false;
 			return;
 		}
 
-		MapSources sources = MapSourcesForRoute();
 		List<MapWidgetElement> maps = [.. ActiveElements.OfType<MapWidgetElement>().Where(m => m.Visible)];
+		MapCreditStyle.Populate(element, maps.Select(m => sources.MinimumCreditOpacity(m.MapProviderId)).DefaultIfEmpty().Max());
 		bool locked = MapCreditTimingLocked(sources);
 		MapCreditLockedHint.IsVisible = locked;
 		MapCreditTiming.IsEnabled = !locked;
@@ -696,6 +699,7 @@ public partial class MainWindow
 	{
 		_mapSourcesForRoute = null;
 		_previewPlayer.SetMapSources(MapSources.From(OverlaySettingsStore.Load()));
+		UpdateMapCreditPanel();
 	}
 
 	private void OnMapZoomChanged(object? sender, NumericUpDownValueChangedEventArgs e)

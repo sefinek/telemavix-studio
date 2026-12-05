@@ -157,9 +157,15 @@ public sealed class RouteMapMosaic : IDisposable
 		int tilesHigh = maxTileY - minTileY + 1;
 		int totalTiles = tilesWide * tilesHigh;
 
-		IReadOnlyList<string>? imagery = EsriAttribution.Covers(urlTemplate)
-			? await EsriAttribution.SourcesAsync(WebMercator.TileBounds(zoom, minTileX, minTileY, maxTileX, maxTileY), zoom, ct)
-			: null;
+		string[] labelLayers = MapLabelLayers.Split(labelsUrlTemplate);
+		// What the credit needs is asked alongside the tiles, so a slow answer doesn't hold them back.
+		Task<IReadOnlyList<string>?> imageryTask = EsriAttribution.Covers(urlTemplate)
+			? EsriAttribution.SourcesAsync(WebMercator.TileBounds(zoom, minTileX, minTileY, maxTileX, maxTileY), zoom, ct)
+			: Task.FromResult<IReadOnlyList<string>?>(null);
+		Task<IReadOnlyList<string>?> streetsTask = EsriAttribution.ServiceSourcesAsync(urlTemplate, ct);
+		Task<IReadOnlyList<string>?[]> labelSourcesTask = Task.WhenAll(labelLayers.Select(layer => EsriAttribution.ServiceSourcesAsync(layer, ct)));
+		IReadOnlyList<string>? imagery, streets;
+		string[] labelSources;
 		DateTime? oldestTile = null;
 
 		var bitmap = new SKBitmap(tilesWide * WebMercator.TileSize, tilesHigh * WebMercator.TileSize);
@@ -187,9 +193,11 @@ public sealed class RouteMapMosaic : IDisposable
 			for (int ty = minTileY; ty <= maxTileY; ty++)
 				coordinates.Add((tx, ty));
 
-			string[] labelLayers = MapLabelLayers.Split(labelsUrlTemplate);
 			var options = new ParallelOptions { MaxDegreeOfParallelism = MaxConcurrentFetches, CancellationToken = ct };
 			await Parallel.ForEachAsync(coordinates, options, FetchAndDrawAsync);
+			imagery = await imageryTask;
+			streets = await streetsTask;
+			labelSources = [.. (await labelSourcesTask).SelectMany(names => names ?? []).Distinct()];
 
 			async ValueTask FetchAndDrawAsync((int X, int Y) coordinate, CancellationToken token)
 			{
@@ -283,9 +291,10 @@ public sealed class RouteMapMosaic : IDisposable
 				: new SKRect(0, 0, bitmap.Width, bitmap.Height),
 			viewWorld is null ? 1 : reach)
 		{
-			DataCredit = imagery is null && oldestTile is null
+			DataCredit = imagery is null && streets is null && labelSources.Length == 0 && oldestTile is null
 				? null
-				: new MapDataCredit(imagery, oldestTile is { } oldest ? DateOnly.FromDateTime(oldest.ToLocalTime()) : null)
+				: new MapDataCredit(imagery, oldestTile is { } oldest ? DateOnly.FromDateTime(oldest.ToLocalTime()) : null, streets,
+					labelSources.Length == 0 ? null : labelSources)
 		};
 	}
 }

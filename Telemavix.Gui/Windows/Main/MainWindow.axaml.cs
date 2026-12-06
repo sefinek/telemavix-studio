@@ -143,7 +143,7 @@ public partial class MainWindow : Window
 			shadow.ApplyToAllRequested += ApplyShadowToAll;
 		}
 
-		LockShadowEditors(OverlaySettingsStore.Load().DisableShadows);
+		LockShadowEditors(settings.DisableShadows);
 
 		ElementPanelEditor[] panelEditors =
 		[
@@ -279,15 +279,17 @@ public partial class MainWindow : Window
 
 		AppendBanner();
 		_ = Task.Run(FfmpegPipeline.DeleteStaleTempFiles);
-		if (OverlaySettingsStore.Load().CacheCleanupDays is > 0 and var cacheDays)
+		OverlaySettings opened = OverlaySettingsStore.Load();
+		if (opened.CacheCleanupDays is > 0 and var cacheDays)
 			_ = Task.Run(() => FileSummaryReader.DeleteUnusedCache(TimeSpan.FromDays(cacheDays)));
 
 		// Only a missing required tool brings the prompt up - it then offers the missing optional ones alongside.
-		IReadOnlyList<ExternalTool> missing = DependencyChecker.FindMissing(RequiredTools.All);
+		// Loads the FFmpeg libraries and walks PATH - off the UI thread, so the window doesn't freeze while it opens.
+		IReadOnlyList<ExternalTool> missing = await Task.Run(() => DependencyChecker.FindMissing(RequiredTools.All));
 		if (missing.Any(t => !t.IsOptional)) await new DependencyPromptWindow(missing).ShowDialog(this);
 
 		bool openRecording = false;
-		if (!OverlaySettingsStore.Load().WelcomeShown)
+		if (!opened.WelcomeShown)
 		{
 			var welcome = new WelcomeWindow(StartupProject is null)
 				{ OpenBenchmark = ShowBenchmarkAsync, MapWidgetProvider = MapWidgetOwnProvider(), ClearMapWidgetProvider = ClearMapWidgetProviders };

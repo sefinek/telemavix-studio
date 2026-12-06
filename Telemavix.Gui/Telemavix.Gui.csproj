@@ -9,6 +9,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Telemavix.ico</ApplicationIcon>
+    <PublishReadyToRun>true</PublishReadyToRun>
 
     <AssemblyTitle>Telemavix Studio</AssemblyTitle>
     <Description>Telemetry HUD overlay renderer for DJI Osmo Action, GoPro and Insta360 footage.</Description>

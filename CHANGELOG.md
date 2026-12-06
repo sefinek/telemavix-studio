@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1
+
+1. Improved the update and install flow. Setup now waits until the previous version is fully removed, shows the progress, and records the result in its log.
+2. The "Ready to Install" page now says when old files will be removed first. The language dialog is shown at every install.
+3. The Windows uninstaller now also clears the summary cache, DJI keys and benchmark data. Settings, presets and logs stay, and an update keeps everything.
+4. The interface sounds are now shipped as files in `Assets\Sounds` instead of inside `Telemavix.dll`.
+
 ## 0.7.0
 
 1. Added a picture orientation control for upside-down recordings. The preview, export, and tilt follow it. In the CLI, use `--orientation` with `auto`, `0`, or `180`.

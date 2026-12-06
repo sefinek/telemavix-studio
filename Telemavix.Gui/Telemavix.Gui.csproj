@@ -49,9 +49,8 @@
 
   <ItemGroup>
     <None Include="NLog.config" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Assets\**\*.webp;Assets\*.png;Assets\*.ico"
+    <None Update="Assets\**\*.webp;Assets\*.png;Assets\*.ico;Assets\Sounds\*.wav"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Assets\Sounds\*.wav" LogicalName="Telemavix.Gui.Sounds.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

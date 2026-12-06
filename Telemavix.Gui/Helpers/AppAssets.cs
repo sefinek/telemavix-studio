@@ -65,7 +65,7 @@ public static class AppAssets
 		}
 	}
 
-	private static string AssetPath(string path)
+	internal static string AssetPath(string path)
 	{
 		return Path.Combine(AppContext.BaseDirectory, "Assets", path.Replace('/', Path.DirectorySeparatorChar));
 	}

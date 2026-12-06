@@ -78,8 +78,7 @@ internal static class AppSound
 			UiSound.RenderComplete => "render-complete",
 			_ => throw new ArgumentOutOfRangeException(nameof(sound))
 		};
-		using Stream stream = typeof(AppSound).Assembly.GetManifestResourceStream($"Telemavix.Gui.Sounds.{name}.wav")
-		                      ?? throw new InvalidDataException($"Missing UI sound: {name}");
+		using FileStream stream = File.OpenRead(AppAssets.AssetPath($"Sounds/{name}.wav"));
 		Span<byte> header = stackalloc byte[44];
 		stream.ReadExactly(header);
 		if (!header[..4].SequenceEqual("RIFF"u8) || !header[8..16].SequenceEqual("WAVEfmt "u8)

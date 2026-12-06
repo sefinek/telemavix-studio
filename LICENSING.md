@@ -81,4 +81,5 @@ right away. [CARTO terms](https://carto.com/legal/basemap-terms/)
 
 To clear the cache yourself, delete `map-tiles` in the app's data folder
 (`%LOCALAPPDATA%\Telemavix\map-tiles` on Windows). The Windows uninstaller clears
-this folder when you remove Telemavix.
+this folder when you remove Telemavix, along with the other caches the app can
+rebuild (`cache`, `dji-keychains`, `benchmark`). Settings, presets, queue and logs stay.

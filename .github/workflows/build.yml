@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,7 +19,7 @@ env:
 
 jobs:
   build:
-    name: Build and test (${{ matrix.os }})
+    name: Build, test and start (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -42,3 +43,15 @@ jobs:
 
       - name: Test
         run: dotnet test --project Telemavix.Tests -c Release --no-build
+
+      - name: Install FFmpeg
+        if: github.event_name != 'pull_request'
+        uses: ./.github/actions/install-ffmpeg
+
+      - name: Start the app
+        if: github.event_name != 'pull_request' && runner.os != 'Linux'
+        run: dotnet run --project Telemavix.Gui -c Release --no-build -- --smoke-test
+
+      - name: Start the app (virtual display)
+        if: github.event_name != 'pull_request' && runner.os == 'Linux'
+        run: xvfb-run -a dotnet run --project Telemavix.Gui -c Release --no-build -- --smoke-test

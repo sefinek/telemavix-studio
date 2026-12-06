@@ -226,6 +226,19 @@ Name: "CreateDesktopIcon"; Description: "{cm:CreateDesktopIcon}"; GroupDescripti
 Name: "CreateStartMenuIcon"; Description: "{cm:CreateStartMenuIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Check: not IsUpdating
 Name: "AssociateProjects"; Description: "{cm:AssocFileExtension,{#AppName},{#ProjectExt}}"; Check: not IsUpdating
 
+[InstallDelete]
+; Up to 0.6.x the app was self-contained. A hostfxr.dll left next to Telemavix.exe makes the apphost treat the app as self-contained again and look for the runtime here instead of the installed one. Files that no uninstaller knows (an update to 0.7.0 rewrote its list) can only be removed here; everything the package ships is copied afterwards.
+Type: files; Name: "{app}\hostfxr.dll"
+Type: files; Name: "{app}\hostpolicy.dll"
+Type: files; Name: "{app}\coreclr.dll"
+Type: files; Name: "{app}\clrjit.dll"
+Type: files; Name: "{app}\mscor*.dll"
+Type: files; Name: "{app}\createdump.exe"
+Type: files; Name: "{app}\ucrtbase.dll"
+Type: files; Name: "{app}\api-ms-win-*.dll"
+Type: files; Name: "{app}\System.*.dll"
+Type: files; Name: "{app}\Microsoft.Win32.*.dll"
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 

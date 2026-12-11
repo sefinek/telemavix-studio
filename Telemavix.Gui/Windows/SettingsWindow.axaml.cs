@@ -665,7 +665,7 @@ public partial class SettingsWindow : Window
 	}
 }
 
-/// <summary>A labelled value for a settings ComboBox - ToString is what the ComboBox displays.</summary>
+/// <summary>A labeled value for a settings ComboBox - ToString is what the ComboBox displays.</summary>
 internal sealed record ChoiceOption<T>(string Label, T Value)
 {
 	public override string ToString()

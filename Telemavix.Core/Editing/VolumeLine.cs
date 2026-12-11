@@ -79,7 +79,7 @@ public static class VolumeLine
 		return Normalize(rest, durationSeconds);
 	}
 
-	/// <summary>The index-th point moved, kept between its neighbours.</summary>
+	/// <summary>The index-th point moved, kept between its neighbors.</summary>
 	public static List<VolumePoint> Move(IReadOnlyList<VolumePoint> points, int index, double seconds, double db, double durationSeconds)
 	{
 		if (index < 0 || index >= points.Count) return [.. points];

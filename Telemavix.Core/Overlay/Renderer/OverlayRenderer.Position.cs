@@ -35,7 +35,7 @@ public sealed partial class OverlayRenderer
 
 	/// <summary>Every visible Map widget has its map - false once a fetch has come back without one (no key, no tiles).</summary>
 	public bool MapsReady => _mapLayerOf.Values.All(l => l.Mosaic is not null);
-	// Nearest-neighbour turned the tiles into noise wherever the crop is scaled (the preview, a zoomed-out map). No
+	// Nearest-neighbor turned the tiles into noise wherever the crop is scaled (the preview, a zoomed-out map). No
 	// mipmaps: the mosaic is drawn every frame and its mip chain (tens of MB) may not stay in Skia's cache.
 	private static readonly SKSamplingOptions MapSampling = new(SKFilterMode.Linear);
 
@@ -322,7 +322,7 @@ public sealed partial class OverlayRenderer
 	/// <summary>
 	///     Extends the cached route by the trail points added since it was last drawn. The trail is always the same
 	///     deterministic function of the frames up to the current one (see RouteTrail), so a longer trail only
-	///     ever extends a shorter one - only a shorter trail (a seek backwards), or another
+	///     ever extends a shorter one - only a shorter trail (a seek backward), or another
 	///     level of detail starts it over. A new map mosaic drops the map's routes in GetTrailPixels.
 	///     `wantedStep` (half a device pixel, in the route's units) becomes a power of two the route keeps while
 	///     the wanted step stays within [step, 4 * step) - the dial's and the dynamic map zoom's scale drift a little
@@ -505,7 +505,7 @@ public sealed partial class OverlayRenderer
 	{
 		// Incremental: _trail is always (re)built from frame 0 by the same deterministic steps (see
 		// RouteTrail), so a longer trail only ever extends a shorter one - already projected points stay
-		// valid, and only a trail that got shorter (a seek backwards) invalidates them. A layer's mosaic never
+		// valid, and only a trail that got shorter (a seek backward) invalidates them. A layer's mosaic never
 		// changes (another one is another layer), so its pixels stay valid for as long as it lives.
 		List<SKPoint> pixels = layer.TrailPixels;
 		if (pixels.Count > _trail.Count) pixels.RemoveRange(_trail.Count, pixels.Count - _trail.Count);

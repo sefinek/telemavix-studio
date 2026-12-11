@@ -128,7 +128,7 @@ public sealed record MapProvider(string Id, string Name, string UrlTemplate, str
 ///     "satellite" (the default) isn't a server of its own: it's Esri's keyed imagery (MapSources.Resolve). "custom" is a hand-entered URL kept once in OverlaySettings (CustomMapUrlTemplate) - see
 ///     MapSources. Sharpest imagery first, then maps, and last what its terms rule out for a film. Left out on purpose: tile.openstreetmap.org (its policy forbids
 ///     fetching tiles the user isn't viewing - a render's mosaic is that) and Stadia Maps (its tiles in "film, television
-///     or other medium" need a commercial licence).
+///     or other medium" need a commercial license).
 /// </summary>
 public static class MapProviders
 {
@@ -164,7 +164,7 @@ public static class MapProviders
 	private static readonly MapTerms GugikTerms = new(MapUse.Allowed, MapUse.Allowed, MapCreditRule.Briefly,
 		"https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto", Region: Poland);
 
-	// "Die Lizenz CC-BY-SA der Online-Karte erlaubt deren kommerzielle Nutzung"; the licence text is to be shown "stets",
+	// "Die Lizenz CC-BY-SA der Online-Karte erlaubt deren kommerzielle Nutzung"; the license text is to be shown "stets",
 	// "deutlich sichtbar"; the server is for apps as long as mass downloads don't overload it. Nothing on caching or prefetching.
 	private static readonly MapTerms OpenTopoMapTerms = new(MapUse.Allowed, MapUse.Conditional, MapCreditRule.WhileMapVisible,
 		"https://opentopomap.org/about", Note: CoreStrings.Map_NoteSharedServer, ShareAlike: true);
@@ -217,7 +217,7 @@ public static class MapProviders
 
 	// Stadia Maps (terms effective 2026-11-09, §8): a local cache may not keep data longer than the HTTP caching headers say,
 	// or 7 days without them. The app follows those headers for MapTiler only (CacheByHeaders), so it stores nothing of Stadia's. A film is fine only when strictly
-	// non-commercial or under a commercial licence.
+	// non-commercial or under a commercial license.
 	private static readonly MapTerms StadiaTerms = new(MapUse.NotStated, MapUse.Conditional, MapCreditRule.WhileMapVisible,
 		"https://stadiamaps.com/terms-of-service/", MapCache.Forbidden);
 
@@ -246,7 +246,7 @@ public static class MapProviders
 
 	private const string OsmCredit = "© OpenStreetMap contributors";
 
-	// A video can't be clicked, so the credit spells out where the licence of the data is stated.
+	// A video can't be clicked, so the credit spells out where the license of the data is stated.
 	private const string OsmCopyright = "openstreetmap.org/copyright";
 
 	// The office's conditions for reusing public sector information ask for its full name, when the data was retrieved

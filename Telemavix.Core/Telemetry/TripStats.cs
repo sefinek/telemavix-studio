@@ -6,7 +6,7 @@ namespace Telemavix.Core.Telemetry;
 ///     Running statistics up to each frame (the TripStat widget shows the value so far, the route intro the last frame's),
 ///     computed once per set of frames. Nothing is counted across a cut or a gap between files (StartsAfterCut).
 ///     Elevation gain/loss use ClimbCounter's hysteresis instead of summing every altitude change: GPS altitude
-///     wanders by a metre or two, and on 6 real Osmo Action 6 rides the plain sum reported 3-10x the whole ride's
+///     wanders by a meter or two, and on 6 real Osmo Action 6 rides the plain sum reported 3-10x the whole ride's
 ///     altitude range on flat ground (28 m of climbing inside a 3 m range), while with 3 m gain - loss matched the net
 ///     change within 2 m.
 ///     Moving time counts only frames at MovingThresholdKmh or faster (auto-pause, as Garmin/Strava do), and the average

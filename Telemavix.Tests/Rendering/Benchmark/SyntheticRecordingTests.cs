@@ -123,7 +123,7 @@ public sealed class SyntheticRecordingTests
 
 		// A 137-degree turn rounded to 25 m runs 25 * (1 / sin(21.5 deg) - 1) = 43 m inside the waypoint.
 		Assert.IsTrue(nearest is > 35 and < 50, $"passes {nearest:0} m from the waypoint");
-		Assert.IsTrue(frames[^1].Latitude < frames[0].Latitude, "out of it south-east, towards the third");
+		Assert.IsTrue(frames[^1].Latitude < frames[0].Latitude, "out of it south-east, toward the third");
 	}
 
 	[TestMethod]

@@ -176,7 +176,7 @@ public sealed class FlightLog
 		return milliseconds is > MinPlausibleMs and < MaxPlausibleMs ? DateTime.UnixEpoch.AddMilliseconds(milliseconds) : null;
 	}
 
-	/// <summary>The details' totals after the start time: position (2 doubles), distance flown (float, km), time (ms), maximum height, horizontal and vertical speed (floats, metres and m/s).</summary>
+	/// <summary>The details' totals after the start time: position (2 doubles), distance flown (float, km), time (ms), maximum height, horizontal and vertical speed (floats, meters and m/s).</summary>
 	private static FlightTotals? ReadTotals(ReadOnlySpan<byte> details)
 	{
 		const int At = 115;
@@ -305,7 +305,7 @@ public sealed class FlightLog
 
 	/// <summary>
 	///     The climb rate from the height over a second around each sample: the height comes in steps of 0.1 m, so the difference of
-	///     two neighbours (10 per second) would only ever be 0, +-1 or +-2 m/s.
+	///     two neighbors (10 per second) would only ever be 0, +-1 or +-2 m/s.
 	/// </summary>
 	private static List<FlightSample> WithVerticalSpeed(List<FlightSample> samples, double sampleSeconds)
 	{

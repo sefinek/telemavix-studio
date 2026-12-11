@@ -271,7 +271,7 @@ public sealed class RouteMapMosaic : IDisposable
 		catch
 		{
 			// Covers cancellation too (FetchAsync only swallows non-cancellation failures) - without
-			// this, a render cancelled mid-fetch would leak the whole mosaic bitmap.
+			// this, a render canceled mid-fetch would leak the whole mosaic bitmap.
 			bitmap.Dispose();
 			throw;
 		}

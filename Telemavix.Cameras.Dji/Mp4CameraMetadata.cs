@@ -11,7 +11,7 @@ namespace Telemavix.Cameras.Dji;
 ///     (telemetry: GPS, accelerometer, exposure) and dbgi (camera debug) tracks, plus moov/udta (thumbnails,
 ///     camera name, shooting settings). ffmpeg can't do this itself - its MP4 muxer rejects these unknown
 ///     data codecs outright, and the MOV muxer writes them with a wrong sample entry type, so nothing would
-///     recognise them afterwards. Done at the box level instead, after ffmpeg has finished writing.
+///     recognize them afterward. Done at the box level instead, after ffmpeg has finished writing.
 ///     The output's moov must be the last top-level box (ffmpeg's default without +faststart): the old moov
 ///     is replaced by a new mdat holding the copied samples, followed by the rebuilt moov. The video/audio
 ///     data before it is never touched, so their chunk offsets stay valid. Any failure restores the

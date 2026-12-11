@@ -1354,7 +1354,7 @@ Each category lists up to three moments with extreme values. You can jump to a m
     <value>Nose offset from the track (°)</value>
   </data>
   <data name="Heading_DotWhenNotFacingHint" xml:space="preserve">
-    <value>When the drone flies backwards or sideways (nose off its track by more than the set value), a dot replaces the arrow, because the direction of travel then differs from what the picture shows. Works only with a drone flight log.</value>
+    <value>When the drone flies backward or sideways (nose off its track by more than the set value), a dot replaces the arrow, because the direction of travel then differs from what the picture shows. Works only with a drone flight log.</value>
   </data>
   <data name="Heading_StabilizeHint" xml:space="preserve">
     <value>Holds the last reliable direction when standing or crawling and ignores GPS jumps, so the view does not shake.</value>

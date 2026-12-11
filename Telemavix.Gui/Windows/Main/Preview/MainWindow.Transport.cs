@@ -257,7 +257,7 @@ public partial class MainWindow
 
 	/// <summary>
 	///     NLE-style J/L: L starts playing at 1x, or speeds up if already playing; J slows down. No reverse play - decoding
-	///     backwards means re-seeking for every frame, which a 4K HEVC stream can't do at playback speed.
+	///     backward means re-seeking for every frame, which a 4K HEVC stream can't do at playback speed.
 	/// </summary>
 	private void StepSpeed(int direction)
 	{

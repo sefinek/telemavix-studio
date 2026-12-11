@@ -27,7 +27,7 @@ internal static class Palette
 	public static IBrush ChartSeries3 => Brush("ChartSeries3Brush");
 	public static IBrush ChartSeries4 => Brush("ChartSeries4Brush");
 
-	/// <summary>The color `t` (0..1) of the way along `stops`, blended between the two neighbouring ones.</summary>
+	/// <summary>The color `t` (0..1) of the way along `stops`, blended between the two neighboring ones.</summary>
 	public static IBrush Blend(double t, params IBrush[] stops)
 	{
 		double position = Math.Clamp(t, 0, 1) * (stops.Length - 1);

@@ -3,7 +3,7 @@ namespace Telemavix.Core.Preview;
 /// <summary>
 ///     The decoded frames of one tile waiting for their time. The display takes the frame due by the comparison's clock
 ///     (TakeDueFrame, on the render thread) and skips the ones the clock has already passed, so a tile that decodes a
-///     frame late shows the right picture for the time rather than falling behind its neighbours.
+///     frame late shows the right picture for the time rather than falling behind its neighbors.
 /// </summary>
 public sealed class CompareFrameFeed : IPlayedFrames
 {

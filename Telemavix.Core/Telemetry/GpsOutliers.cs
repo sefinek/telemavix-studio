@@ -4,7 +4,7 @@ namespace Telemavix.Core.Telemetry;
 ///     Fixes and receiver speeds that contradict the ones around them - a multipath jump tens of meters off the road for a moment,
 ///     a single speed sample several times the one around it - repaired before anything is derived from them, so they don't
 ///     become a speed record, a 45-degree lean (CameraTilt takes the turn they fake out of the tilt) or distance never
-///     travelled. No speed is too high by itself: only a change no vehicle makes in that time counts. A position is plausible when the vehicle could have reached it from the last accepted fix at the speed it
+///     traveled. No speed is too high by itself: only a change no vehicle makes in that time counts. A position is plausible when the vehicle could have reached it from the last accepted fix at the speed it
 ///     had (the receiver's, else the one implied by the fixes) speeding up at MaxAccelerationMs2, give or take PositionNoise;
 ///     a receiver speed when it's within MaxAccelerationMs2 (plus SpeedNoise) of the last accepted one, or when it is repeated until the time since that one allows it. Rejected stretches are
 ///     filled in by time between the accepted samples around them. A rejection lasting ResetSeconds means the earlier track
@@ -175,7 +175,7 @@ internal static class GpsOutliers
 	/// <summary>Each rejected run's position by time between the accepted fixes around it - the last one held at the segment's end.</summary>
 	private static void RepairPositions(List<TelemetryFrame> frames, int start, int end, bool[] bad)
 	{
-		// The neighbours are tracked along the pass, so a long run is repaired in one sweep: `before` is the last accepted fix,
+		// The neighbors are tracked along the pass, so a long run is repaired in one sweep: `before` is the last accepted fix,
 		// `after` the next one (`end` once there is none) and is searched for only when the previous one has been passed.
 		int before = -1, after = start;
 		for (int i = start; i < end; i++)

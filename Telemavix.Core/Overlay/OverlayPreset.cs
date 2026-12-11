@@ -231,7 +231,7 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 
 	/// <summary>
 	///     The layout for an activity recorded by a Garmin watch (a FIT file): the default one: a widget a watch's activity has no data for is switched off by OverlayDataRequirements like for any file.
-	///     The watch's own readings are a column down the right edge, where the G-meter was (so the G-meter is off): the heart rate (coloured by its zone), the cadence and the battery, with the GPS alert at the top center;
+	///     The watch's own readings are a column down the right edge, where the G-meter was (so the G-meter is off): the heart rate (colored by its zone), the cadence and the battery, with the GPS alert at the top center;
 	///     the trip's figures and the elevation profile stay off, as in the default layout. A widget with no data behind it is turned off at render time (OverlayDataRequirements).
 	/// </summary>
 	public static OverlayPreset CreateGarmin(string id, string name)
@@ -326,7 +326,7 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 		float progressBarCx = width / 2f;
 		float progressBarCy = height - m - 16;
 		// In the progress bar's place, before it: the bar takes over the bottom center once the watermark has gone. Its anchor is the
-		// credit line's baseline; the licence note under it takes the place that line had, so the lowest edge stays on the same guide.
+		// credit line's baseline; the license note under it takes the place that line had, so the lowest edge stays on the same guide.
 		float watermarkY = progressBarCy + WatermarkBelowBar - OverlayElementBounds.WatermarkNoticeGap;
 		// Centered above the progress bar, which is as wide.
 		float chartX = progressBarCx - OverlayElementBounds.ChartWidth / 2;

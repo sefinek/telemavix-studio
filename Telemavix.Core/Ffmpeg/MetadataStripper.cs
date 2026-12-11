@@ -19,7 +19,7 @@ public sealed record MetadataStripResult(string OutputPath, IReadOnlyList<string
 ///     Everything describing how to display the picture stays: color primaries/transfer/matrix/range (in
 ///     the codec parameters, written back as the colr box), the rotation (display matrix), profile,
 ///     level and the hvc1 tag. mvhd/tkhd/mdhd times come out as 0.
-///     The output is probed afterwards (Verify) and never kept unless it passes.
+///     The output is probed afterward (Verify) and never kept unless it passes.
 /// </summary>
 public static class MetadataStripper
 {

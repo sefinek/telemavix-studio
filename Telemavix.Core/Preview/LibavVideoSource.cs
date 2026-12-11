@@ -13,7 +13,7 @@ namespace Telemavix.Core.Preview;
 ///     Osmo file).
 ///     Decodes on the GPU where there is a decoder for it (LibavStreamDecoder.Open), else multi-threaded in software.
 ///     The decoder remembers where it is: the next frame (stepping, playback) just decodes on, a frame shortly
-///     ahead decodes forward without seeking, and stepping backwards one frame at a time is served from the frames
+///     ahead decodes forward without seeking, and stepping backward one frame at a time is served from the frames
 ///     leading up to it, decoded in the same pass (BackStepFrames). One lock serializes all decoding - the
 ///     preview only ever needs one frame at a time.
 /// </summary>
@@ -106,7 +106,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		}
 	}
 
-	/// <summary>The frame shown at a position (PreviewFrames.IndexAt), or null if <paramref name="ct" /> was cancelled first - a superseded seek is expected, not exceptional.</summary>
+	/// <summary>The frame shown at a position (PreviewFrames.IndexAt), or null if <paramref name="ct" /> was canceled first - a superseded seek is expected, not exceptional.</summary>
 	public VideoFrame? GetFrame(TimeSpan position, SeekAccuracy accuracy, CancellationToken ct)
 	{
 		long target = Math.Clamp(PreviewFrames.IndexAt(position.TotalSeconds, Fps), 0, PlaybackFrameCount - 1);
@@ -159,7 +159,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		}
 	}
 
-	/// <summary>Hands a frame's buffer back for reuse - the caller must not touch the frame afterwards.</summary>
+	/// <summary>Hands a frame's buffer back for reuse - the caller must not touch the frame afterward.</summary>
 	public void Recycle(VideoFrame frame)
 	{
 		_buffers.Return(frame.Bgra);
@@ -179,7 +179,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		}
 	}
 
-	/// <summary>Must be called under _lock. Null when cancelled.</summary>
+	/// <summary>Must be called under _lock. Null when canceled.</summary>
 	private (VideoFrame Frame, long Index)? DecodeAt(long target, SeekAccuracy accuracy, CancellationToken ct)
 	{
 		if (_backStepCache.TryGetValue(target, out byte[]? cached)) return (Returned(Copy(cached), target), target);
@@ -376,7 +376,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		/// <summary>Why the stream stopped early, if a decode failed.</summary>
 		public string? Error { get; private set; }
 
-		/// <summary>Decodes past frames without converting them. False at the end of the recording (or once cancelled or failed).</summary>
+		/// <summary>Decodes past frames without converting them. False at the end of the recording (or once canceled or failed).</summary>
 		public bool Skip(int frames)
 		{
 			if (_ct.IsCancellationRequested || Error is not null) return false;
@@ -392,7 +392,7 @@ public sealed unsafe class LibavVideoSource : IDisposable
 			}
 		}
 
-		/// <summary>The next frame, or null at the end of the recording (or once cancelled or failed).</summary>
+		/// <summary>The next frame, or null at the end of the recording (or once canceled or failed).</summary>
 		/// <param name="step">1 = every frame; N = decode N frames and return only the last (fast playback).</param>
 		public VideoFrame? TryReadNextFrame(int step = 1)
 		{

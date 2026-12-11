@@ -23,7 +23,7 @@ public static class RecommendedSettings
 
 	/// <summary>
 	///     Mavic Air 2: 4K up to 60 frames a second in 8-bit HEVC at up to 120 Mbps (DJI's specification), so 100 Mbps is the floor. No sound,
-	///     and the MP4 carries no colour tags (Rec.709 limited range is what it records). The drone is known by the aircraft's name in the flight log -
+	///     and the MP4 carries no color tags (Rec.709 limited range is what it records). The drone is known by the aircraft's name in the flight log -
 	///     the owner's own name, which stays the model's until it is renamed.
 	/// </summary>
 	private static readonly RecommendedRecording MavicAir2 = new(3840, 2160, 50, 59.94, 100_000_000, 0, false, false, true);

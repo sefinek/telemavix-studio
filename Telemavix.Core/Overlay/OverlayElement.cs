@@ -813,7 +813,7 @@ public sealed record GMeterElement : StyledOverlayElement, IPanelElement
 public abstract record TrailOverlayElement : OverlayElement
 {
 	public string? TrailColor { get; init; }
-	// Colors the route by the speed it was travelled at - TrailColor while slow, warming to red (SpeedColorScale).
+	// Colors the route by the speed it was traveled at - TrailColor while slow, warming to red (SpeedColorScale).
 	public bool TrailColorBySpeed { get; init; } = true;
 	public float TrailWidth { get; init; } = 4.5f;
 	// False draws the dial/map without the route - just the marker.
@@ -832,14 +832,14 @@ public abstract record TrailOverlayElement : OverlayElement
 	public bool StabilizeHeading { get; init; } = true;
 
 	// A drone's track direction is not where its camera looks: with the nose turned more than DroneFacingToleranceDegrees away from it
-	// (flying backwards or sideways) the marker is a dot, as an arrow would claim a direction the picture doesn't show.
+	// (flying backward or sideways) the marker is a dot, as an arrow would claim a direction the picture doesn't show.
 	public bool DotWhenNotFacingTravel { get; init; }
 	public double DroneFacingToleranceDegrees { get; init; } = OverlayRenderer.DroneFacingToleranceDefault;
 }
 
 /// <summary>
 ///     CenterOnPosition keeps the marker in the middle of the dial and moves the trail around it (the trail is scaled to
-///     fit from there), instead of fitting the whole route into the dial with the marker travelling along it.
+///     fit from there), instead of fitting the whole route into the dial with the marker traveling along it.
 /// </summary>
 public sealed record CompassElement : TrailOverlayElement, IPanelElement
 {

@@ -67,7 +67,7 @@ public static class KeyMoments
 	}
 
 	/// <summary>
-	///     The `count` highest peaks of `kind`, best first, at least MinPeakSeparationSeconds apart - the neighbouring frames of
+	///     The `count` highest peaks of `kind`, best first, at least MinPeakSeparationSeconds apart - the neighboring frames of
 	///     one peak are all nearly as high and would otherwise fill the list. Fewer (or none) when the data has no more such peaks.
 	///     `ridingFromKmh` leaves out the G-force and lean of frames the ride wasn't under way at that speed (TripStats.Riding): stopping,
 	///     starting or standing they're the camera being handled, not the ride (the other kinds hold either way - an altitude
@@ -145,7 +145,7 @@ public static class KeyMoments
 	}
 
 	/// <summary>
-	///     The slope (percent, times `sign`) over the last SlopeWindowMeters travelled, put on the frame in the middle of that
+	///     The slope (percent, times `sign`) over the last SlopeWindowMeters traveled, put on the frame in the middle of that
 	///     stretch; NaN everywhere else. Stretches don't run across a cut or a gap between files, nor over frames without a fix.
 	/// </summary>
 	private static double[] Slopes(IReadOnlyList<DerivedFrame> frames, int sign)

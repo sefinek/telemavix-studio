@@ -153,7 +153,7 @@ public static class MapTileFetcher
 	///     The tile and the bytes to cache for it. Decoded before caching - a provider answering 200 with an error page/JSON
 	///     instead of an image must count as a failed attempt, not get written to disk as a "tile" forever. A template with
 	///     {hz}/{hx}/{hy} serves 512 px tiles a zoom level lower (ArcGIS Static Basemap Tiles): one covers this tile and its
-	///     three neighbours, so this one is its quarter, at the same resolution - and the four share one download. The
+	///     three neighbors, so this one is its quarter, at the same resolution - and the four share one download. The
 	///     quarter is encoded for the cache only when it's stored.
 	/// </summary>
 	private static async Task<(SKBitmap Bitmap, byte[]? Bytes, TimeSpan? Lifetime)> DownloadTileAsync(string urlTemplate, int zoom, int x, int y, bool store,

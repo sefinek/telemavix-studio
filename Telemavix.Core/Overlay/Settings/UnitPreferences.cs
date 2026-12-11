@@ -4,7 +4,7 @@ namespace Telemavix.Core.Overlay;
 
 /// <summary>
 ///     The units a user reads each kind of quantity in - chosen apart because the world doesn't agree on one set (the UK drives in
-///     miles per hour but measures a hill in metres, Canada drives in kilometres and reads the weather in Celsius). A widget carries
+///     miles per hour but measures a hill in meters, Canada drives in kilometers and reads the weather in Celsius). A widget carries
 ///     one UnitSystem of its own; this decides what a new widget, and the built-in layouts, start with. Altitude covers the
 ///     elevation, a drone's height and its climb rate; Distance the trip, the distance from home and the progress bar.
 /// </summary>
@@ -29,7 +29,7 @@ public sealed record UnitPreferences(
 
 	/// <summary>
 	///     What most people in a country (ISO 3166 two letters) use: the United States, Liberia and Myanmar all the imperial ones, the
-	///     United Kingdom miles with metres and Celsius, the rest metric.
+	///     United Kingdom miles with meters and Celsius, the rest metric.
 	/// </summary>
 	public static UnitPreferences ForRegion(string? region)
 	{

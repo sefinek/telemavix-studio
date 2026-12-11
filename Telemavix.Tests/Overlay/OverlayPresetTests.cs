@@ -146,7 +146,7 @@ public sealed class OverlayPresetTests
 		Assert.IsTrue(gps.Elements.Single(e => e.Type == OverlayElementType.DeviceBattery).Visible);
 		foreach (OverlayElementType type in new[] { OverlayElementType.ProfileChart, OverlayElementType.TripStat })
 			Assert.IsFalse(gps.Elements.Single(e => e.Type == type).Visible, type + " is off, as in the default layout");
-		Assert.IsFalse(gps.Elements.Single(e => e.Type == OverlayElementType.ElapsedTimeText).Visible, "the time is a labelled trip stat, not the bare clock");
+		Assert.IsFalse(gps.Elements.Single(e => e.Type == OverlayElementType.ElapsedTimeText).Visible, "the time is a labeled trip stat, not the bare clock");
 		var battery = (DeviceBatteryElement)gps.Elements.Single(e => e.Type == OverlayElementType.DeviceBattery);
 		Assert.IsTrue(battery is { ShowIcon: true, ColorByCharge: true, ShowTemperature: true });
 		Assert.AreEqual(CoreStrings.Overlay_PhoneBattery, battery.Label);

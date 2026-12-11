@@ -3,9 +3,9 @@ using System.Threading.Channels;
 
 namespace Telemavix.Core;
 
-/// <param name="Cancelled">The render was cancelled; ffmpeg is dead and `ExitCode` and `StandardError` mean nothing.</param>
+/// <param name="Canceled">The render was canceled; ffmpeg is dead and `ExitCode` and `StandardError` mean nothing.</param>
 /// <param name="FramesWritten">Frames written to ffmpeg's input.</param>
-internal sealed record FrameFeedResult(bool Cancelled, int ExitCode, string StandardError, int FramesWritten);
+internal sealed record FrameFeedResult(bool Canceled, int ExitCode, string StandardError, int FramesWritten);
 
 /// <summary>
 ///     Feeds raw frames to a running ffmpeg's stdin and waits for it to end - what every render that draws its own frames has in
@@ -25,7 +25,7 @@ internal static class FfmpegFrameFeed
 		Stream stdin = ffmpeg.StandardInput.BaseStream;
 		Task<string> stderrTask = ffmpeg.StandardError.ReadToEndAsync(ct);
 
-		// stdin.Write can't be cancelled; killing ffmpeg breaks the pipe and unblocks it as an IOException (caught below).
+		// stdin.Write can't be canceled; killing ffmpeg breaks the pipe and unblocks it as an IOException (caught below).
 		using CancellationTokenRegistration killOnCancel = ct.Register(() => RenderJob.KillFfmpegIfRunning(ffmpeg));
 
 		var channel = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(prefetchFrames) { SingleReader = true, SingleWriter = true });
@@ -65,7 +65,7 @@ internal static class FfmpegFrameFeed
 		}
 		catch (OperationCanceledException)
 		{
-			// The cancelled check below decides whether to report it - the producer may also stop first and end the channel normally.
+			// The canceled check below decides whether to report it - the producer may also stop first and end the channel normally.
 		}
 		catch (IOException)
 		{
@@ -92,7 +92,7 @@ internal static class FfmpegFrameFeed
 		{
 			// killOnCancel already killed ffmpeg - closing stdin alone wouldn't stop it: the overlay's eof_action
 			// repeats the last frame against the rest of the main input (endless for a green screen). Not ct here,
-			// it's cancelled and this wait must finish.
+			// it's canceled and this wait must finish.
 			await ffmpeg.WaitForExitAsync(CancellationToken.None);
 			try
 			{

@@ -80,7 +80,7 @@ internal sealed class PlaybackClock
 		}
 	}
 
-	/// <summary>Never goes backwards, except when Rebase/RestartAudio put it somewhere on purpose.</summary>
+	/// <summary>Never goes backward, except when Rebase/RestartAudio put it somewhere on purpose.</summary>
 	public double Now
 	{
 		get

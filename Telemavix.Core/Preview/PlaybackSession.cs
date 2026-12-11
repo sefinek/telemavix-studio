@@ -479,7 +479,7 @@ internal sealed class PlaybackSession
 		}
 	}
 
-	/// <summary>True when every stretch's sound went out; false when `ct` was cancelled first (a stop, or a speed change).</summary>
+	/// <summary>True when every stretch's sound went out; false when `ct` was canceled first (a stop, or a speed change).</summary>
 	private async Task<bool> FeedAsync(IAudioSamples source, AudioOutput output, IEnumerable<PlaybackStretch> stretches, double rate,
 		CancellationToken ct)
 	{

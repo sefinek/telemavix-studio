@@ -156,9 +156,9 @@ public sealed class LevelMeter : Control
 		int holdSegment = _hold[i] > 0.02 ? Math.Min(Segments - 1, (int)(_hold[i] * Segments)) : -1;
 		for (int n = 0; n < Segments; n++)
 		{
-			double centre = (n + 0.5) / Segments;
-			bool red = centre >= redAt, yellow = centre >= yellowAt;
-			bool lit = _shown[i] >= centre - 0.5 / Segments + 0.0001;
+			double center = (n + 0.5) / Segments;
+			bool red = center >= redAt, yellow = center >= yellowAt;
+			bool lit = _shown[i] >= center - 0.5 / Segments + 0.0001;
 			IBrush brush = n == holdSegment && !lit ? HoldBrush : lit ? (red ? RedBrush : yellow ? YellowBrush : GreenBrush) : red ? RedDim : yellow ? YellowDim : GreenDim;
 			double y = top + height - (n + 1) * segment;
 			context.DrawRectangle(brush, null, new Rect(x, y + 0.75, width, Math.Max(1, segment - 1.5)), 1, 1);

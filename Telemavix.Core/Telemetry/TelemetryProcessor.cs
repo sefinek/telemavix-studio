@@ -43,7 +43,7 @@ public static class TelemetryProcessor
 	// stays consistent regardless of the camera's telemetry sampling rate.
 	internal const double SpeedWindowSeconds = 1.0;
 	private const double GForceTimeConstantSeconds = 0.3;
-	// A slope is measured over this much distance travelled, centered on the frame: GPS altitude wanders a few meters on its
+	// A slope is measured over this much distance traveled, centered on the frame: GPS altitude wanders a few meters on its
 	// own, so over a second or two of walking it read as a 10% climb on a flat bridge. Centered, it doesn't lag behind the road.
 	internal const double GradientWindowMeters = 100;
 	// Below this the receiver's own speed says the camera stands still - a step's position change is then the fix wandering,
@@ -174,9 +174,9 @@ public static class TelemetryProcessor
 
 	/// <summary>
 	///     Running distance per frame, advanced in steps of at least SpeedWindowSeconds - summing every
-	///     sample-to-sample hop at 60 Hz would add up GPS jitter into distance never travelled. The last frame
+	///     sample-to-sample hop at 60 Hz would add up GPS jitter into distance never traveled. The last frame
 	///     also gets the final partial step (up to a second of travel), so the total is complete. Nothing is added
-	///     across a gap between files (StartsAfterGap): what was travelled while the camera was off isn't in the video,
+	///     across a gap between files (StartsAfterGap): what was traveled while the camera was off isn't in the video,
 	///     nor for a step the receiver measured as standing still at both ends (StandstillKmh).
 	/// </summary>
 	private static double?[] ReceiverSpeeds(IReadOnlyList<TelemetryFrame> frames)
@@ -229,7 +229,7 @@ public static class TelemetryProcessor
 
 	/// <summary>
 	///     Percent climb over GradientWindowMeters centered on each frame (half behind, half ahead) - 0 where less than half of
-	///     that was travelled around it (a short clip, a long stop). Never across a gap between files.
+	///     that was traveled around it (a short clip, a long stop). Never across a gap between files.
 	/// </summary>
 	internal static double[] Gradients(IReadOnlyList<TelemetryFrame> frames, double[] distances)
 	{

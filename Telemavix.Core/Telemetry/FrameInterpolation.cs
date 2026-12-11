@@ -99,7 +99,7 @@ public static class FrameInterpolation
 
 	/// <summary>
 	///     The curve through four values evenly spaced in time (a Catmull-Rom spline) between the middle two: it passes through them
-	///     and its slope is carried over from one frame to the next. Where there is no neighbour the line is simply carried on.
+	///     and its slope is carried over from one frame to the next. Where there is no neighbor the line is simply carried on.
 	/// </summary>
 	private static double Curve(double? earlier, double before, double after, double? later, double fraction)
 	{

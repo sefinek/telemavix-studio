@@ -117,7 +117,7 @@ public partial class MainWindow
 		ToolTip.SetTip(MuteButton, _audioMuted ? Strings.Main_UnmuteM : Strings.Audio_Mute);
 	}
 
-	/// <summary>After the preview opens or closes - greyed out without an audio track or a playback device.</summary>
+	/// <summary>After the preview opens or closes - grayed out without an audio track or a playback device.</summary>
 	private void UpdateAudioPanel()
 	{
 		AudioPanel.IsEnabled = _previewPlayer.HasAudio;

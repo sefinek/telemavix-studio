@@ -4,10 +4,10 @@ namespace Telemavix.Core.Overlay;
 
 /// <summary>
 ///     A drawn route's paths, extended point by point instead of rebuilt every frame: the compass and map trails
-///     only grow while playing (a seek backwards resets them), so a frame costs a few path draws instead of one
+///     only grow while playing (a seek backward resets them), so a frame costs a few path draws instead of one
 ///     LineTo per point of the whole route. Kept in the caller's own space (meters, map pixels) and drawn through a
 ///     uniform-scale matrix, with the stroke width divided by that scale so it stays in canvas pixels.
-///     Travelled segments go into one path, or with ColorBySpeed one per SpeedColorScale bucket (drawn slow to
+///     Traveled segments go into one path, or with ColorBySpeed one per SpeedColorScale bucket (drawn slow to
 ///     fast, so the faster parts stay on top where the route crosses itself); a join across a cut is left out,
 ///     dashed or drawn straight on per RouteJoin.
 ///     Two things keep a long route (tens of thousands of points) cheap: every path is split into chunks with their
@@ -67,15 +67,15 @@ internal sealed class RouteGeometry : IDisposable
 				return;
 			}
 
-			AddTravelled(point, speedKmh);
+			AddTraveled(point, speedKmh);
 			return;
 		}
 
-		if (_skipped is { } last) AddTravelled(last.Point, last.SpeedKmh);
+		if (_skipped is { } last) AddTraveled(last.Point, last.SpeedKmh);
 
 		if (join == RouteJoin.Straight)
 		{
-			AddTravelled(point, speedKmh);
+			AddTraveled(point, speedKmh);
 			return;
 		}
 
@@ -91,7 +91,7 @@ internal sealed class RouteGeometry : IDisposable
 		Keep(point, speedKmh);
 	}
 
-	private void AddTravelled(SKPoint point, double speedKmh)
+	private void AddTraveled(SKPoint point, double speedKmh)
 	{
 		if (_buckets is null)
 		{
@@ -152,7 +152,7 @@ internal sealed class RouteGeometry : IDisposable
 
 		if (_dashed is null) return;
 
-		// White when colored by speed - nothing was travelled there at a known speed.
+		// White when colored by speed - nothing was traveled there at a known speed.
 		SKColor dashColor = _buckets is null ? color : SKColors.White;
 		dashed.Color = dashColor.WithAlpha((byte)(dashColor.Alpha * 0.85f));
 		dashed.StrokeWidth = width;

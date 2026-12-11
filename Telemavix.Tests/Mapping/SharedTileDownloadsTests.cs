@@ -6,7 +6,7 @@ namespace Telemavix.Tests.Mapping;
 public sealed class SharedTileDownloadsTests
 {
 	[TestMethod]
-	public async Task OneCancelledConsumerDoesNotCancelAnother_AllCancelledStopsTheDownload()
+	public async Task OneCanceledConsumerDoesNotCancelAnother_AllCanceledStopsTheDownload()
 	{
 		CancellationToken downloadToken = default;
 		int calls = 0;

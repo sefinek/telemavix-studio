@@ -21,7 +21,7 @@ public static class FfmpegPipeline
 
 	// The device AMF and Quick Sync encode on, their vendor's card (AMD, Intel). They take over the decoder's device when there
 	// is one, and fail on another vendor's: on a laptop with an NVIDIA card and an AMD integrated one, -hwaccel auto decoded on
-	// the NVIDIA and AMF refused it ("AMF failed to initialise on the given D3D11 device"). Decoding on the encoder's own
+	// the NVIDIA and AMF refused it ("AMF failed to initialize on the given D3D11 device"). Decoding on the encoder's own
 	// adapter, named here, works.
 	private const string EncoderDevice = "enc";
 

@@ -36,7 +36,7 @@ internal static class SpeedColorScale
 		return (int)Math.Round(Math.Clamp(fraction, 0, 1) * (Buckets - 1));
 	}
 
-	/// <summary>The color at a speed fraction between two neighbouring buckets (a plain blend: they are close), for lines that fade instead of stepping.</summary>
+	/// <summary>The color at a speed fraction between two neighboring buckets (a plain blend: they are close), for lines that fade instead of stepping.</summary>
 	public static SKColor At(SKColor slowColor, double fraction)
 	{
 		SKColor[] colors = Colors(slowColor);

@@ -130,7 +130,7 @@ public partial class ConfirmDialog : Window
 	///     Shows a modal single-button notice over `owner` - no Cancel/decision, just an acknowledgement.
 	///     If `onSecondary`/`onExtra` are given, one or two extra buttons appear next to the close button
 	///     (e.g. "Show in folder", "Compare files") - clicking either runs its action without closing the
-	///     dialog, so the caller can still read the rest of the message or click another action afterwards.
+	///     dialog, so the caller can still read the rest of the message or click another action afterward.
 	/// </summary>
 	public static Task ShowAsync(Window owner, string title, string message, string? closeText = null,
 		DialogKind kind = DialogKind.Info, string? windowTitle = null, string? secondaryText = null, Action? onSecondary = null,

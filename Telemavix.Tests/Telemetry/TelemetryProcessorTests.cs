@@ -86,9 +86,9 @@ public sealed class TelemetryProcessorTests
 	public void Summary_TotalDistance_IncludesTheLastPartialStep(double hz, double seconds)
 	{
 		List<DerivedFrame> derived = TelemetryProcessor.Process(Track(10, 30, hz, seconds), null);
-		double travelled = 10 * derived[^1].Raw.SampleTimeSeconds;
+		double traveled = 10 * derived[^1].Raw.SampleTimeSeconds;
 
-		Assert.AreEqual(travelled, TelemetryProcessor.Summarize(derived).TotalDistanceMeters, travelled * 0.001 + 0.01);
+		Assert.AreEqual(traveled, TelemetryProcessor.Summarize(derived).TotalDistanceMeters, traveled * 0.001 + 0.01);
 	}
 
 	[TestMethod]
@@ -136,7 +136,7 @@ public sealed class TelemetryProcessorTests
 	[TestMethod]
 	public void Gradient_IgnoresAltitudeWanderingOnTheFlat()
 	{
-		// A metre up and down every couple of seconds - what a GPS altitude does on its own.
+		// A meter up and down every couple of seconds - what a GPS altitude does on its own.
 		List<TelemetryFrame> frames = [.. Track(1.5, 0, 10, 120).Select(f => f with { AltitudeMeters = 200 + Math.Sin(f.SampleTimeSeconds * 3) })];
 
 		List<DerivedFrame> derived = TelemetryProcessor.Process(frames, null);

@@ -23,7 +23,7 @@ internal sealed class GpmfSeries
 	/// <summary>
 	///     The key's samples from every packet. A block's start is its STMP less `clockStart` (the sensors' clock at the video's
 	///     first frame), the packet's own start without either; its samples are as far apart as the next block's start says,
-	///     the packet's length shared out evenly where that doesn't (the last block, a missing or backwards clock).
+	///     the packet's length shared out evenly where that doesn't (the last block, a missing or backward clock).
 	/// </summary>
 	public static GpmfSeries Build(IReadOnlyList<GpmfPacket> packets, string key, double? clockStart)
 	{

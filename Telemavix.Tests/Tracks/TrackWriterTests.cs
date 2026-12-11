@@ -148,7 +148,8 @@ public sealed class TrackWriterTests
 	private static Track PhoneTrack()
 	{
 		var phone = new PhoneTelemetry(Satellites: 17, AccuracyMeters: 4, BearingDegrees: 123.5, PressureHectopascals: 1009.5, BatteryPercent: 71, BatteryTemperatureCelsius: 32.5,
-			IsCharging: true, AccelerationMetersPerSecondSquared: new Vector3(0.25, -9.5, 1.5), AngularVelocityRadiansPerSecond: new Vector3(0.5, 0.25, -0.125), LightLux: 850, CellSignalLevel: 3, CellSignalDbm: -95);
+			IsCharging: true, AccelerationMetersPerSecondSquared: new Vector3(0.25, -9.5, 1.5), AngularVelocityRadiansPerSecond: new Vector3(0.5, 0.25, -0.125), LightLux: 850, CellSignalLevel: 3, CellSignalDbm: -95,
+			Vehicle: new VehicleTelemetry(94, 53.35, -0.06, 110, 19, 3, Enumerable.Range(0, 13).Select(i => 4.1 + i * 0.001).ToArray()));
 		return new Track([new TrackPoint(Start, 52.2297, 21.0122, 110, 5, 18.5, 142, Phone: phone), new TrackPoint(Start.AddSeconds(1), 52.2298, 21.0123, 110, 5, 18.5, 143, Phone: phone)]);
 	}
 
@@ -167,6 +168,15 @@ public sealed class TrackWriterTests
 		Assert.AreEqual(850, phone.LightLux!.Value, 0.01);
 		Assert.AreEqual(3, phone.CellSignalLevel);
 		Assert.AreEqual(-95, phone.CellSignalDbm);
+		VehicleTelemetry vehicle = phone.Vehicle!;
+		Assert.AreEqual(94, vehicle.BatteryPercent!.Value);
+		Assert.AreEqual(53.35, vehicle.Voltage!.Value, 0.0001);
+		Assert.AreEqual(-0.06, vehicle.Current!.Value, 0.0001);
+		Assert.AreEqual(110, vehicle.SpeedRaw!.Value);
+		Assert.AreEqual(19, vehicle.Temperature!.Value);
+		Assert.AreEqual(3, vehicle.RideMode!.Value);
+		Assert.AreEqual(13, vehicle.GroupVoltages!.Length);
+		for (int i = 0; i < 13; i++) Assert.AreEqual(4.1 + i * 0.001, vehicle.GroupVoltages[i], 0.00001);
 	}
 
 	[TestMethod]

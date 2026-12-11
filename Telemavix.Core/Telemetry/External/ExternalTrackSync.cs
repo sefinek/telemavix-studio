@@ -108,7 +108,7 @@ public static class ExternalTrackSync
 
 	/// <summary>
 	///     Fisher's z of a correlation over `samples` pairs: the same correlation means more over a long overlap than over a short one, so a match that
-	///     only a third of the recording overlaps doesn't outrank one that all of it does. A ranking, not a probability (neighbouring bins aren't independent).
+	///     only a third of the recording overlaps doesn't outrank one that all of it does. A ranking, not a probability (neighboring bins aren't independent).
 	/// </summary>
 	private static double Significance(double correlation, double samples)
 	{

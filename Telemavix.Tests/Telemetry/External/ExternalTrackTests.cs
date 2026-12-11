@@ -10,7 +10,7 @@ public sealed class ExternalTrackTests
 {
 	private static readonly DateTime T0 = new(2026, 10, 21, 14, 20, 49, DateTimeKind.Utc);
 
-	/// <summary>A fix a second for `seconds`, moving north at `speedMs` (about 9e-6 degrees a metre).</summary>
+	/// <summary>A fix a second for `seconds`, moving north at `speedMs` (about 9e-6 degrees a meter).</summary>
 	private static IEnumerable<ExternalTrackPoint> Walk(DateTime start, int seconds, double speedMs, double fromLatitude = 53.1, double? reportedSpeed = null)
 	{
 		for (int s = 0; s < seconds; s++)

@@ -53,7 +53,7 @@ public sealed class QueueItem(QueueRequest request)
 
 /// <summary>
 ///     Renders waiting projects one after another - what the render queue window and `--project` with several projects run. A
-///     render that fails is noted and the queue goes on to the next; cancelling stops it and leaves the rest waiting. Items may
+///     render that fails is noted and the queue goes on to the next; canceling stops it and leaves the rest waiting. Items may
 ///     be added, removed and moved while it runs: it takes the next waiting one each time.
 /// </summary>
 public sealed class RenderQueue
@@ -156,7 +156,7 @@ public sealed class RenderQueue
 		return true;
 	}
 
-	/// <summary>Renders the waiting items in order until none is left (or `ct` cancels - the item rendering then is Cancelled, the rest still wait).</summary>
+	/// <summary>Renders the waiting items in order until none is left (or `ct` cancels - the item rendering then is Canceled, the rest still wait).</summary>
 	public async Task RunAsync(ExistingOutput existing, CancellationToken ct)
 	{
 		lock (_gate)

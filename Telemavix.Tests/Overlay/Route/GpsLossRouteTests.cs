@@ -106,9 +106,9 @@ public sealed class GpsLossRouteTests
 		using SKBitmap straight = Draw(RouteJoin.Straight), gap = Draw(RouteJoin.Gap), dashed = Draw(RouteJoin.Dashed);
 
 		Assert.AreEqual(60, Painted(straight, 20, 80), "a solid line over the loss");
-		Assert.AreEqual(0, Painted(gap, 20, 80), "nothing travelled, nothing drawn");
+		Assert.AreEqual(0, Painted(gap, 20, 80), "nothing traveled, nothing drawn");
 		int dashes = Painted(dashed, 20, 80);
 		Assert.IsTrue(dashes is > 10 and < 50, $"dashes, not all of it: {dashes}");
-		Assert.IsTrue(Painted(gap, 0, 15) > 0 && Painted(gap, 86, 95) > 0, "the travelled parts stay");
+		Assert.IsTrue(Painted(gap, 0, 15) > 0 && Painted(gap, 86, 95) > 0, "the traveled parts stay");
 	}
 }

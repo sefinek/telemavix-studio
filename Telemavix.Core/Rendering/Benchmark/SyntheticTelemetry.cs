@@ -275,7 +275,7 @@ internal static class SyntheticTelemetry
 		return (noise.NextDouble() - 0.5) * 0.06;
 	}
 
-	/// <summary>Potholes and a kerb: a few frames of a hard knock, up (y) or sideways.</summary>
+	/// <summary>Potholes and a curb: a few frames of a hard knock, up (y) or sideways.</summary>
 	private static double Jolt(double ride, out double sideways)
 	{
 		double third = FileStartSeconds(2);

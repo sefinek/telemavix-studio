@@ -28,7 +28,22 @@ public sealed record PhoneTelemetry(
 	double? LightLux = null,
 	int? CellSignalLevel = null,
 	int? CellSignalDbm = null,
-	BatteryCondition? BatteryHealth = null);
+	BatteryCondition? BatteryHealth = null,
+	VehicleTelemetry? Vehicle = null);
+
+/// <summary>
+///     What the vehicle the phone rides on reports about itself (a Segway scooter): charge in percent, pack voltage and current (negative while charging),
+///     <see cref="SpeedRaw" /> as the vehicle gives it (its unit is not known for sure), the vehicle's temperature in °C, its ride mode by number, and the voltages
+///     of the battery's cell groups.
+/// </summary>
+public sealed record VehicleTelemetry(
+	double? BatteryPercent = null,
+	double? Voltage = null,
+	double? Current = null,
+	double? SpeedRaw = null,
+	double? Temperature = null,
+	double? RideMode = null,
+	double[]? GroupVoltages = null);
 
 /// <summary>One fix: UTC time, position and whatever the device measured at that moment.</summary>
 public sealed record TrackPoint(

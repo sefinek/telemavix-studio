@@ -111,7 +111,7 @@ public static class GpxWriter
 	}
 
 	private static bool HasTelemetry(PhoneTelemetry? p) => p is not null &&
-	                                                       (p.AccuracyMeters is not null || p.BearingDegrees is not null || p.PressureHectopascals is not null || p.BatteryPercent is not null ||
+	                                                       (p.Vehicle is not null || p.AccuracyMeters is not null || p.BearingDegrees is not null || p.PressureHectopascals is not null || p.BatteryPercent is not null ||
 	                                                        p.BatteryTemperatureCelsius is not null || p.IsCharging is not null || p.AccelerationMetersPerSecondSquared is not null ||
 	                                                        p.AngularVelocityRadiansPerSecond is not null || p.LightLux is not null || p.CellSignalLevel is not null || p.CellSignalDbm is not null);
 
@@ -124,6 +124,18 @@ public static class GpxWriter
 		if (p.BatteryPercent is { } battery) writer.WriteElementString(TrackFields.Gpx.Prefix, TrackFields.Gpx.Battery, TrackFields.Gpx.Namespace, battery.ToString(CultureInfo.InvariantCulture));
 		Element(writer, TrackFields.Gpx.BatteryTemperature, p.BatteryTemperatureCelsius, "0.#");
 		if (p.IsCharging is { } charging) writer.WriteElementString(TrackFields.Gpx.Prefix, TrackFields.Gpx.Charging, TrackFields.Gpx.Namespace, charging ? "true" : "false");
+		if (p.Vehicle is { } vehicle)
+		{
+			Element(writer, TrackFields.Gpx.VehicleBattery, vehicle.BatteryPercent, "0.###");
+			Element(writer, TrackFields.Gpx.VehicleVoltage, vehicle.Voltage, "0.###");
+			Element(writer, TrackFields.Gpx.VehicleCurrent, vehicle.Current, "0.###");
+			Element(writer, TrackFields.Gpx.VehicleSpeedRaw, vehicle.SpeedRaw, "0.###");
+			Element(writer, TrackFields.Gpx.VehicleTemperature, vehicle.Temperature, "0.###");
+			Element(writer, TrackFields.Gpx.VehicleMode, vehicle.RideMode, "0.###");
+			if (vehicle.GroupVoltages is { Length: 13 } groups)
+				writer.WriteElementString(TrackFields.Gpx.Prefix, TrackFields.Gpx.GroupVoltages, TrackFields.Gpx.Namespace, string.Join(" ", groups.Select(v => Number(v, "0.000"))));
+		}
+
 		Vector(writer, TrackFields.Gpx.Acceleration, p.AccelerationMetersPerSecondSquared);
 		Vector(writer, TrackFields.Gpx.AngularVelocity, p.AngularVelocityRadiansPerSecond);
 		Element(writer, TrackFields.Gpx.Light, p.LightLux, "0.#");

@@ -33,7 +33,7 @@ public sealed class RenderQueueTests
 	private sealed class Fake
 	{
 		public List<RenderOptions> Rendered { get; } = [];
-		public Func<RenderOptions, CancellationToken, RenderResult>? Behaviour { get; set; }
+		public Func<RenderOptions, CancellationToken, RenderResult>? Behavior { get; set; }
 		public HashSet<string> ExistingOutputs { get; } = [];
 		public List<SettingsPreset> Presets { get; } = [];
 
@@ -44,7 +44,7 @@ public sealed class RenderQueueTests
 				{
 					Rendered.Add(options);
 					progress?.Report(new RenderStatus(RenderPhase.Rendering, "Frame 1", 50, 100, TimeSpan.Zero));
-					return Task.FromResult(Behaviour?.Invoke(options, ct) ?? new RenderResult(true, null, TimeSpan.FromSeconds(3)));
+					return Task.FromResult(Behavior?.Invoke(options, ct) ?? new RenderResult(true, null, TimeSpan.FromSeconds(3)));
 				},
 				_ => new ProjectRender.Timeline(30, 3000),
 				() => new OverlaySettings(),
@@ -74,7 +74,7 @@ public sealed class RenderQueueTests
 	[TestMethod]
 	public async Task AFailedRenderIsNotedAndTheQueueGoesOn()
 	{
-		var fake = new Fake { Behaviour = (o, _) => o.OutputPath.EndsWith("a.mp4") ? new RenderResult(false, "disk full", TimeSpan.Zero) : new RenderResult(true, null, TimeSpan.Zero) };
+		var fake = new Fake { Behavior = (o, _) => o.OutputPath.EndsWith("a.mp4") ? new RenderResult(false, "disk full", TimeSpan.Zero) : new RenderResult(true, null, TimeSpan.Zero) };
 		RenderQueue queue = fake.Queue();
 		QueueItem a = queue.Add(new QueueRequest(Project("a", output: "a.mp4")));
 		QueueItem b = queue.Add(new QueueRequest(Project("b", output: "b.mp4")));
@@ -89,7 +89,7 @@ public sealed class RenderQueueTests
 	[TestMethod]
 	public async Task ARenderThatThrowsFailsOnlyItsOwnItem()
 	{
-		var fake = new Fake { Behaviour = (o, _) => o.OutputPath.EndsWith("a.mp4") ? throw new InvalidOperationException("boom") : new RenderResult(true, null, TimeSpan.Zero) };
+		var fake = new Fake { Behavior = (o, _) => o.OutputPath.EndsWith("a.mp4") ? throw new InvalidOperationException("boom") : new RenderResult(true, null, TimeSpan.Zero) };
 		RenderQueue queue = fake.Queue();
 		QueueItem a = queue.Add(new QueueRequest(Project("a", output: "a.mp4")));
 		QueueItem b = queue.Add(new QueueRequest(Project("b", output: "b.mp4")));
@@ -102,15 +102,15 @@ public sealed class RenderQueueTests
 	}
 
 	[TestMethod]
-	public async Task CancellingStopsTheQueueAndLeavesTheRestWaiting()
+	public async Task CancelingStopsTheQueueAndLeavesTheRestWaiting()
 	{
 		using var cts = new CancellationTokenSource();
 		var fake = new Fake
 		{
-			Behaviour = (_, _) =>
+			Behavior = (_, _) =>
 			{
 				cts.Cancel();
-				return new RenderResult(false, "Cancelled by user", TimeSpan.Zero);
+				return new RenderResult(false, "Canceled by user", TimeSpan.Zero);
 			}
 		};
 		RenderQueue queue = fake.Queue();
@@ -284,7 +284,7 @@ public sealed class RenderQueueTests
 		var fake = new Fake();
 		RenderQueue queue = fake.Queue();
 		string late = Project("late", output: "late.mp4");
-		fake.Behaviour = (_, _) =>
+		fake.Behavior = (_, _) =>
 		{
 			if (fake.Rendered.Count == 1) queue.Add(new QueueRequest(late));
 			return new RenderResult(true, null, TimeSpan.Zero);
@@ -315,7 +315,7 @@ public sealed class RenderQueueTests
 		RenderQueue queue = fake.Queue();
 		QueueItem item = queue.Add(new QueueRequest(Project("a", output: "a.mp4")));
 		bool removedWhileRunning = true;
-		fake.Behaviour = (_, _) =>
+		fake.Behavior = (_, _) =>
 		{
 			removedWhileRunning = queue.Remove(item);
 			return new RenderResult(true, null, TimeSpan.Zero);
@@ -349,7 +349,7 @@ public sealed class RenderQueueTests
 		RenderQueue queue = fake.Queue();
 		queue.Add(new QueueRequest(Project("a", output: "a.mp4")));
 		Task? second = null;
-		fake.Behaviour = (_, _) =>
+		fake.Behavior = (_, _) =>
 		{
 			second = queue.RunAsync(ExistingOutput.Skip, CancellationToken.None);
 			return new RenderResult(true, null, TimeSpan.Zero);

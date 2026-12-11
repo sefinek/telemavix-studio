@@ -274,7 +274,7 @@ public static class RenderJob
 						}
 					}, ct);
 
-				if (feed.Cancelled) return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
+				if (feed.Canceled) return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
 
 				if (feed.ExitCode != 0)
 				{
@@ -302,7 +302,7 @@ public static class RenderJob
 			finally
 			{
 				KillFfmpegIfRunning(ffmpeg);
-				// A cancelled or failed render leaves an MP4 without its moov box - unplayable, and easy to
+				// A canceled or failed render leaves an MP4 without its moov box - unplayable, and easy to
 				// mistake for a finished file next to the source.
 				if (!succeeded && outputIsOurs) DeleteIncompleteOutput(ffmpeg, options.OutputPath);
 			}

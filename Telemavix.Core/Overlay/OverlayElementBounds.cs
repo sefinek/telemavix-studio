@@ -40,7 +40,7 @@ public static class OverlayElementBounds
 	public const float WatermarkSubtitleFontSize = 30f;
 	// From the subtitle's baseline (the watermark's Y) up to the title's.
 	public const float WatermarkLineGap = 46f;
-	// From the subtitle's baseline down to the licence note's.
+	// From the subtitle's baseline down to the license note's.
 	public const float WatermarkNoticeGap = 36f;
 	public static string WatermarkTitle => CoreStrings.Overlay_Watermark;
 	public static string WatermarkNotice => CoreStrings.Overlay_WatermarkNotice;

@@ -164,7 +164,7 @@ public static class TelemetryExtraction
 	///     on, or started indoors) otherwise keeps the (0,0) no-fix-yet sentinel (TelemetryFrame.HasGpsFix) for that whole leading
 	///     run - and TelemetryProcessor would then take Null Island as the route origin, add the (0,0) to
 	///     first-fix hop to the cumulative distance, and hand the map/route-intro a bounding box spanning
-	///     half the globe. Holding the first real fix backwards instead is the same "hold, don't snap to
+	///     half the globe. Holding the first real fix backward instead is the same "hold, don't snap to
 	///     (0,0)" policy the camera format applies going forward. HasGpsFix stays false on those frames, so
 	///     FindGpsLossRanges still reports them. No-op for a recording with no fix at all - false then.
 	/// </summary>

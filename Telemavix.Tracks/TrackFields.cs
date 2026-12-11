@@ -27,6 +27,13 @@ public static class TrackFields
 		public const string Bearing = "bearing";
 		public const string CellLevel = "cell_level";
 		public const string CellDbm = "cell_dbm";
+		public const string VehicleBattery = "vehicle_battery";
+		public const string VehicleVoltage = "vehicle_voltage";
+		public const string VehicleCurrent = "vehicle_current";
+		public const string VehicleSpeedRaw = "vehicle_speed_raw";
+		public const string VehicleTemperature = "vehicle_temp";
+		public const string VehicleMode = "vehicle_mode";
+		public const string GroupVoltages = "vehicle_group_volts";
 
 		/// <summary>Milliseconds to add to a record's or a timer event's whole-second timestamp (-500 to 500).</summary>
 		public const string TimeOffsetMilliseconds = "time_offset_ms";
@@ -52,6 +59,13 @@ public static class TrackFields
 		public const string Light = "light";
 		public const string CellLevel = "cellLevel";
 		public const string CellDbm = "cellDbm";
+		public const string VehicleBattery = "vehicleBattery";
+		public const string VehicleVoltage = "vehicleVoltage";
+		public const string VehicleCurrent = "vehicleCurrent";
+		public const string VehicleSpeedRaw = "vehicleSpeedRaw";
+		public const string VehicleTemperature = "vehicleTemp";
+		public const string VehicleMode = "vehicleMode";
+		public const string GroupVoltages = "vehicleGroupVolts";
 
 		/// <summary>In metadata's extensions: the TrackTimeSource by name.</summary>
 		public const string TimeSource = "timeSource";

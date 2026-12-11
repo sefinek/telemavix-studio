@@ -77,7 +77,7 @@ internal sealed class FlightEventTracker
 	}
 
 	/// <summary>
-	///     The first home record's return-to-home altitude (u16 at 22, metres) and altitude limit (float at 37, metres), announced once
+	///     The first home record's return-to-home altitude (u16 at 22, meters) and altitude limit (float at 37, meters), announced once
 	///     at the start like the app does.
 	/// </summary>
 	public void OnHome(byte[] c, double seconds)

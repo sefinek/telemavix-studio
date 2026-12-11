@@ -76,7 +76,7 @@ public readonly record struct OverlayAvailability(
 
 /// <summary>
 ///     Which telemetry a given widget type actually needs to show something other than "--"/0/a
-///     placeholder - e.g. the GUI greys out a widget's checkbox instead of letting someone enable it
+///     placeholder - e.g. the GUI grays out a widget's checkbox instead of letting someone enable it
 ///     for a file that can never make it show real data (a recording with no GPS fix at all, or one
 ///     whose djmd stream never decoded a GPS timestamp).
 /// </summary>

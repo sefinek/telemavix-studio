@@ -96,7 +96,7 @@ public sealed class DjiMetaTelemetryParserTests
 	}
 
 	[TestMethod]
-	public void Parse_DegreesLabelledAsRadians_AreNotAPlace()
+	public void Parse_DegreesLabeledAsRadians_AreNotAPlace()
 	{
 		TelemetryExtractionResult result = DjiMetaTelemetryParser.Parse(DjmdSample.Stream(
 			new DjmdSample { Lat = 50.1, Lon = 19.9 },

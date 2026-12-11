@@ -11,7 +11,7 @@ public enum CheckLevel
 /// <summary>
 ///     The settings a camera is recommended to record with, and how each setting of a real file is judged against them. Only a hint
 ///     shown next to the recording's details - nothing is blocked. Good is what is recommended; Warning is workable but loses
-///     something (a lower resolution or frame rate, 8-bit colour, a lower bitrate); Bad is far enough from it to cost visible quality.
+///     something (a lower resolution or frame rate, 8-bit color, a lower bitrate); Bad is far enough from it to cost visible quality.
 ///     Fps is the preferred frame rate (50: no flicker under 50 Hz mains lighting), AlternativeFps is accepted as well (59.94).
 /// </summary>
 public sealed record RecommendedRecording(
@@ -56,7 +56,7 @@ public sealed record RecommendedRecording(
 	}
 
 	/// <summary>
-	///     HEVC with 10-bit colour is recommended (TenBitRecommended; where a camera can't record 10-bit at the recommended frame rate
+	///     HEVC with 10-bit color is recommended (TenBitRecommended; where a camera can't record 10-bit at the recommended frame rate
 	///     8-bit HEVC is as good); otherwise 8-bit HEVC and H.264 work, and anything else isn't what these cameras write.
 	/// </summary>
 	public CheckLevel Codec(string codecName, string pixelFormat)
@@ -69,7 +69,7 @@ public sealed record RecommendedRecording(
 
 	/// <summary>
 	///     Rec.709 primaries, transfer and matrix, limited range (full range too where the camera writes it - FullRangeColor). Other
-	///     or missing tags are a warning, not worse: they only change how a player guesses the colours. A camera that never writes the tags
+	///     or missing tags are a warning, not worse: they only change how a player guesses the colors. A camera that never writes the tags
 	///     (a drone's MP4: UntaggedColorAccepted) is right with none at all, as long as the range is limited.
 	/// </summary>
 	public CheckLevel Color(string? primaries, string? transfer, string? colorSpace, string? range)

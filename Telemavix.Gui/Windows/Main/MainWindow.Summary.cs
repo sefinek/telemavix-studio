@@ -347,7 +347,7 @@ public partial class MainWindow
 			art: DialogArt.NoGps);
 	}
 
-	/// <summary>The colour tags as one line - "no tags (tv)" for a file with none (a drone's MP4), "?" for a missing one among the others.</summary>
+	/// <summary>The color tags as one line - "no tags (tv)" for a file with none (a drone's MP4), "?" for a missing one among the others.</summary>
 	private static string ColorText(VideoInfo video)
 	{
 		string range = video.ColorRange ?? "?";

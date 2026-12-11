@@ -17,7 +17,7 @@ public sealed partial class OverlayRenderer
 	private const float ProfileInset = 14f;
 	private const float ProfilePlotWidth = OverlayElementBounds.ChartWidth - ProfileInset * 2;
 	private const float ProfilePlotHeight = OverlayElementBounds.ChartHeight - ProfileInset * 2;
-	// A flat ride would otherwise stretch a metre of GPS wobble over the chart's full height.
+	// A flat ride would otherwise stretch a meter of GPS wobble over the chart's full height.
 	private const double ProfileMinElevationSpanMeters = 20;
 	// AutoHeight: the change in the series (m, or km/h for the speed) that fills the whole panel, and the lowest the panel goes.
 	private const double ProfileFullSpan = 60;

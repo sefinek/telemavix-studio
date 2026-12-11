@@ -31,7 +31,7 @@ public sealed class SpeedCorrectionPreviewTests
 	}
 
 	[TestMethod]
-	public async Task CancelledCorrection_DoesNotChangeSpeed()
+	public async Task CanceledCorrection_DoesNotChangeSpeed()
 	{
 		DerivedFrame[] frames = [Frame(0, 40), Frame(1, 40)];
 		using OverlayCompositor compositor = CreateCompositor(frames);

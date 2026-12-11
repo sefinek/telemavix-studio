@@ -140,6 +140,13 @@ public static class GpxReader
 
 		if (time is not { } at) return null;
 
+		var vehicle = new VehicleTelemetry(
+			Reading(readings, TrackFields.Gpx.VehicleBattery),
+			Reading(readings, TrackFields.Gpx.VehicleVoltage),
+			Reading(readings, TrackFields.Gpx.VehicleCurrent),
+			Reading(readings, TrackFields.Gpx.VehicleSpeedRaw),
+			Reading(readings, TrackFields.Gpx.VehicleTemperature),
+			Reading(readings, TrackFields.Gpx.VehicleMode), ReadGroupVoltages(readings));
 		var phone = new PhoneReading(
 			Reading(readings, TrackFields.Gpx.Accuracy) is >= 0 and var accuracy ? accuracy : null,
 			Reading(readings, TrackFields.Gpx.Bearing) is >= 0 and <= 360 and var bearing ? bearing : null,
@@ -151,8 +158,17 @@ public static class GpxReader
 			Reading(readings, TrackFields.Gpx.Light) is >= 0 and var light ? light : null,
 			PhoneReading.CellBarsOf(Reading(readings, TrackFields.Gpx.CellLevel)),
 			Reading(readings, TrackFields.Gpx.CellDbm) is <= 0 and >= -140 and var dbm ? (int)dbm : null,
-			satellites);
+			satellites, vehicle == new VehicleTelemetry() ? null : vehicle);
 		return new ExternalTrackPoint(at, lat, lon, elevation, TemperatureCelsius: temperature, Satellites: satellites, HeartRateBpm: heartRate, Phone: phone.IsEmpty ? null : phone);
+	}
+
+	private static double[]? ReadGroupVoltages(Dictionary<string, string> readings)
+	{
+		if (!readings.TryGetValue(TrackFields.Gpx.GroupVoltages, out string? text) || text.Split(' ') is not { Length: 13 } parts) return null;
+		var result = new double[13];
+		for (int i = 0; i < result.Length; i++)
+			if (!double.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out result[i]) || !double.IsFinite(result[i])) return null;
+		return result;
 	}
 
 	private static double? Reading(Dictionary<string, string> readings, string name)

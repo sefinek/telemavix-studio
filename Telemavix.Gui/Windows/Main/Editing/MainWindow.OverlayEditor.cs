@@ -183,7 +183,7 @@ public partial class MainWindow
 
 		return;
 
-		// Greys out a widget this file's telemetry can never fill in - e.g. Map/Compass/Elevation with
+		// Grays out a widget this file's telemetry can never fill in - e.g. Map/Compass/Elevation with
 		// no GPS fix at all, Date&time with no GPS timestamp - instead of leaving it draggable onto the
 		// canvas as a widget that would just render "--"/0/a placeholder.
 		void SetWidgetAvailability(Border listItem, OverlayElementType type, bool presetEditable)

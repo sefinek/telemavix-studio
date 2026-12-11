@@ -372,9 +372,9 @@ public sealed partial class OverlayRenderer : IDisposable
 
 	/// <summary>
 	///     Draws straight into `destination` (BGRA, at least FrameBufferSize bytes) instead of a fresh bitmap copied out
-	///     afterwards, so RenderJob can recycle a few buffers for the whole render.
+	///     afterward, so RenderJob can recycle a few buffers for the whole render.
 	///     Always drawn premultiplied: Skia has fast raster paths only for a premultiplied target. `premultiplied: false`
-	///     (what ffmpeg's bgra input expects) converts afterwards, which is cheap as nearly every pixel is transparent or opaque.
+	///     (what ffmpeg's bgra input expects) converts afterward, which is cheap as nearly every pixel is transparent or opaque.
 	/// </summary>
 	public void RenderInto(DerivedFrame frame, byte[] destination, int? outputWidth = null, int? outputHeight = null,
 		bool premultiplied = false)
@@ -406,7 +406,7 @@ public sealed partial class OverlayRenderer : IDisposable
 
 	/// <summary>
 	///     Draws the overlay straight onto an opaque BGRA frame (width * 4 bytes a row) - the preview's video - rather
-	///     than into a transparent buffer blended over it afterwards: the same pixels (source-over is associative),
+	///     than into a transparent buffer blended over it afterward: the same pixels (source-over is associative),
 	///     without clearing and blending a whole frame's worth of mostly transparent overlay.
 	/// </summary>
 	public void RenderOnto(DerivedFrame frame, byte[] bgra, int width, int height)
@@ -1118,7 +1118,7 @@ public sealed partial class OverlayRenderer : IDisposable
 	/// <summary>
 	///     A single EMA-smoothed value driven by SampleTimeSeconds instead of wall-clock time, used by
 	///     GetMapZoomFactor (map crop), which needs this shape: smooth toward a per-frame target normally, but snap straight to it when time
-	///     goes backwards or jumps forward by more than resetGapSeconds, since that means a scrub/seek
+	///     goes backward or jumps forward by more than resetGapSeconds, since that means a scrub/seek
 	///     landed on a new position, not a continuous run of frames to smooth across. The same time again (a paused
 	///     frame drawn anew) keeps the value, so it doesn't jump to the target.
 	/// </summary>

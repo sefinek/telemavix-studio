@@ -18,7 +18,7 @@ public static class RotorSpin
 	// A rotor's share of the rate gained or lost per degree of lift (pitch and roll, in degrees), and the most it can be.
 	private const double TiltPerDegree = 0.012;
 	private const double MaxTiltShare = 0.4;
-	// A climb of FullClimbMs metres a second adds (a descent takes away) this share to all four.
+	// A climb of FullClimbMs meters a second adds (a descent takes away) this share to all four.
 	private const double ClimbShare = 0.25;
 	private const double FullClimbMs = 3;
 

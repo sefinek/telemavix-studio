@@ -53,7 +53,7 @@ public partial class MainWindow : Window
 	// OnWidgetGearHoverButtonClick).
 	private string? _editingElementId;
 
-	// Everything available (nothing greyed out) until a file's actually been read - RefreshWidgetList only
+	// Everything available (nothing grayed out) until a file's actually been read - RefreshWidgetList only
 	// starts using it once _summary is set, so the default only matters for that brief gap.
 	private OverlayAvailability _availability = new(true, true, true);
 	private string? _hoveredElementId;

@@ -23,7 +23,7 @@ namespace Telemavix.Gui;
 
 /// <summary>
 ///     First run, and again from Settings: what's worth setting up before the first render. Saves straight to settings.json
-///     (nothing else holds these values), so whoever opens it reads the settings again afterwards.
+///     (nothing else holds these values), so whoever opens it reads the settings again afterward.
 /// </summary>
 public partial class WelcomeWindow : Window
 {

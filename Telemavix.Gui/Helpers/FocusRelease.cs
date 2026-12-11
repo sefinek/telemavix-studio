@@ -10,7 +10,7 @@ namespace Telemavix.Gui;
 /// <summary>
 ///     A click on something that can't take the keyboard focus itself (empty space, a card, the preview, a label) clears
 ///     the focus - Avalonia leaves it in the last TextBox, whose caret keeps blinking and which keeps the shortcuts that
-///     step aside for a focused TextBox switched off. Tunnelling, so a handler of that click can still focus something.
+///     step aside for a focused TextBox switched off. Tunneling, so a handler of that click can still focus something.
 /// </summary>
 internal static class FocusRelease
 {

@@ -22,7 +22,7 @@ public sealed partial class OverlayRenderer
 	private const int RouteIntroMapZoomAuto = 18;
 	private const double RouteIntroMaxUpscale = 2;
 
-	// How long the crossfade into the normal HUD widgets takes, counted backwards from
+	// How long the crossfade into the normal HUD widgets takes, counted backward from
 	// RouteIntro.DurationSeconds (not appended after it) - so the setting still means "the card is
 	// fully gone by this time", just with a soft cut instead of an instant one. Short enough that it
 	// reads as a transition, not its own separate beat.

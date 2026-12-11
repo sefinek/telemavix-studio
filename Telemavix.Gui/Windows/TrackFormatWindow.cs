@@ -61,8 +61,8 @@ internal sealed class TrackFormatWindow : Window
 						new TextBlock { Text = Strings.TrackFormat_Message, TextWrapping = TextWrapping.Wrap, Foreground = Palette.TextMuted }
 					}
 				},
-				Labelled(Strings.TrackFormat_Resolution, _size),
-				Labelled(Strings.TrackFormat_Fps, _fps),
+				Labeled(Strings.TrackFormat_Resolution, _size),
+				Labeled(Strings.TrackFormat_Fps, _fps),
 				new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { cancel, choose } }
 			}
 		};
@@ -73,7 +73,7 @@ internal sealed class TrackFormatWindow : Window
 		return string.Format(width == height ? Strings.TrackFormat_Square : width < height ? Strings.TrackFormat_Vertical : "{0} x {1}", width, height);
 	}
 
-	private static StackPanel Labelled(string label, Control control)
+	private static StackPanel Labeled(string label, Control control)
 	{
 		return new StackPanel { Spacing = 4, Children = { new TextBlock { Text = label, Foreground = Palette.TextMuted }, control } };
 	}

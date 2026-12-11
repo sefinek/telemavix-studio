@@ -9,7 +9,7 @@ namespace Telemavix.Core.Overlay;
 /// </summary>
 public enum RouteJoin
 {
-	/// <summary>The route stops at the cut and starts again after it - no line that wasn't travelled.</summary>
+	/// <summary>The route stops at the cut and starts again after it - no line that wasn't traveled.</summary>
 	Gap,
 
 	/// <summary>A dashed line across the cut - visibly skipped, still connected.</summary>

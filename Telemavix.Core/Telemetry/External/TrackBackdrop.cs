@@ -149,7 +149,7 @@ public sealed class TrackBackdrop : IDisposable
 		_trail = TrailPaths(_trailPoints.Length, null);
 	}
 
-	/// <summary>A moving average over the neighbouring points of a stretch, so GPS speed noise doesn't flip the line between colors every few points.</summary>
+	/// <summary>A moving average over the neighboring points of a stretch, so GPS speed noise doesn't flip the line between colors every few points.</summary>
 	private static double[] SmoothedSpeeds(List<double> speeds, List<bool> breaks)
 	{
 		const int Radius = 3;
@@ -536,7 +536,7 @@ public sealed class TrackBackdrop : IDisposable
 		canvas.Scale(scale);
 		canvas.Translate(-window.Left, -window.Top);
 
-		// A part is drawn opaque into a layer and made translucent as a whole: round caps of neighbouring stretches overlap,
+		// A part is drawn opaque into a layer and made translucent as a whole: round caps of neighboring stretches overlap,
 		// and translucent strokes would add up there into dots along the line.
 		bool layered = lineAlpha < 255;
 		if (layered)

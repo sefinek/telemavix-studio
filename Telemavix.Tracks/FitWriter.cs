@@ -69,6 +69,17 @@ public static class FitWriter
 		TimeOffsetField
 	];
 
+	private static readonly DevField[] VehicleFields =
+	[
+		new(17, TrackFields.Fit.VehicleBattery, "%", Float32, 4),
+		new(18, TrackFields.Fit.VehicleVoltage, "V", Float32, 4),
+		new(19, TrackFields.Fit.VehicleCurrent, "A", Float32, 4),
+		new(20, TrackFields.Fit.VehicleSpeedRaw, "", Float32, 4),
+		new(21, TrackFields.Fit.VehicleTemperature, "C", Float32, 4),
+		new(22, TrackFields.Fit.VehicleMode, "", Float32, 4),
+		new(23, TrackFields.Fit.GroupVoltages, "V", Float32, 52)
+	];
+
 	private static readonly DevField TimeSourceField = new(16, TrackFields.Fit.TimeSource, "", UInt8, 1);
 
 	public static void Write(Track track, Stream stream, TrackProducer? producer = null)
@@ -109,9 +120,11 @@ public static class FitWriter
 			w.Byte(SubSportGeneric);
 		});
 
-		WriteDeveloperDescriptions(body, producer);
+		bool hasVehicle = timeline.Any(entry => entry.Phone?.Vehicle is not null);
+		DevField[] recordFields = hasVehicle ? [.. DevFields, .. VehicleFields] : DevFields;
+		WriteDeveloperDescriptions(body, producer, recordFields);
 		Define(body, EventLocal, EventMessage, [TimeOffsetField], (253, 4, UInt32Type), (3, 4, UInt32Type), (0, 1, EnumType), (1, 1, EnumType), (4, 1, UInt8));
-		Define(body, RecordLocal, RecordMessage, DevFields, (253, 4, UInt32Type), (0, 4, SInt32), (1, 4, SInt32), (5, 4, UInt32Type), (73, 4, UInt32Type), (78, 4, UInt32Type), (13, 1, SInt8), (3, 1, UInt8), (31, 1, UInt8));
+		Define(body, RecordLocal, RecordMessage, recordFields, (253, 4, UInt32Type), (0, 4, SInt32), (1, 4, SInt32), (5, 4, UInt32Type), (73, 4, UInt32Type), (78, 4, UInt32Type), (13, 1, SInt8), (3, 1, UInt8), (31, 1, UInt8));
 		Define(body, DeviceInfoLocal, DeviceInfoMessage, null, (253, 4, UInt32Type), (3, 4, UInt32Z), (2, 2, UInt16Type), (4, 2, UInt16Type), (5, 2, UInt16Type), (0, 1, UInt8), (32, 1, UInt8), (25, 1, EnumType));
 		if (device is null && system is null) WriteDeviceInfo(body, first, null, producer.FitVersion, serial);
 		else
@@ -146,7 +159,7 @@ public static class FitWriter
 		foreach (Entry entry in timeline)
 		{
 			while (nextEvent < events.Count && events[nextEvent].Utc <= entry.Utc) WriteEvent(body, events[nextEvent++]);
-			WriteRecord(body, entry);
+			WriteRecord(body, entry, hasVehicle);
 
 			if (entry.Phone?.BatteryPercent is { } battery && (lastBattery != battery || entry.Utc - lastDeviceInfo >= DeviceInfoInterval))
 			{
@@ -198,10 +211,11 @@ public static class FitWriter
 		});
 	}
 
-	private static void WriteRecord(MemoryStream body, Entry entry)
+	private static void WriteRecord(MemoryStream body, Entry entry, bool hasVehicle)
 	{
-		Data(body, RecordLocal, entry, static (w, entry) =>
+		Data(body, RecordLocal, (entry, hasVehicle), static (w, args) =>
 		{
+			(Entry entry, bool hasVehicle) = args;
 			TrackPoint? p = entry.Point;
 			PhoneTelemetry? phone = entry.Phone;
 
@@ -232,6 +246,15 @@ public static class FitWriter
 			w.Byte(phone?.CellSignalLevel is { } cellLevel ? (byte)Math.Clamp(cellLevel, 0, 254) : byte.MaxValue);
 			w.Byte(phone?.CellSignalDbm is { } cellDbm ? (byte)(sbyte)Math.Clamp(cellDbm, -126, 0) : (byte)0x7F);
 			w.S16(MillisecondOffset(entry.Utc));
+			if (!hasVehicle) return;
+			VehicleTelemetry? vehicle = phone?.Vehicle;
+			w.F32(vehicle?.BatteryPercent);
+			w.F32(vehicle?.Voltage);
+			w.F32(vehicle?.Current);
+			w.F32(vehicle?.SpeedRaw);
+			w.F32(vehicle?.Temperature);
+			w.F32(vehicle?.RideMode);
+			for (int i = 0; i < 13; i++) w.F32(vehicle?.GroupVoltages is { Length: 13 } groups ? groups[i] : null);
 		});
 	}
 
@@ -259,7 +282,7 @@ public static class FitWriter
 		});
 	}
 
-	private static void WriteDeveloperDescriptions(MemoryStream body, TrackProducer producer)
+	private static void WriteDeveloperDescriptions(MemoryStream body, TrackProducer producer, DevField[] recordFields)
 	{
 		Define(body, DeveloperIdLocal, DeveloperDataIdMessage, null, (1, 16, ByteArray), (2, 2, UInt16Type), (4, 4, UInt32Type), (3, 1, UInt8));
 		Data(body, DeveloperIdLocal, w =>
@@ -271,7 +294,7 @@ public static class FitWriter
 		});
 
 		Define(body, FieldDescriptionLocal, FieldDescriptionMessage, null, (0, 1, UInt8), (1, 1, UInt8), (2, 1, UInt8), (3, 32, StringType), (8, 16, StringType));
-		foreach (DevField field in (DevField[])[.. DevFields, TimeSourceField])
+		foreach (DevField field in (DevField[])[.. recordFields, TimeSourceField])
 		{
 			Data(body, FieldDescriptionLocal, w =>
 			{
@@ -384,7 +407,7 @@ public static class FitWriter
 			(15, 1, UInt8), (16, 1, UInt8), (112, 4, UInt32Type), (113, 4, UInt32Type), (114, 4, UInt32Type), (50, 1, SInt8), (51, 1, SInt8));
 		Data(body, LapLocal, w =>
 		{
-			WriteTimes(w, s, first, last, includeEnd: true);
+			WriteTimes(w, s, first, last, true);
 			WriteBox(w, s.Area);
 			w.U32(ScaledU32(s.AverageSpeed * 1000));
 			w.U32(ScaledU32(s.MaxSpeed * 1000));
@@ -407,7 +430,7 @@ public static class FitWriter
 			(16, 1, UInt8), (17, 1, UInt8), (126, 4, UInt32Type), (127, 4, UInt32Type), (128, 4, UInt32Type), (57, 1, SInt8), (58, 1, SInt8));
 		Data(body, SessionLocal, w =>
 		{
-			WriteTimes(w, s, first, last, includeEnd: false);
+			WriteTimes(w, s, first, last, false);
 			WriteBox(w, s.Area);
 			w.Text(s.Name ?? "", SportNameSize);
 			w.U32(ScaledU32(s.AverageSpeed * 1000));

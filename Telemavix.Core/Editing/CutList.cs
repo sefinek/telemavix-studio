@@ -52,7 +52,7 @@ public static class CutList
 
 	/// <summary>
 	///     The normalized list with its index-th cut replaced by one with new edges (dragged on the timeline) - an edge
-	///     dragged past the other one swaps them, a cut shrunk to nothing is removed, one dragged over its neighbours
+	///     dragged past the other one swaps them, a cut shrunk to nothing is removed, one dragged over its neighbors
 	///     merges with them.
 	/// </summary>
 	public static List<FrameRange> Resize(IEnumerable<FrameRange> cuts, int index, long start, long end, long totalFrames)

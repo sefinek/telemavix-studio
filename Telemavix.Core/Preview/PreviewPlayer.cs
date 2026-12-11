@@ -708,9 +708,9 @@ public sealed class PreviewPlayer : IDisposable
 	/// <summary>
 	///     Map tiles are fetched one mosaic at a time, never two servers' downloads interleaved: a call queues the mosaics it
 	///     names, and the one loop running (UI thread) takes the route overview's first - it opens the video - then the Map
-	///     widget's. A mosaic asked for again while it's being fetched has that fetch cancelled and goes back in the queue
+	///     widget's. A mosaic asked for again while it's being fetched has that fetch canceled and goes back in the queue
 	///     (the zoom box fires per click, with no debounce); the Apply methods' key check covers whatever is already past
-	///     cancelling. Reported as one download (MapDownloadProgress) until the queue is empty.
+	///     canceling. Reported as one download (MapDownloadProgress) until the queue is empty.
 	/// </summary>
 	private async void StartMosaics(OpenRecording recording, bool intro, bool map)
 	{

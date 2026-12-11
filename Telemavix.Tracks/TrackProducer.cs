@@ -16,7 +16,7 @@ public sealed record TrackProducer(string Name, Version Version, string? Build =
 	/// <summary>Public so the app can keep what it says about the phone within it.</summary>
 	public const int SystemSize = 255;
 
-	/// <summary>What the app calls itself: the name in GPX's creator and the one readers recognise a Telemavix GPS track by.</summary>
+	/// <summary>What the app calls itself: the name in GPX's creator and the one readers recognize a Telemavix GPS track by.</summary>
 	public const string ApplicationName = "Telemavix GPS";
 
 	public static TrackProducer Default { get; } = new(ApplicationName, new Version(0, 0));

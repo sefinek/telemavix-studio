@@ -227,7 +227,7 @@ Name: "CreateStartMenuIcon"; Description: "{cm:CreateStartMenuIcon}"; GroupDescr
 Name: "AssociateProjects"; Description: "{cm:AssocFileExtension,{#AppName},{#ProjectExt}}"; Check: not IsUpdating
 
 [InstallDelete]
-; Up to 0.6.x the app was self-contained. A hostfxr.dll left next to Telemavix.exe makes the apphost treat the app as self-contained again and look for the runtime here instead of the installed one. Files that no uninstaller knows (an update to 0.7.0 rewrote its list) can only be removed here; everything the package ships is copied afterwards.
+; Up to 0.6.x the app was self-contained. A hostfxr.dll left next to Telemavix.exe makes the apphost treat the app as self-contained again and look for the runtime here instead of the installed one. Files that no uninstaller knows (an update to 0.7.0 rewrote its list) can only be removed here; everything the package ships is copied afterward.
 Type: files; Name: "{app}\hostfxr.dll"
 Type: files; Name: "{app}\hostpolicy.dll"
 Type: files; Name: "{app}\coreclr.dll"

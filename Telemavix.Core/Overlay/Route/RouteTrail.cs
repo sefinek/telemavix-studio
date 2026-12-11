@@ -7,7 +7,7 @@ namespace Telemavix.Core.Overlay;
 internal readonly record struct TrailPoint(double East, double North, double Lat, double Lon, double SpeedKmh, bool AfterCut, bool AfterGpsLoss = false, RouteJoin CutJoin = RouteJoins.Default);
 
 /// <summary>
-///     The route travelled up to the frame drawn, shared by the Compass and Map trails: points at least MinStepMeters apart
+///     The route traveled up to the frame drawn, shared by the Compass and Map trails: points at least MinStepMeters apart
 ///     and their bounding box in local meters. Always the same function of the frames up to the current one, so a longer
 ///     trail only ever extends a shorter one. Scrubbing draws frames out of order: moving forwards (by one frame or several,
 ///     when the preview skips frames or the telemetry runs faster than the video) appends just the new frames, moving back

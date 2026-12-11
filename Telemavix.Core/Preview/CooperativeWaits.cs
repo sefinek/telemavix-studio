@@ -3,7 +3,7 @@ using System.Threading.Channels;
 namespace Telemavix.Core.Preview;
 
 /// <summary>
-///     Waits that end quietly when their token is cancelled: they return false instead of throwing. Stopping a playback
+///     Waits that end quietly when their token is canceled: they return false instead of throwing. Stopping a playback
 ///     or the thumbnail worker cancels several waiting stages at once, and a thrown OperationCanceledException each is
 ///     slow and floods a debugger's first-chance log - the cancellation is the expected way these loops end.
 /// </summary>
@@ -35,7 +35,7 @@ internal static class CooperativeWaits
 		return !ct.IsCancellationRequested;
 	}
 
-	// WhenAny never throws for the task it's given - a cancelled wait just reads as false, while a real failure
+	// WhenAny never throws for the task it's given - a canceled wait just reads as false, while a real failure
 	// (a channel completed with an error) still surfaces from the await below.
 	private static async ValueTask<bool> Quietly(Task<bool> wait)
 	{

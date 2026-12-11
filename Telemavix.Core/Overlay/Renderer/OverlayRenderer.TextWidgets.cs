@@ -162,7 +162,7 @@ public sealed partial class OverlayRenderer
 		};
 	}
 
-	/// <summary>Whole metres/feet - an altitude or a climb, where FormatDistance's decimals would only show GPS noise.</summary>
+	/// <summary>Whole meters/feet - an altitude or a climb, where FormatDistance's decimals would only show GPS noise.</summary>
 	private static (string Value, string Unit) FormatAltitude(double meters, UnitSystem units, int? decimals = null)
 	{
 		string format = Digits(decimals, "0");
@@ -254,7 +254,7 @@ public sealed partial class OverlayRenderer
 		return $"{value} {unit}";
 	}
 
-	/// <summary>The line under the GPS count with the fix's accuracy (plus or minus, in metres or feet).</summary>
+	/// <summary>The line under the GPS count with the fix's accuracy (plus or minus, in meters or feet).</summary>
 	private static string AccuracyNote(double? meters, UnitSystem units)
 	{
 		string unit = units == UnitSystem.Imperial ? "FT" : "M";
@@ -350,7 +350,7 @@ public sealed partial class OverlayRenderer
 			units == UnitSystem.Imperial ? "°F" : "°C");
 
 	/// <summary>
-	///     Whole metres/feet below a kilometre/mile - a GPS position isn't good to the centimetre. The unit switches on the
+	///     Whole meters/feet below a kilometer/mile - a GPS position isn't good to the centimeter. The unit switches on the
 	///     rounded value, so 999.6 m reads 1.00 KM rather than 1000 M.
 	/// </summary>
 	private static (string Value, string Unit) FormatDistance(double meters, UnitSystem units, int? decimals = null)

@@ -349,6 +349,7 @@ public static class FitReader
 
 		double? pressure = null, batteryTemperature = null, light = null, bearing = null;
 		double? accelX = null, accelY = null, accelZ = null, gyroX = null, gyroY = null, gyroZ = null;
+		VehicleTelemetry? vehicle = null;
 		long? satellites = null, charging = null, cellLevel = null, cellDbm = null;
 
 		int at = definition.Fields.Sum(f => f.Size);
@@ -373,6 +374,18 @@ public static class FitReader
 				case TrackFields.Fit.GyroZ: gyroZ = Float(bytes, big); break;
 				case TrackFields.Fit.Light: light = Float(bytes, big); break;
 				case TrackFields.Fit.Bearing: bearing = Float(bytes, big); break;
+				case TrackFields.Fit.VehicleBattery when Float(bytes, big) is { } batterypercent: vehicle = (vehicle ?? new()) with { BatteryPercent = batterypercent }; break;
+				case TrackFields.Fit.VehicleVoltage when Float(bytes, big) is { } voltage: vehicle = (vehicle ?? new()) with { Voltage = voltage }; break;
+				case TrackFields.Fit.VehicleCurrent when Float(bytes, big) is { } current: vehicle = (vehicle ?? new()) with { Current = current }; break;
+				case TrackFields.Fit.VehicleSpeedRaw when Float(bytes, big) is { } speedraw: vehicle = (vehicle ?? new()) with { SpeedRaw = speedraw }; break;
+				case TrackFields.Fit.VehicleTemperature when Float(bytes, big) is { } temperature: vehicle = (vehicle ?? new()) with { Temperature = temperature }; break;
+				case TrackFields.Fit.VehicleMode when Float(bytes, big) is { } ridemode: vehicle = (vehicle ?? new()) with { RideMode = ridemode }; break;
+				case TrackFields.Fit.GroupVoltages when bytes.Length == 52:
+					var volts = new double[13];
+					int i = 0;
+					for (; i < volts.Length && Float(bytes.Slice(i * 4, 4), big) is { } v; i++) volts[i] = v;
+					if (i == volts.Length) vehicle = (vehicle ?? new()) with { GroupVoltages = volts };
+					break;
 				case TrackFields.Fit.CellLevel: cellLevel = Number(bytes, 0x02, big); break;
 				case TrackFields.Fit.CellDbm: cellDbm = Number(bytes, 0x01, big); break;
 			}
@@ -389,7 +402,7 @@ public static class FitReader
 			light is >= 0 ? light : null,
 			PhoneReading.CellBarsOf(cellLevel),
 			cellDbm is <= 0 and >= -140 ? (int?)cellDbm : null,
-			satellites is <= 250 ? (int?)satellites : null);
+			satellites is <= 250 ? (int?)satellites : null, vehicle);
 		return (reading, reading.Satellites);
 	}
 

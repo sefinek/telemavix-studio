@@ -186,6 +186,49 @@ public sealed class OverlayPresetTests
 	}
 
 	[TestMethod]
+	public void CreateTelemavixGpsExtended_IsOneColumnDownTheRightEdgeAndKeepsOnlyWhatTheRideNeeds()
+	{
+		var plain = OverlayPreset.CreateTelemavixGps("p", "Telemavix GPS");
+		var extended = OverlayPreset.CreateTelemavixGpsExtended("x", "Telemavix GPS - extended");
+		OverlayElement Get(OverlayElementType type) => extended.Elements.Single(e => e.Type == type);
+
+		OverlayElementType[] phone = [OverlayElementType.Satellites, OverlayElementType.CellSignal, OverlayElementType.DeviceBattery];
+		OverlayElementType[] weather = [OverlayElementType.AmbientTemperature, OverlayElementType.Humidity, OverlayElementType.Pressure];
+		foreach (OverlayElementType type in phone.Concat(weather).Append(OverlayElementType.ScooterBattery)) Assert.IsTrue(Get(type).Visible, type.ToString());
+		OverlayPreset original = OverlayPreset.CreateDefault("d", "d");
+		foreach (OverlayElementType type in new[] { OverlayElementType.Light, OverlayElementType.ThermometerBattery, OverlayElementType.ScooterRange, OverlayElementType.ScooterTrip, OverlayElementType.ScooterOdometer })
+		{
+			Assert.IsFalse(Get(type).Visible, type + " is off, as in the default layout");
+			Assert.AreEqual(original.Elements.Single(e => e.Type == type), Get(type), type + " is in its own spot");
+		}
+
+		Assert.AreEqual(1, phone.Select(t => Math.Round(Get(t).Y / 100)).Distinct().Count(), "the phone is a row along the top");
+		CollectionAssert.AreEqual(phone.Select(t => Get(t).X).Order().ToArray(), phone.Select(t => Get(t).X).ToArray(), "left to right in the order of the list");
+		OverlayElementType[] column = [.. weather, OverlayElementType.ScooterBattery];
+		CollectionAssert.AreEqual(column.Select(t => Get(t).Y).Order().ToArray(), column.Select(t => Get(t).Y).ToArray(), "weather, then the scooter, from the top down");
+		Assert.IsTrue(Get(OverlayElementType.AmbientTemperature).Y > Get(OverlayElementType.Satellites).Y, "under the phone's row");
+		Assert.IsTrue(column.All(t => Get(t).X > OverlayElementBounds.ReferenceWidth / 2), "down the right");
+
+		OverlayElement battery = Get(OverlayElementType.ScooterBattery);
+		SKRect box = OverlayElementBounds.GetBounds(battery.Type, battery.X, battery.Y, 1, label: ((LabeledStatElement)battery).Label, element: battery);
+		Assert.IsTrue(box.Bottom < Get(OverlayElementType.SpeedGauge).Y - OverlayElementBounds.SpeedRadius, "the scooter's battery is above the speed gauge");
+
+		var phoneBattery = (DeviceBatteryElement)Get(OverlayElementType.DeviceBattery);
+		Assert.IsTrue(phoneBattery is { ShowIcon: true, ShowTemperature: false }, "the air's temperature is shown instead of the phone's");
+		Assert.IsTrue(extended.Elements.OfType<ScooterBatteryElement>().Single() is { ShowIcon: true, ColorByCharge: true, ShowTemperature: true });
+
+		Assert.AreEqual(plain.Elements.Count, extended.Elements.Count);
+		Assert.IsTrue(OverlayPresetStore.IsBuiltIn(OverlayPresetStore.TelemavixGpsExtendedPresetId));
+		Assert.IsFalse(OverlayPresetStore.IsDronePreset(OverlayPresetStore.TelemavixGpsExtendedPresetId));
+	}
+
+	[TestMethod]
+	public void CreateTelemavixGpsExtended_NoShownWidgetCoversAnother()
+	{
+		AssertWidgetsDoNotOverlap(OverlayPreset.CreateTelemavixGpsExtended("x", "Telemavix GPS (extended)"), false);
+	}
+
+	[TestMethod]
 	public void CreateGarmin_TheWatchesColumnReplacesTheGMeterAndTheGpsAlertIsTheTopCenter()
 	{
 		var basis = OverlayPreset.CreateDefault("d", "Default");

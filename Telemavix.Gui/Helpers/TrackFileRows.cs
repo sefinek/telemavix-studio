@@ -105,6 +105,8 @@ internal static class TrackFileRows
 		Senses(PhoneSensors.CellSignal, Strings.TrackFile_Sensor_CellSignal);
 		Senses(PhoneSensors.BatteryTemperature, Strings.TrackFile_Sensor_BatteryTemperature);
 		Senses(PhoneSensors.Charging, Strings.TrackFile_Sensor_Charging);
+		Senses(PhoneSensors.Ambient, Strings.TrackFile_Sensor_Ambient);
+		Senses(PhoneSensors.Vehicle, Strings.TrackFile_Sensor_Vehicle);
 		Add(Strings.TrackFile_PhoneSensors, string.Join(", ", sensors));
 		return rows;
 	}

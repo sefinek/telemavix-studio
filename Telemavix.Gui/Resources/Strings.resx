@@ -4679,6 +4679,48 @@ GPS points: {2} · timer pauses: {3}</value>
   <data name="Editor_UnavailablePhoneSensor" xml:space="preserve">
     <value>The track has no such reading. Attach a FIT or GPX file recorded by the Telemavix GPS app on a phone that has this sensor.</value>
   </data>
+  <data name="Widget_ScooterBattery" xml:space="preserve">
+    <value>Scooter battery</value>
+  </data>
+  <data name="Widget_ScooterBatteryDescription" xml:space="preserve">
+    <value>The scooter&apos;s battery level, the same widget as the device battery: a plain reading or a battery icon, with a lightning bolt while the scooter charges. You can add the scooter&apos;s temperature under the percent. Data comes from a track recorded by Telemavix GPS with the scooter connected.</value>
+  </data>
+  <data name="Widget_ScooterRange" xml:space="preserve">
+    <value>Scooter range</value>
+  </data>
+  <data name="Widget_ScooterRangeDescription" xml:space="preserve">
+    <value>How far the scooter says it can still go on the charge it has left, in kilometers or miles. Data comes from a track recorded by Telemavix GPS with the scooter connected.</value>
+  </data>
+  <data name="Widget_ScooterTrip" xml:space="preserve">
+    <value>Scooter trip</value>
+  </data>
+  <data name="Widget_ScooterTripDescription" xml:space="preserve">
+    <value>The scooter&apos;s own trip counter, in kilometers or miles. It is the distance the scooter measured, not the one worked out from the track.</value>
+  </data>
+  <data name="Widget_ScooterOdometer" xml:space="preserve">
+    <value>Scooter odometer</value>
+  </data>
+  <data name="Widget_ScooterOdometerDescription" xml:space="preserve">
+    <value>The scooter&apos;s total mileage, in kilometers or miles, as the scooter itself reports it.</value>
+  </data>
+  <data name="Widget_Humidity" xml:space="preserve">
+    <value>Humidity</value>
+  </data>
+  <data name="Widget_HumidityDescription" xml:space="preserve">
+    <value>The relative humidity of the air in percent, measured by the outdoor thermometer paired with the phone. Data comes from a track recorded by Telemavix GPS.</value>
+  </data>
+  <data name="Widget_ThermometerBattery" xml:space="preserve">
+    <value>Thermometer battery</value>
+  </data>
+  <data name="Widget_ThermometerBatteryDescription" xml:space="preserve">
+    <value>The battery level of the outdoor thermometer paired with the phone, the same widget as the device battery. You can add the air temperature it measures under the percent.</value>
+  </data>
+  <data name="Editor_UnavailableScooter" xml:space="preserve">
+    <value>The track has no readings from the scooter. Attach a FIT or GPX file recorded by the Telemavix GPS app with the scooter connected.</value>
+  </data>
+  <data name="Editor_UnavailableThermometer" xml:space="preserve">
+    <value>The track has no readings from the outdoor thermometer. Attach a FIT or GPX file recorded by the Telemavix GPS app with the thermometer connected.</value>
+  </data>
   <data name="Editor_UnavailableHeartRate" xml:space="preserve">
     <value>The track has no heart rate. Attach a FIT or GPX file containing this reading.</value>
   </data>
@@ -5268,12 +5310,6 @@ GPS points: {2} · timer pauses: {3}</value>
   <data name="Track_Method_ManualDrift" xml:space="preserve">
     <value>Manual, two points (corrects clock drift)</value>
   </data>
-  <data name="Track_Supplement" xml:space="preserve">
-    <value>Keep the camera's own GPS</value>
-  </data>
-  <data name="Track_SupplementHint" xml:space="preserve">
-    <value>The project already has telemetry. With this option on, position, speed and time stay as the camera recorded them. The supplied telemetry only fills the gaps: a position where the camera lost the fix, and other readings (e.g. the phone's, from the Telemavix GPS app).</value>
-  </data>
   <data name="Track_Coverage" xml:space="preserve">
     <value>The track spans {0}% of the recording&apos;s duration</value>
   </data>
@@ -5598,6 +5634,9 @@ GPS points: {2} · timer pauses: {3}</value>
   <data name="Presets_TelemavixGpsHint" xml:space="preserve">
     <value>For rides recorded with the Telemavix GPS app.</value>
   </data>
+  <data name="Presets_TelemavixGpsExtendedHint" xml:space="preserve">
+    <value>For rides recorded with the Telemavix GPS app together with a scooter and an outdoor thermometer.</value>
+  </data>
   <data name="Main_RingThemeHint" xml:space="preserve">
     <value>A style inspired by the speedometer in the DJI Mimo app.</value>
   </data>
@@ -5893,5 +5932,59 @@ Closed alpha testing is under way and I'm looking for testers. If you have an An
   </data>
   <data name="Orientation_UpsideDown" xml:space="preserve">
     <value>Rotated 180°</value>
+  </data>
+  <data name="Track_ChoiceTitle" xml:space="preserve">
+    <value>Reading sources</value>
+  </data>
+  <data name="Track_ChoiceHint" xml:space="preserve">
+    <value>Where the recording and the file both have a reading, choose which one to use; the other only fills what is missing. Your choice is remembered.</value>
+  </data>
+  <data name="Track_NoRouteHint" xml:space="preserve">
+    <value>This file has no route (for example, the phone had no GPS signal). It only adds its readings, such as the battery or the pressure, to the recording. The recording's own GPS stays.</value>
+  </data>
+  <data name="TrackFile_Sensor_Ambient" xml:space="preserve">
+    <value>Thermometer (temperature, humidity, battery)</value>
+  </data>
+  <data name="TrackFile_Sensor_Vehicle" xml:space="preserve">
+    <value>Scooter (battery, voltage, current, range, trip, odometer)</value>
+  </data>
+  <data name="TrackOnly_NoRoute" xml:space="preserve">
+    <value>This file has no route (for example, the phone had no GPS signal), so there is nothing to show on its own. Add it to a recording instead: it adds its readings to it.</value>
+  </data>
+  <data name="Track_AllRecording" xml:space="preserve">
+    <value>Everything from the recording</value>
+  </data>
+  <data name="Track_AllTrack" xml:space="preserve">
+    <value>Everything from the file</value>
+  </data>
+  <data name="Track_FromRecording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Track_Kind_Position" xml:space="preserve">
+    <value>Position, speed and time</value>
+  </data>
+  <data name="Track_Kind_Altitude" xml:space="preserve">
+    <value>Altitude</value>
+  </data>
+  <data name="Track_Kind_Temperature" xml:space="preserve">
+    <value>Air temperature</value>
+  </data>
+  <data name="Track_Kind_Satellites" xml:space="preserve">
+    <value>Satellites</value>
+  </data>
+  <data name="Track_FromFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Track_OnlyInRecording" xml:space="preserve">
+    <value>Recording only</value>
+  </data>
+  <data name="Track_OnlyInFile" xml:space="preserve">
+    <value>File only</value>
+  </data>
+  <data name="Track_ChoiceHintSingle" xml:space="preserve">
+    <value>Each reading has a single source, so there is nothing to choose.</value>
+  </data>
+  <data name="Track_InfoRange" xml:space="preserve">
+    <value>{0} - {1} UTC</value>
   </data>
 </root>

@@ -2582,6 +2582,36 @@
 											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
 												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_CellSignal}" />
 											</Border>
+											<Border Name="ScooterBatteryListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ScooterBattery}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ScooterBattery}" />
+											</Border>
+											<Border Name="ScooterRangeListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ScooterRange}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ScooterRange}" />
+											</Border>
+											<Border Name="ScooterTripListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ScooterTrip}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ScooterTrip}" />
+											</Border>
+											<Border Name="ScooterOdometerListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ScooterOdometer}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ScooterOdometer}" />
+											</Border>
+											<Border Name="HumidityListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.Humidity}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_Humidity}" />
+											</Border>
+											<Border Name="ThermometerBatteryListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ThermometerBattery}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ThermometerBattery}" />
+											</Border>
 											<Border Name="HeightListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.Height}"
 											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
 											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">

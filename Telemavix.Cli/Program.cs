@@ -32,7 +32,7 @@ CameraFormats.Register(new DjiDroneMetaFormat(), new DjiOsmoFormat(), new GoProF
 ExternalTrackReader.Register(new DjiFlightLogFormat());
 string[] options =
 [
-	"-o", "--frames", "--from", "--to", "--cut", "--view", "--encoder", "--track", "--track-offset", "--track-anchor", "--volume", "--music",
+	"-o", "--frames", "--from", "--to", "--cut", "--view", "--encoder", "--track", "--track-offset", "--track-anchor", "--track-use", "--volume", "--music",
 	"--settings-preset", "--layout", "--profile", "--aspect", "--alpha", "--existing", "--export-telemetry", "--telemetry-interval", "--expect-lean", "--orientation"
 ];
 string[] flags = ["--no-level", "--no-audio", "--each", "--track-supplement"];
@@ -61,6 +61,8 @@ const string usage = "Usage: Telemavix.Cli <input1> [input2 ...] [-o <output.mp4
                      "         Timer pauses and GPS gaps leave position and speed unavailable; they do not shorten the timeline.\n" +
                      "         --track-supplement keeps the recording's own position, speed and time (a DJI camera fed by Telemavix GPS) and takes from the track\n" +
                      "         only what the camera lacks: a fix where it lost one, the phone's readings, battery, heart rate, cadence.\n" +
+                     "         --track-use <all|none|position,altitude,temperature,satellites> says which readings come from the track where both it and the recording have them\n" +
+                     "         (the rest stays the recording's, and the track fills only what it lacks): 'all' is the default, 'none' is --track-supplement.\n" +
                      "       Telemavix.Cli <project.ovproj> [<project2.ovproj> ...] [<recording> ...] [-o <output>] [--profile <name>] [--alpha <prores|vp9>] [--existing <skip|overwrite|number>]\n" +
                      "  renders saved projects one after another, as the GUI would: recordings, cuts, overlay, sound, music, track and settings preset come from\n" +
                      "  the project. A failed one doesn't stop the rest. Recordings given beside projects are rendered after them, with the options above\n" +
@@ -119,6 +121,7 @@ string? encoder = null;
 string? trackPath = null;
 double? trackOffset = null;
 bool trackSupplement = false;
+TrackOverlap? trackUse = null;
 List<TrackSyncAnchor> trackAnchors = [];
 bool noAudio = false;
 List<VolumePoint>? volume = null;
@@ -239,6 +242,9 @@ for (; i < args.Length; i++)
 		case "--track-offset" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedOffset) &&
 		                           double.IsFinite(parsedOffset):
 			trackOffset = parsedOffset;
+			break;
+		case "--track-use" when TryParseTrackUse(value, out TrackOverlap parsedUse):
+			trackUse = parsedUse;
 			break;
 		case "--track-anchor" when TrackSyncAnchor.TryParse(value, out TrackSyncAnchor? anchor) && trackAnchors.Count < 2:
 			trackAnchors.Add(anchor!);
@@ -363,16 +369,16 @@ if (report || exportTelemetryPath is not null)
 	return report ? Report(recordingPaths, expectLean) : ExportTelemetry(recordingPaths, exportTelemetryPath!, telemetryInterval);
 }
 
-if ((trackOffset is not null || trackAnchors.Count > 0 || trackSupplement) && trackPath is null)
+if ((trackOffset is not null || trackAnchors.Count > 0 || trackSupplement || trackUse is not null) && trackPath is null)
 {
-	Console.Error.WriteLine("Error: --track-offset, --track-anchor and --track-supplement need --track");
+	Console.Error.WriteLine("Error: --track-offset, --track-anchor, --track-supplement and --track-use need --track");
 	return 1;
 }
 
 ExternalTrackSource? trackSource = trackPath is null
 	? null
 	: new ExternalTrackSource(trackPath, trackOffset,
-		trackAnchors.Count > 0 ? new TrackSynchronization(trackAnchors[0], trackAnchors.Count > 1 ? trackAnchors[1] : null) : null, trackSupplement);
+		trackAnchors.Count > 0 ? new TrackSynchronization(trackAnchors[0], trackAnchors.Count > 1 ? trackAnchors[1] : null) : null, trackSupplement, trackUse);
 try
 {
 	trackSource?.Validate();
@@ -722,4 +728,25 @@ static async Task<int> InstallDependenciesAsync(string[] names)
 	}
 
 	return failed ? 1 : 0;
+}
+
+static bool TryParseTrackUse(string value, out TrackOverlap use)
+{
+	use = TrackOverlap.None;
+	if (value.Equals("all", StringComparison.OrdinalIgnoreCase))
+	{
+		use = TrackOverlap.All;
+		return true;
+	}
+
+	if (value.Equals("none", StringComparison.OrdinalIgnoreCase)) return true;
+
+	foreach (string name in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+	{
+		if (!Enum.TryParse(name, true, out TrackOverlap kind) || kind is TrackOverlap.None or TrackOverlap.All || !Enum.IsDefined(kind)) return false;
+
+		use |= kind;
+	}
+
+	return use != TrackOverlap.None;
 }

@@ -13,6 +13,8 @@ public static class TrackOnlyRecording
 {
 	public static (FileSummary Summary, ExternalTrackPlayback Playback) Create(ExternalTrack track, OverlaySettings settings, TrackOnlyFormat format)
 	{
+		if (!track.HasPositions) throw new InvalidDataException("A track with no route has nothing to show without a recording.");
+
 		var sync = new TrackSynchronization(new TrackSyncAnchor(0, track.StartUtc));
 		return Create(ExternalTrackPreview.Prepare(track, sync, 0, settings), format);
 	}

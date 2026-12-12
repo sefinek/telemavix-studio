@@ -20,10 +20,25 @@ public sealed class TrackWriterTests
 	}
 
 	[TestMethod]
-	public void FitWithoutAnyFixIsWellFormedButNotATrack()
+	public void FitWithoutAnyFixIsReadAsReadingsWithNoRoute()
 	{
 		var phone = new PhoneTelemetry(BatteryPercent: 80, PressureHectopascals: 1000);
 		var track = new Track([], samples: [new PhoneSample(Start, phone), new PhoneSample(Start.AddSeconds(1), phone)]);
+		using var stream = new MemoryStream();
+		FitWriter.Write(track, stream);
+
+		ExternalTrack read = FitReader.Read(stream.ToArray());
+
+		Assert.IsFalse(read.HasPositions);
+		Assert.AreEqual(Start, read.StartUtc);
+		Assert.AreEqual(Start.AddSeconds(1), read.EndUtc);
+		Assert.AreEqual(1000, read.PhoneAt(Start.AddSeconds(1))!.PressureHectopascals);
+	}
+
+	[TestMethod]
+	public void FitWithASingleReadingAndNoFixIsNotATrack()
+	{
+		var track = new Track([], samples: [new PhoneSample(Start, new PhoneTelemetry(BatteryPercent: 80))]);
 		using var stream = new MemoryStream();
 		FitWriter.Write(track, stream);
 
@@ -149,7 +164,8 @@ public sealed class TrackWriterTests
 	{
 		var phone = new PhoneTelemetry(Satellites: 17, AccuracyMeters: 4, BearingDegrees: 123.5, PressureHectopascals: 1009.5, BatteryPercent: 71, BatteryTemperatureCelsius: 32.5,
 			IsCharging: true, AccelerationMetersPerSecondSquared: new Vector3(0.25, -9.5, 1.5), AngularVelocityRadiansPerSecond: new Vector3(0.5, 0.25, -0.125), LightLux: 850, CellSignalLevel: 3, CellSignalDbm: -95,
-			Vehicle: new VehicleTelemetry(94, 53.35, -0.06, 110, 19, 3, Enumerable.Range(0, 13).Select(i => 4.1 + i * 0.001).ToArray()));
+			Vehicle: new VehicleTelemetry(94, 53.35, -0.06, 110, 19, 3, Enumerable.Range(0, 13).Select(i => 4.1 + i * 0.001).ToArray(), 64.4, 0.25, 971.5),
+			Ambient: new AmbientTelemetry(20.54, 66, 100));
 		return new Track([new TrackPoint(Start, 52.2297, 21.0122, 110, 5, 18.5, 142, Phone: phone), new TrackPoint(Start.AddSeconds(1), 52.2298, 21.0123, 110, 5, 18.5, 143, Phone: phone)]);
 	}
 
@@ -177,6 +193,32 @@ public sealed class TrackWriterTests
 		Assert.AreEqual(3, vehicle.RideMode!.Value);
 		Assert.AreEqual(13, vehicle.GroupVoltages!.Length);
 		for (int i = 0; i < 13; i++) Assert.AreEqual(4.1 + i * 0.001, vehicle.GroupVoltages[i], 0.00001);
+		Assert.AreEqual(64.4, vehicle.RangeKilometers!.Value, 0.01);
+		Assert.AreEqual(0.25, vehicle.TripKilometers!.Value, 0.01);
+		Assert.AreEqual(971.5, vehicle.OdometerKilometers!.Value, 0.01);
+		AmbientTelemetry ambient = phone.Ambient!;
+		Assert.AreEqual(20.54, ambient.TemperatureCelsius!.Value, 0.001);
+		Assert.AreEqual(66, ambient.HumidityPercent!.Value, 0.001);
+		Assert.AreEqual(100, ambient.BatteryPercent!.Value, 0.001);
+	}
+
+	[TestMethod]
+	public void FitAmbientAndVehicleReadingsReachStudioWithoutAnyFix()
+	{
+		PhoneTelemetry phone = PhoneTrack().Points[0].Phone!;
+		var track = new Track([], samples: [new PhoneSample(Start, phone), new PhoneSample(Start.AddSeconds(1), phone)]);
+		using var stream = new MemoryStream();
+		FitWriter.Write(track, stream);
+
+		ExternalTrack read = FitReader.Read(stream.ToArray());
+
+		Assert.IsFalse(read.HasPositions);
+		PhoneReading reading = read.PhoneAt(Start.AddSeconds(1))!;
+		Assert.AreEqual(20.54, reading.Ambient!.TemperatureCelsius!.Value, 0.001);
+		Assert.AreEqual(66, reading.Ambient.HumidityPercent!.Value, 0.001);
+		Assert.AreEqual(94, reading.Vehicle!.BatteryPercent!.Value);
+		Assert.AreEqual(971.5, reading.Vehicle.OdometerKilometers!.Value, 0.01);
+		Assert.IsTrue(ExternalTrackFacts.Of(read).Sensors.HasFlag(PhoneSensors.Ambient | PhoneSensors.Vehicle));
 	}
 
 	[TestMethod]

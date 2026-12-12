@@ -4679,6 +4679,48 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   <data name="Editor_UnavailablePhoneSensor" xml:space="preserve">
     <value>Brak tego odczytu w trasie. Dołącz plik FIT lub GPX nagrany aplikacją Telemavix GPS na telefonie z tym czujnikiem.</value>
   </data>
+  <data name="Widget_ScooterBattery" xml:space="preserve">
+    <value>Bateria hulajnogi</value>
+  </data>
+  <data name="Widget_ScooterBatteryDescription" xml:space="preserve">
+    <value>Poziom baterii hulajnogi, ten sam widget co bateria urządzenia: zwykły odczyt albo ikona baterii z błyskawicą podczas ładowania hulajnogi. Pod procentem możesz dodać temperaturę hulajnogi. Dane pochodzą z trasy nagranej aplikacją Telemavix GPS z połączoną hulajnogą.</value>
+  </data>
+  <data name="Widget_ScooterRange" xml:space="preserve">
+    <value>Zasięg hulajnogi</value>
+  </data>
+  <data name="Widget_ScooterRangeDescription" xml:space="preserve">
+    <value>Ile jeszcze kilometrów lub mil hulajnoga przejedzie na pozostałym naładowaniu, według jej własnego wskazania. Dane pochodzą z trasy nagranej aplikacją Telemavix GPS z połączoną hulajnogą.</value>
+  </data>
+  <data name="Widget_ScooterTrip" xml:space="preserve">
+    <value>Dystans przejazdu hulajnogi</value>
+  </data>
+  <data name="Widget_ScooterTripDescription" xml:space="preserve">
+    <value>Licznik przejazdu samej hulajnogi, w kilometrach lub milach. To dystans zmierzony przez hulajnogę, a nie wyliczony z trasy.</value>
+  </data>
+  <data name="Widget_ScooterOdometer" xml:space="preserve">
+    <value>Przebieg hulajnogi</value>
+  </data>
+  <data name="Widget_ScooterOdometerDescription" xml:space="preserve">
+    <value>Całkowity przebieg hulajnogi w kilometrach lub milach, tak jak podaje go sama hulajnoga.</value>
+  </data>
+  <data name="Widget_Humidity" xml:space="preserve">
+    <value>Wilgotność</value>
+  </data>
+  <data name="Widget_HumidityDescription" xml:space="preserve">
+    <value>Wilgotność względna powietrza w procentach, mierzona zewnętrznym termometrem sparowanym z telefonem. Dane pochodzą z trasy nagranej aplikacją Telemavix GPS.</value>
+  </data>
+  <data name="Widget_ThermometerBattery" xml:space="preserve">
+    <value>Bateria termometru</value>
+  </data>
+  <data name="Widget_ThermometerBatteryDescription" xml:space="preserve">
+    <value>Poziom baterii zewnętrznego termometru sparowanego z telefonem, ten sam widget co bateria urządzenia. Pod procentem możesz dodać temperaturę powietrza, którą mierzy.</value>
+  </data>
+  <data name="Editor_UnavailableScooter" xml:space="preserve">
+    <value>Brak odczytów z hulajnogi w trasie. Dołącz plik FIT lub GPX nagrany aplikacją Telemavix GPS z połączoną hulajnogą.</value>
+  </data>
+  <data name="Editor_UnavailableThermometer" xml:space="preserve">
+    <value>Brak odczytów z zewnętrznego termometru w trasie. Dołącz plik FIT lub GPX nagrany aplikacją Telemavix GPS z połączonym termometrem.</value>
+  </data>
   <data name="Editor_UnavailableHeartRate" xml:space="preserve">
     <value>Trasa nie zawiera tętna. Dołącz plik FIT lub GPX zawierający ten odczyt.</value>
   </data>
@@ -5268,12 +5310,6 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   <data name="Track_Method_ManualDrift" xml:space="preserve">
     <value>Ręczne, dwa punkty (z korektą dryfu zegara)</value>
   </data>
-  <data name="Track_Supplement" xml:space="preserve">
-    <value>Zostaw GPS z kamery</value>
-  </data>
-  <data name="Track_SupplementHint" xml:space="preserve">
-    <value>Projekt ma już telemetrię. Po włączeniu tej opcji pozycja, prędkość i czas zostają takie, jakie zapisała kamera. Dostarczona telemetria uzupełni tylko braki: pozycję tam, gdzie kamera straciła fix, oraz inne odczyty (np. telefonu z aplikacji Telemavix GPS).</value>
-  </data>
   <data name="Track_Coverage" xml:space="preserve">
     <value>Trasa obejmuje {0}% czasu nagrania</value>
   </data>
@@ -5598,6 +5634,9 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   <data name="Presets_TelemavixGpsHint" xml:space="preserve">
     <value>Do przejazdów nagranych aplikacją Telemavix GPS.</value>
   </data>
+  <data name="Presets_TelemavixGpsExtendedHint" xml:space="preserve">
+    <value>Do przejazdów nagranych aplikacją Telemavix GPS razem z hulajnogą i zewnętrznym termometrem.</value>
+  </data>
   <data name="Main_RingThemeHint" xml:space="preserve">
     <value>Styl inspirowany prędkościomierzem z aplikacji DJI Mimo.</value>
   </data>
@@ -5893,5 +5932,59 @@ Trwają zamknięte testy alpha i szukam testerów. Jeśli masz telefon z Android
   </data>
   <data name="Orientation_UpsideDown" xml:space="preserve">
     <value>Obrót o 180°</value>
+  </data>
+  <data name="Track_ChoiceTitle" xml:space="preserve">
+    <value>Źródło odczytów</value>
+  </data>
+  <data name="Track_ChoiceHint" xml:space="preserve">
+    <value>Tam, gdzie nagranie i plik mają ten sam odczyt, wybierz, który ma być użyty - drugi uzupełni tylko braki. Wybór jest zapamiętywany.</value>
+  </data>
+  <data name="Track_NoRouteHint" xml:space="preserve">
+    <value>Ten plik nie ma trasy (np. telefon nie miał sygnału GPS). Dodaje do nagrania tylko swoje odczyty, takie jak bateria czy ciśnienie. GPS zapisany w nagraniu zostaje.</value>
+  </data>
+  <data name="TrackFile_Sensor_Ambient" xml:space="preserve">
+    <value>Termometr (temperatura, wilgotność, bateria)</value>
+  </data>
+  <data name="TrackFile_Sensor_Vehicle" xml:space="preserve">
+    <value>Hulajnoga (bateria, napięcie, prąd, zasięg, trasa, przebieg)</value>
+  </data>
+  <data name="TrackOnly_NoRoute" xml:space="preserve">
+    <value>Ten plik nie ma trasy (np. telefon nie miał sygnału GPS), więc nie ma czego pokazać bez nagrania. Dodaj go do nagrania: uzupełni je swoimi odczytami.</value>
+  </data>
+  <data name="Track_AllRecording" xml:space="preserve">
+    <value>Wszystko z nagrania</value>
+  </data>
+  <data name="Track_AllTrack" xml:space="preserve">
+    <value>Wszystko z pliku</value>
+  </data>
+  <data name="Track_FromRecording" xml:space="preserve">
+    <value>Nagranie</value>
+  </data>
+  <data name="Track_Kind_Position" xml:space="preserve">
+    <value>Pozycja, prędkość i czas</value>
+  </data>
+  <data name="Track_Kind_Altitude" xml:space="preserve">
+    <value>Wysokość</value>
+  </data>
+  <data name="Track_Kind_Temperature" xml:space="preserve">
+    <value>Temperatura powietrza</value>
+  </data>
+  <data name="Track_Kind_Satellites" xml:space="preserve">
+    <value>Satelity</value>
+  </data>
+  <data name="Track_FromFile" xml:space="preserve">
+    <value>Plik</value>
+  </data>
+  <data name="Track_OnlyInRecording" xml:space="preserve">
+    <value>Tylko w nagraniu</value>
+  </data>
+  <data name="Track_OnlyInFile" xml:space="preserve">
+    <value>Tylko w pliku</value>
+  </data>
+  <data name="Track_ChoiceHintSingle" xml:space="preserve">
+    <value>Każdy odczyt ma tylko jedno źródło, więc nie ma z czego wybierać.</value>
+  </data>
+  <data name="Track_InfoRange" xml:space="preserve">
+    <value>{0} - {1} UTC</value>
   </data>
 </root>

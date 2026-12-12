@@ -55,6 +55,8 @@ public partial class MainWindow
 			OverlayElementType.AmbientTemperature or OverlayElementType.ImuTemperature or OverlayElementType.DeviceDistance or OverlayElementType.DeviceBattery
 				or OverlayElementType.AudioLevel or OverlayElementType.WindProcessing or OverlayElementType.ImageLuma
 				or OverlayElementType.HeartRate or OverlayElementType.Cadence or OverlayElementType.Pressure or OverlayElementType.Light or OverlayElementType.CellSignal
+					or OverlayElementType.ScooterBattery or OverlayElementType.ScooterRange or OverlayElementType.ScooterTrip or OverlayElementType.ScooterOdometer
+					or OverlayElementType.Humidity or OverlayElementType.ThermometerBattery
 				or OverlayElementType.Height or OverlayElementType.HomeDistance or OverlayElementType.VerticalSpeed or OverlayElementType.Satellites
 				or OverlayElementType.FlightMode => SensorSettingsPanel,
 			OverlayElementType.Compass => CompassSettingsPanel,

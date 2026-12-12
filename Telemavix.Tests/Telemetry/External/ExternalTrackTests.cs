@@ -223,6 +223,30 @@ public sealed class ExternalTrackTests
 	}
 
 	[TestMethod]
+	public void ATrackWithOnlyPhoneReadings_HasNoRouteButItsTimeAndReadings()
+	{
+		ExternalPhoneSample[] samples = [.. Enumerable.Range(0, 10).Select(s => new ExternalPhoneSample(T0.AddSeconds(s), new PhoneReading(PressureHectopascals: 990 + s)))];
+		var track = new ExternalTrack([], phoneSamples: samples);
+
+		Assert.IsFalse(track.HasPositions);
+		Assert.AreEqual(0, track.Points.Count);
+		Assert.AreEqual(T0, track.StartUtc);
+		Assert.AreEqual(T0.AddSeconds(9), track.EndUtc);
+		int cursor = 0;
+		Assert.IsNull(track.At(T0.AddSeconds(4), ref cursor), "no route, no position");
+		Assert.AreEqual(994, track.PhoneAt(T0.AddSeconds(4))!.PressureHectopascals);
+		Assert.AreEqual(TimeSpan.Zero, track.TimeWithoutFix());
+	}
+
+	[TestMethod]
+	public void ATrackWithOneReadingAndNoRoute_IsStillNotATrack()
+	{
+		ExternalPhoneSample[] samples = [new(T0, new PhoneReading(PressureHectopascals: 990)), new(T0, new PhoneReading(PressureHectopascals: 991))];
+		Assert.ThrowsExactly<InvalidDataException>(() => new ExternalTrack([], phoneSamples: samples));
+		Assert.ThrowsExactly<InvalidDataException>(() => new ExternalTrack([], phoneSamples: [new ExternalPhoneSample(T0, new PhoneReading())]));
+	}
+
+	[TestMethod]
 	public void Track_NeedsTwoUsableFixesInTimeOrder()
 	{
 		Assert.ThrowsExactly<InvalidDataException>(() => new ExternalTrack(Walk(T0, 1, 1)));

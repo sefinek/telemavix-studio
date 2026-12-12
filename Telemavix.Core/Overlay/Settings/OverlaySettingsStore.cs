@@ -179,7 +179,9 @@ public sealed record OverlaySettings(
 	// The invitation to test Telemavix GPS (GpsTestInvite) is shown once, at startup.
 	bool GpsTestInviteShown = false,
 	// The user's word that their Thunderforest plan allows fetching maps ahead (MapTerms.PrefetchNeedsPlan). It goes with the key.
-	bool ThunderforestBulkPlan = false)
+	bool ThunderforestBulkPlan = false,
+	// The kinds of reading (position, altitude, temperature, satellites) taken from a track file instead of the recording where both have them: the last choice made in the track window, which is the default of the next one. None = all from the recording.
+	TrackOverlap PreferredFromTrack = TrackOverlap.None)
 {
 	/// <summary>Whether the preview draws the widgets' shadows: on in the preview and not turned off everywhere.</summary>
 	[JsonIgnore]

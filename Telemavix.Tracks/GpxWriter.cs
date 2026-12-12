@@ -111,7 +111,7 @@ public static class GpxWriter
 	}
 
 	private static bool HasTelemetry(PhoneTelemetry? p) => p is not null &&
-	                                                       (p.Vehicle is not null || p.AccuracyMeters is not null || p.BearingDegrees is not null || p.PressureHectopascals is not null || p.BatteryPercent is not null ||
+	                                                       (p.Vehicle is not null || p.Ambient is not null || p.AccuracyMeters is not null || p.BearingDegrees is not null || p.PressureHectopascals is not null || p.BatteryPercent is not null ||
 	                                                        p.BatteryTemperatureCelsius is not null || p.IsCharging is not null || p.AccelerationMetersPerSecondSquared is not null ||
 	                                                        p.AngularVelocityRadiansPerSecond is not null || p.LightLux is not null || p.CellSignalLevel is not null || p.CellSignalDbm is not null);
 
@@ -134,6 +134,16 @@ public static class GpxWriter
 			Element(writer, TrackFields.Gpx.VehicleMode, vehicle.RideMode, "0.###");
 			if (vehicle.GroupVoltages is { Length: 13 } groups)
 				writer.WriteElementString(TrackFields.Gpx.Prefix, TrackFields.Gpx.GroupVoltages, TrackFields.Gpx.Namespace, string.Join(" ", groups.Select(v => Number(v, "0.000"))));
+			Element(writer, TrackFields.Gpx.VehicleRange, vehicle.RangeKilometers, "0.##");
+			Element(writer, TrackFields.Gpx.VehicleTrip, vehicle.TripKilometers, "0.##");
+			Element(writer, TrackFields.Gpx.VehicleOdometer, vehicle.OdometerKilometers, "0.##");
+		}
+
+		if (p.Ambient is { } ambient)
+		{
+			Element(writer, TrackFields.Gpx.AmbientTemperature, ambient.TemperatureCelsius, "0.##");
+			Element(writer, TrackFields.Gpx.AmbientHumidity, ambient.HumidityPercent, "0.#");
+			Element(writer, TrackFields.Gpx.AmbientBattery, ambient.BatteryPercent, "0.#");
 		}
 
 		Vector(writer, TrackFields.Gpx.Acceleration, p.AccelerationMetersPerSecondSquared);

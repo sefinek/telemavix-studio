@@ -125,7 +125,11 @@ public sealed partial class OverlayRenderer
 			AmbientTemperatureElement => CoreStrings.Overlay_AmbientTemperature,
 			ImuTemperatureElement => CoreStrings.Overlay_ImuTemperature,
 			DeviceDistanceElement => CoreStrings.Overlay_DeviceDistance,
-			DeviceBatteryElement => CoreStrings.Overlay_DeviceBattery,
+			ReadingBatteryElement battery => BatteryReadings.DefaultLabel(battery.Type),
+			ScooterRangeElement => CoreStrings.Overlay_ScooterRange,
+			ScooterTripElement => CoreStrings.Overlay_ScooterTrip,
+			ScooterOdometerElement => CoreStrings.Overlay_ScooterOdometer,
+			HumidityElement => CoreStrings.Overlay_Humidity,
 			HeartRateElement => CoreStrings.Overlay_HeartRate,
 			CadenceElement => CoreStrings.Overlay_Cadence,
 			PressureElement => CoreStrings.Overlay_Pressure,
@@ -190,10 +194,9 @@ public sealed partial class OverlayRenderer
 
 	private void DrawSensorStat(SKCanvas canvas, DerivedFrame frame, LabeledStatElement element)
 	{
-		if (element is DeviceBatteryElement { ShowIcon: true } battery)
+		if (element is ReadingBatteryElement { ShowIcon: true } battery)
 		{
-			DrawBatteryReading(canvas, battery, battery.Label ?? DefaultLabel(battery), frame.Raw.DeviceBatteryPercent is { } charge && double.IsFinite(charge) ? charge : null, frame.Raw.Phone?.IsCharging == true,
-				BatteryNote(battery, frame));
+			DrawBatteryReading(canvas, battery, battery.Label ?? DefaultLabel(battery), BatteryReadings.PercentOf(battery, frame.Raw), BatteryReadings.IsCharging(battery, frame.Raw), BatteryNote(battery, frame));
 			return;
 		}
 
@@ -216,14 +219,18 @@ public sealed partial class OverlayRenderer
 			HomeDistanceElement d => frame.Raw.DistanceFromHomeMeters is { } away && double.IsFinite(away) ? FormatDistance(away, d.Units, d.Decimals) : ("--", d.Units == UnitSystem.Imperial ? "FT" : "M"),
 			VerticalSpeedElement v => FormatVerticalSpeed(frame.Raw.VerticalSpeedMs, v.Units, v.Decimals),
 			SatellitesElement => (frame.Raw.GpsSatellites is >= 0 and { } satellites ? F(satellites, "0") : "--", ""),
-			DeviceBatteryElement => (frame.Raw.DeviceBatteryPercent is { } percent && double.IsFinite(percent) ? F(percent, "0") : "--", "%"),
+			ReadingBatteryElement b => (BatteryReadings.PercentOf(b, frame.Raw) is { } percent ? F(percent, "0") : "--", "%"),
+			HumidityElement => (frame.Raw.Phone?.Ambient?.HumidityPercent is >= 0 and { } humidity && double.IsFinite(humidity) ? F(humidity, "0") : "--", "%"),
+			ScooterDistanceElement s => ScooterKilometers(s, frame.Raw) is { } kilometers && double.IsFinite(kilometers)
+				? FormatDistance(kilometers * 1000, s.Units, s.Decimals)
+				: ("--", s.Units == UnitSystem.Imperial ? "MI" : "KM"),
 			WindProcessingElement => (frame.Raw.WindProcessingLevel is >= 0 and <= 100 and { } wind ? F(wind, "0") : "--", "/100"),
 			ImageLumaElement => (frame.Raw.ImageLuma is >= 0 and <= 255 and { } luma ? F(luma, "0") : "--", "/255"),
 			_ => ("--", "")
 		};
 		string? note = element switch
 		{
-			DeviceBatteryElement device => BatteryNote(device, frame),
+			ReadingBatteryElement reading => BatteryNote(reading, frame),
 			SatellitesElement { ShowAccuracy: true } gps => AccuracyNote(frame.Raw.Phone?.AccuracyMeters, gps.Units),
 			_ => null
 		};
@@ -245,13 +252,24 @@ public sealed partial class OverlayRenderer
 		}
 	}
 
-	/// <summary>The line under a device battery's reading with the battery's temperature, null when the widget doesn't show it.</summary>
-	private static string? BatteryNote(DeviceBatteryElement element, DerivedFrame frame)
+	/// <summary>The line under a battery's reading with its device's temperature (the phone battery's, the scooter's, the air at the thermometer), null when the widget doesn't show it.</summary>
+	private static string? BatteryNote(ReadingBatteryElement element, DerivedFrame frame)
 	{
 		if (!element.ShowTemperature) return null;
 
-		(string value, string unit) = FormatTemperature(frame.Raw.Phone?.BatteryTemperatureCelsius, element.Units, element.Decimals);
+		(string value, string unit) = FormatTemperature(BatteryReadings.TemperatureOf(element, frame.Raw), element.Units, element.Decimals);
 		return $"{value} {unit}";
+	}
+
+	/// <summary>What the scooter keeps itself, in kilometers: the range it says is left, the trip and the odometer.</summary>
+	private static double? ScooterKilometers(ScooterDistanceElement element, TelemetryFrame frame)
+	{
+		return element switch
+		{
+			ScooterRangeElement => frame.Phone?.Vehicle?.RangeKilometers,
+			ScooterTripElement => frame.Phone?.Vehicle?.TripKilometers,
+			_ => frame.Phone?.Vehicle?.OdometerKilometers
+		};
 	}
 
 	/// <summary>The line under the GPS count with the fix's accuracy (plus or minus, in meters or feet).</summary>
@@ -287,7 +305,7 @@ public sealed partial class OverlayRenderer
 
 				return ThresholdColor(limited, limited.AlertAboveMeters is { } alert && meters > alert ? 2 : limited.WarnAboveMeters is { } warn && meters > warn ? 1 : 0);
 			}
-			case DeviceBatteryElement { ColorByCharge: true } battery when frame.Raw.DeviceBatteryPercent is { } charge && double.IsFinite(charge):
+			case ReadingBatteryElement { ColorByCharge: true } battery when BatteryReadings.PercentOf(battery, frame.Raw) is { } charge:
 				return BatteryColor(battery, charge);
 			case SatellitesElement { ColorByCount: true } gps when frame.Raw.GpsSatellites is >= 0 and { } count:
 				return ThresholdColor(gps, count < gps.AlertBelow ? 2 : count < gps.WarnBelow ? 1 : 0);

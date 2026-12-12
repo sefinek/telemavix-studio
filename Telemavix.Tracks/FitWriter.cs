@@ -77,7 +77,17 @@ public static class FitWriter
 		new(20, TrackFields.Fit.VehicleSpeedRaw, "", Float32, 4),
 		new(21, TrackFields.Fit.VehicleTemperature, "C", Float32, 4),
 		new(22, TrackFields.Fit.VehicleMode, "", Float32, 4),
-		new(23, TrackFields.Fit.GroupVoltages, "V", Float32, 52)
+		new(23, TrackFields.Fit.GroupVoltages, "V", Float32, 52),
+		new(27, TrackFields.Fit.VehicleRange, "km", Float32, 4),
+		new(28, TrackFields.Fit.VehicleTrip, "km", Float32, 4),
+		new(29, TrackFields.Fit.VehicleOdometer, "km", Float32, 4)
+	];
+
+	private static readonly DevField[] AmbientFields =
+	[
+		new(24, TrackFields.Fit.AmbientTemperature, "C", Float32, 4),
+		new(25, TrackFields.Fit.AmbientHumidity, "%", Float32, 4),
+		new(26, TrackFields.Fit.AmbientBattery, "%", Float32, 4)
 	];
 
 	private static readonly DevField TimeSourceField = new(16, TrackFields.Fit.TimeSource, "", UInt8, 1);
@@ -121,7 +131,8 @@ public static class FitWriter
 		});
 
 		bool hasVehicle = timeline.Any(entry => entry.Phone?.Vehicle is not null);
-		DevField[] recordFields = hasVehicle ? [.. DevFields, .. VehicleFields] : DevFields;
+		bool hasAmbient = timeline.Any(entry => entry.Phone?.Ambient is not null);
+		DevField[] recordFields = [.. DevFields, .. hasVehicle ? VehicleFields : [], .. hasAmbient ? AmbientFields : []];
 		WriteDeveloperDescriptions(body, producer, recordFields);
 		Define(body, EventLocal, EventMessage, [TimeOffsetField], (253, 4, UInt32Type), (3, 4, UInt32Type), (0, 1, EnumType), (1, 1, EnumType), (4, 1, UInt8));
 		Define(body, RecordLocal, RecordMessage, recordFields, (253, 4, UInt32Type), (0, 4, SInt32), (1, 4, SInt32), (5, 4, UInt32Type), (73, 4, UInt32Type), (78, 4, UInt32Type), (13, 1, SInt8), (3, 1, UInt8), (31, 1, UInt8));
@@ -159,7 +170,7 @@ public static class FitWriter
 		foreach (Entry entry in timeline)
 		{
 			while (nextEvent < events.Count && events[nextEvent].Utc <= entry.Utc) WriteEvent(body, events[nextEvent++]);
-			WriteRecord(body, entry, hasVehicle);
+			WriteRecord(body, entry, hasVehicle, hasAmbient);
 
 			if (entry.Phone?.BatteryPercent is { } battery && (lastBattery != battery || entry.Utc - lastDeviceInfo >= DeviceInfoInterval))
 			{
@@ -211,11 +222,11 @@ public static class FitWriter
 		});
 	}
 
-	private static void WriteRecord(MemoryStream body, Entry entry, bool hasVehicle)
+	private static void WriteRecord(MemoryStream body, Entry entry, bool hasVehicle, bool hasAmbient)
 	{
-		Data(body, RecordLocal, (entry, hasVehicle), static (w, args) =>
+		Data(body, RecordLocal, (entry, hasVehicle, hasAmbient), static (w, args) =>
 		{
-			(Entry entry, bool hasVehicle) = args;
+			(Entry entry, bool hasVehicle, bool hasAmbient) = args;
 			TrackPoint? p = entry.Point;
 			PhoneTelemetry? phone = entry.Phone;
 
@@ -246,15 +257,26 @@ public static class FitWriter
 			w.Byte(phone?.CellSignalLevel is { } cellLevel ? (byte)Math.Clamp(cellLevel, 0, 254) : byte.MaxValue);
 			w.Byte(phone?.CellSignalDbm is { } cellDbm ? (byte)(sbyte)Math.Clamp(cellDbm, -126, 0) : (byte)0x7F);
 			w.S16(MillisecondOffset(entry.Utc));
-			if (!hasVehicle) return;
-			VehicleTelemetry? vehicle = phone?.Vehicle;
-			w.F32(vehicle?.BatteryPercent);
-			w.F32(vehicle?.Voltage);
-			w.F32(vehicle?.Current);
-			w.F32(vehicle?.SpeedRaw);
-			w.F32(vehicle?.Temperature);
-			w.F32(vehicle?.RideMode);
-			for (int i = 0; i < 13; i++) w.F32(vehicle?.GroupVoltages is { Length: 13 } groups ? groups[i] : null);
+			if (hasVehicle)
+			{
+				VehicleTelemetry? vehicle = phone?.Vehicle;
+				w.F32(vehicle?.BatteryPercent);
+				w.F32(vehicle?.Voltage);
+				w.F32(vehicle?.Current);
+				w.F32(vehicle?.SpeedRaw);
+				w.F32(vehicle?.Temperature);
+				w.F32(vehicle?.RideMode);
+				for (int i = 0; i < 13; i++) w.F32(vehicle?.GroupVoltages is { Length: 13 } groups ? groups[i] : null);
+				w.F32(vehicle?.RangeKilometers);
+				w.F32(vehicle?.TripKilometers);
+				w.F32(vehicle?.OdometerKilometers);
+			}
+
+			if (!hasAmbient) return;
+			AmbientTelemetry? ambient = phone?.Ambient;
+			w.F32(ambient?.TemperatureCelsius);
+			w.F32(ambient?.HumidityPercent);
+			w.F32(ambient?.BatteryPercent);
 		});
 	}
 

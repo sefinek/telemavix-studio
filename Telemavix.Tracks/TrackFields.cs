@@ -34,6 +34,12 @@ public static class TrackFields
 		public const string VehicleTemperature = "vehicle_temp";
 		public const string VehicleMode = "vehicle_mode";
 		public const string GroupVoltages = "vehicle_group_volts";
+		public const string VehicleRange = "vehicle_range";
+		public const string VehicleTrip = "vehicle_trip";
+		public const string VehicleOdometer = "vehicle_odometer";
+		public const string AmbientTemperature = "ambient_temp";
+		public const string AmbientHumidity = "ambient_humidity";
+		public const string AmbientBattery = "ambient_battery";
 
 		/// <summary>Milliseconds to add to a record's or a timer event's whole-second timestamp (-500 to 500).</summary>
 		public const string TimeOffsetMilliseconds = "time_offset_ms";
@@ -66,6 +72,12 @@ public static class TrackFields
 		public const string VehicleTemperature = "vehicleTemp";
 		public const string VehicleMode = "vehicleMode";
 		public const string GroupVoltages = "vehicleGroupVolts";
+		public const string VehicleRange = "vehicleRange";
+		public const string VehicleTrip = "vehicleTrip";
+		public const string VehicleOdometer = "vehicleOdometer";
+		public const string AmbientTemperature = "ambientTemp";
+		public const string AmbientHumidity = "ambientHumidity";
+		public const string AmbientBattery = "ambientBattery";
 
 		/// <summary>In metadata's extensions: the TrackTimeSource by name.</summary>
 		public const string TimeSource = "timeSource";

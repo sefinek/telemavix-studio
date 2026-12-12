@@ -350,6 +350,7 @@ public static class FitReader
 		double? pressure = null, batteryTemperature = null, light = null, bearing = null;
 		double? accelX = null, accelY = null, accelZ = null, gyroX = null, gyroY = null, gyroZ = null;
 		VehicleTelemetry? vehicle = null;
+		AmbientTelemetry? ambient = null;
 		long? satellites = null, charging = null, cellLevel = null, cellDbm = null;
 
 		int at = definition.Fields.Sum(f => f.Size);
@@ -386,6 +387,12 @@ public static class FitReader
 					for (; i < volts.Length && Float(bytes.Slice(i * 4, 4), big) is { } v; i++) volts[i] = v;
 					if (i == volts.Length) vehicle = (vehicle ?? new()) with { GroupVoltages = volts };
 					break;
+				case TrackFields.Fit.VehicleRange when Float(bytes, big) is { } range: vehicle = (vehicle ?? new()) with { RangeKilometers = range }; break;
+				case TrackFields.Fit.VehicleTrip when Float(bytes, big) is { } trip: vehicle = (vehicle ?? new()) with { TripKilometers = trip }; break;
+				case TrackFields.Fit.VehicleOdometer when Float(bytes, big) is { } odometer: vehicle = (vehicle ?? new()) with { OdometerKilometers = odometer }; break;
+				case TrackFields.Fit.AmbientTemperature when Float(bytes, big) is { } airTemperature: ambient = (ambient ?? new()) with { TemperatureCelsius = airTemperature }; break;
+				case TrackFields.Fit.AmbientHumidity when Float(bytes, big) is { } humidity: ambient = (ambient ?? new()) with { HumidityPercent = humidity }; break;
+				case TrackFields.Fit.AmbientBattery when Float(bytes, big) is { } sensorBattery: ambient = (ambient ?? new()) with { BatteryPercent = sensorBattery }; break;
 				case TrackFields.Fit.CellLevel: cellLevel = Number(bytes, 0x02, big); break;
 				case TrackFields.Fit.CellDbm: cellDbm = Number(bytes, 0x01, big); break;
 			}
@@ -402,7 +409,7 @@ public static class FitReader
 			light is >= 0 ? light : null,
 			PhoneReading.CellBarsOf(cellLevel),
 			cellDbm is <= 0 and >= -140 ? (int?)cellDbm : null,
-			satellites is <= 250 ? (int?)satellites : null, vehicle);
+			satellites is <= 250 ? (int?)satellites : null, vehicle, ambient);
 		return (reading, reading.Satellites);
 	}
 

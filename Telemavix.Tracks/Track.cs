@@ -29,12 +29,13 @@ public sealed record PhoneTelemetry(
 	int? CellSignalLevel = null,
 	int? CellSignalDbm = null,
 	BatteryCondition? BatteryHealth = null,
-	VehicleTelemetry? Vehicle = null);
+	VehicleTelemetry? Vehicle = null,
+	AmbientTelemetry? Ambient = null);
 
 /// <summary>
 ///     What the vehicle the phone rides on reports about itself (a Segway scooter): charge in percent, pack voltage and current (negative while charging),
 ///     <see cref="SpeedRaw" /> as the vehicle gives it (its unit is not known for sure), the vehicle's temperature in °C, its ride mode by number, and the voltages
-///     of the battery's cell groups.
+///     of the battery's cell groups, and the distances the vehicle keeps: what it says it can still go, the trip and the odometer, in kilometers.
 /// </summary>
 public sealed record VehicleTelemetry(
 	double? BatteryPercent = null,
@@ -43,7 +44,16 @@ public sealed record VehicleTelemetry(
 	double? SpeedRaw = null,
 	double? Temperature = null,
 	double? RideMode = null,
-	double[]? GroupVoltages = null);
+	double[]? GroupVoltages = null,
+	double? RangeKilometers = null,
+	double? TripKilometers = null,
+	double? OdometerKilometers = null);
+
+/// <summary>What an outdoor thermometer beside the phone reports (Xiaomi LYWSD03MMC): the air temperature in °C, the relative humidity and the sensor's own battery charge, both in percent.</summary>
+public sealed record AmbientTelemetry(
+	double? TemperatureCelsius = null,
+	double? HumidityPercent = null,
+	double? BatteryPercent = null);
 
 /// <summary>One fix: UTC time, position and whatever the device measured at that moment.</summary>
 public sealed record TrackPoint(

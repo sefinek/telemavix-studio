@@ -29,7 +29,9 @@ public enum PhoneSensors
 	Bearing = 64,
 	CellSignal = 128,
 	BatteryTemperature = 256,
-	Charging = 512
+	Charging = 512,
+	Ambient = 1024,
+	Vehicle = 2048
 }
 
 /// <summary>
@@ -76,6 +78,8 @@ public sealed record ExternalTrackFacts(
 			if (reading.CellSignalLevel is not null || reading.CellSignalDbm is not null) sensors |= PhoneSensors.CellSignal;
 			if (reading.BatteryTemperatureCelsius is not null) sensors |= PhoneSensors.BatteryTemperature;
 			if (reading.IsCharging is not null) sensors |= PhoneSensors.Charging;
+			if (reading.Ambient is not null) sensors |= PhoneSensors.Ambient;
+			if (reading.Vehicle is not null) sensors |= PhoneSensors.Vehicle;
 		}
 
 		if (satellites.Count > 0) sensors |= PhoneSensors.Satellites;

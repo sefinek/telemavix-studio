@@ -117,9 +117,11 @@ public sealed class ExternalTrack
 			sorted.Add(point);
 		}
 
-		if (sorted.Count < 2) throw new InvalidDataException("The track has fewer than two usable fixes.");
+		// A FIT may hold only what the device measured (a phone's sensors with no GPS signal): it has no route, but it is still a track to take readings from.
+		if (sorted.Count < 2 && (phoneSamples ?? []).Where(s => !s.Reading.IsEmpty).Select(s => s.Utc).Distinct().Count() < 2)
+			throw new InvalidDataException("The track has fewer than two usable fixes or readings.");
 
-		Points = sorted;
+		Points = sorted.Count < 2 ? [] : sorted;
 		Pauses = [.. (pauses ?? []).OrderBy(p => p.FromUtc)];
 		Recordings = [.. (recordings ?? []).Where(r => r.EndUtc > r.StartUtc).OrderBy(r => r.StartUtc)];
 		Batteries = [.. (batteries ?? []).Where(b => double.IsFinite(b.Percent) && b.Percent is >= 0 and <= 100).OrderBy(b => b.Utc)];
@@ -137,6 +139,8 @@ public sealed class ExternalTrack
 		_withoutPosition = [.. samples.Select(s => s.Utc).Order()];
 		_phone = [.. sorted.Where(p => p.Phone is not null).Select(p => (p.Utc, p.Phone!)), .. samples.Select(s => (s.Utc, s.Reading))];
 		_phone.Sort(static (a, b) => a.Utc.CompareTo(b.Utc));
+		StartUtc = Points.Count > 0 ? Points[0].Utc : _phone[0].Utc;
+		EndUtc = Points.Count > 0 ? Points[^1].Utc : _phone[^1].Utc;
 		PhoneStaleSeconds = _phone.Count < 2
 			? MinGapSeconds
 			: Math.Max(MinGapSeconds, GapIntervals * _phone.Zip(_phone.Skip(1), (a, b) => (b.Utc - a.Utc).TotalSeconds).Order().ElementAt((_phone.Count - 1) / 2));
@@ -269,8 +273,13 @@ public sealed class ExternalTrack
 	/// <summary>The time between two fixes from which the device is taken to have written nothing.</summary>
 	public double GapSeconds { get; }
 
-	public DateTime StartUtc => Points[0].Utc;
-	public DateTime EndUtc => Points[^1].Utc;
+	/// <summary>The track's first and last moment: those of its fixes, or of its readings when it has no route.</summary>
+	public DateTime StartUtc { get; }
+
+	public DateTime EndUtc { get; }
+
+	/// <summary>The track has a route. Without one (a phone's readings recorded with no GPS signal) it can only add readings to a recording, never a position.</summary>
+	public bool HasPositions => Points.Count > 0;
 
 	private static bool IsPosition(ExternalTrackPoint point)
 	{
@@ -284,7 +293,7 @@ public sealed class ExternalTrack
 	/// </summary>
 	public ExternalTrackSample? At(DateTime utc, ref int cursor)
 	{
-		if (utc < StartUtc || utc > EndUtc) return null;
+		if (!HasPositions || utc < StartUtc || utc > EndUtc) return null;
 
 		cursor = Math.Clamp(cursor, 0, Points.Count - 2);
 		if (Points[cursor].Utc > utc) cursor = 0;

@@ -31,9 +31,12 @@ public static class OverlayPresetStore
 	/// <summary>Id of the fifth built-in preset, for activities recorded by a Garmin watch (OverlayPreset.CreateGarmin) - read-only like the others.</summary>
 	public const string GarminPresetId = "garmin";
 
+	/// <summary>Id of the sixth built-in preset, Telemavix GPS with the scooter's and the outdoor thermometer's readings (OverlayPreset.CreateTelemavixGpsExtended) - read-only like the others.</summary>
+	public const string TelemavixGpsExtendedPresetId = "telemavix-gps-extended";
+
 	public static bool IsBuiltIn(string? id)
 	{
-		return id is DefaultPresetId or DronePresetId or FpvPresetId or TelemavixGpsPresetId or GarminPresetId;
+		return id is DefaultPresetId or DronePresetId or FpvPresetId or TelemavixGpsPresetId or GarminPresetId or TelemavixGpsExtendedPresetId;
 	}
 
 	/// <summary>The built-in layouts for a drone's footage.</summary>
@@ -52,6 +55,7 @@ public static class OverlayPresetStore
 			units.ApplyTo(OverlayPreset.CreateDrone(DronePresetId, CoreStrings.Preset_DjiDrones)),
 			units.ApplyTo(OverlayPreset.CreateFpv(FpvPresetId, CoreStrings.Preset_FpvDrones)),
 			units.ApplyTo(OverlayPreset.CreateTelemavixGps(TelemavixGpsPresetId, CoreStrings.Preset_TelemavixGps)),
+			units.ApplyTo(OverlayPreset.CreateTelemavixGpsExtended(TelemavixGpsExtendedPresetId, CoreStrings.Preset_TelemavixGpsExtended)),
 			units.ApplyTo(OverlayPreset.CreateGarmin(GarminPresetId, CoreStrings.Preset_Garmin))
 		];
 	}

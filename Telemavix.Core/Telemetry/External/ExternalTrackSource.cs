@@ -8,9 +8,15 @@ namespace Telemavix.Core.Telemetry.External;
 ///     A track file to put onto a recording's telemetry. `OffsetSeconds` is how far the track's clock is ahead of the camera's
 ///     clock. Synchronization anchors work without a camera date and optionally correct clock drift. `Supplement` keeps the recording's own
 ///     position, speed and time and takes from the track only what the camera lacks (<see cref="ExternalTrackMergeMode.Supplement" />).
+///     `FromTrack` says exactly which kinds of reading the track gives where both it and the recording have them; null is what a project made before it
+///     held: all of them, or none with `Supplement`.
 /// </summary>
-public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = null, TrackSynchronization? Synchronization = null, bool Supplement = false)
+public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = null, TrackSynchronization? Synchronization = null, bool Supplement = false, TrackOverlap? FromTrack = null)
 {
+	/// <summary>The kinds of reading taken from the track file.</summary>
+	[System.Text.Json.Serialization.JsonIgnore]
+	public TrackOverlap Selection => FromTrack ?? (Supplement ? TrackOverlap.None : TrackOverlap.All);
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Path) || OffsetSeconds is { } offset && !double.IsFinite(offset) || OffsetSeconds is not null && Synchronization is not null)
@@ -176,6 +182,6 @@ public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = nu
 		if (frames.Count == 0 || synchronization.At(frames[0].SampleTimeSeconds) > track.EndUtc || synchronization.At(frames[^1].SampleTimeSeconds) < track.StartUtc)
 			throw new InvalidOperationException(CoreStrings.ExternalTrack_NoOverlap);
 		AppLogger.Info($"Track {name}: video start {synchronization.At(0):O}, clock rate {synchronization.Rate:0.#########}");
-		return (ExternalTrackMerge.Apply(frames, track, synchronization, Supplement ? ExternalTrackMergeMode.Supplement : ExternalTrackMergeMode.Replace), track);
+		return (ExternalTrackMerge.Apply(frames, track, synchronization, Selection), track);
 	}
 }

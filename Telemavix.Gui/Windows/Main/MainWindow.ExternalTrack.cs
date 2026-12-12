@@ -258,6 +258,12 @@ public partial class MainWindow
 				ExternalTrackReader.TryRead(path, out ExternalTrack? read, out string? error);
 				return (read, error);
 			});
+			if (track is { HasPositions: false })
+			{
+				track = null;
+				problem = Strings.TrackOnly_NoRoute;
+			}
+
 			if (track is null)
 			{
 				AppendLog(string.Format(Strings.TrackOnly_Failed, problem), LogLevel.Warn);

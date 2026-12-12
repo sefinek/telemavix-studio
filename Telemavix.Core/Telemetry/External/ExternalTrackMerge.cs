@@ -17,8 +17,17 @@ public static class ExternalTrackMerge
 
 	public static List<TelemetryFrame> Apply(IReadOnlyList<TelemetryFrame> frames, ExternalTrack track, TrackSynchronization synchronization,
 		ExternalTrackMergeMode mode = ExternalTrackMergeMode.Replace)
+		=> Apply(frames, track, synchronization, mode == ExternalTrackMergeMode.Supplement ? TrackOverlap.None : TrackOverlap.All);
+
+	/// <summary>
+	///     `fromTrack` says which kinds of reading are taken from the track file where it has them; the rest stays the recording's, and the track only fills what the recording lacks.
+	///     A track with no route has no position or altitude to give, whatever is asked.
+	/// </summary>
+	public static List<TelemetryFrame> Apply(IReadOnlyList<TelemetryFrame> frames, ExternalTrack track, TrackSynchronization synchronization, TrackOverlap fromTrack)
 	{
-		bool supplement = mode == ExternalTrackMergeMode.Supplement;
+		if (!track.HasPositions) fromTrack &= ~(TrackOverlap.Position | TrackOverlap.Altitude);
+		bool supplement = !fromTrack.HasFlag(TrackOverlap.Position);
+		bool trackAltitude = fromTrack.HasFlag(TrackOverlap.Altitude), trackTemperature = fromTrack.HasFlag(TrackOverlap.Temperature), trackSatellites = fromTrack.HasFlag(TrackOverlap.Satellites);
 		synchronization.Validate();
 		var result = new List<TelemetryFrame>(frames.Count);
 		var fill = new GpsForwardFill();
@@ -32,7 +41,9 @@ public static class ExternalTrackMerge
 			PhoneReading? phone = track.PhoneAt(utc);
 			TelemetryFrame merged = frame with
 			{
-				AmbientTemperatureCelsius = reading?.TemperatureCelsius ?? (supplement ? frame.AmbientTemperatureCelsius : null),
+				AmbientTemperatureCelsius = trackTemperature
+					? reading?.TemperatureCelsius ?? phone?.Ambient?.TemperatureCelsius ?? frame.AmbientTemperatureCelsius
+					: frame.AmbientTemperatureCelsius ?? reading?.TemperatureCelsius ?? phone?.Ambient?.TemperatureCelsius,
 				DeviceDistanceMeters = reading?.DistanceMeters,
 				DeviceBatteryPercent = track.BatteryAt(utc),
 				DroneBattery = track.DroneBatteryAt(utc),
@@ -43,9 +54,9 @@ public static class ExternalTrackMerge
 				GpsLevel = reading is { State: ExternalTrackState.Fix } leveled ? leveled.GpsLevel : supplement ? frame.GpsLevel : null,
 				HeightAboveHomeMeters = reading is { State: ExternalTrackState.Fix } fix ? fix.HeightMeters : null,
 				VerticalSpeedMs = reading is { State: ExternalTrackState.Fix } climbing ? climbing.VerticalSpeedMs : null,
-				GpsSatellites = supplement && frame.HasGpsFix && frame.GpsSatellites is not null
+				GpsSatellites = !trackSatellites && frame.HasGpsFix && frame.GpsSatellites is not null
 					? frame.GpsSatellites
-					: phone?.Satellites ?? (reading is { State: ExternalTrackState.Fix } counted ? counted.Satellites : null),
+					: phone?.Satellites ?? (reading is { State: ExternalTrackState.Fix } counted ? counted.Satellites : null) ?? (trackSatellites ? frame.GpsSatellites : null),
 				HeartRateBpm = reading is { State: ExternalTrackState.Fix } pulse ? pulse.HeartRateBpm : null,
 				Phone = phone,
 				CadencePerMinute = reading is { State: ExternalTrackState.Fix } pedaling ? pedaling.CadencePerMinute : null,
@@ -55,10 +66,13 @@ public static class ExternalTrackMerge
 					? TelemetryMath.HaversineMeters(home.Latitude, home.Longitude, at.Latitude, at.Longitude)
 					: null
 			};
-			if (supplement && frame.HasGpsFix && (frame.Latitude != 0 || frame.Longitude != 0))
+			bool cameraFix = frame.HasGpsFix && (frame.Latitude != 0 || frame.Longitude != 0);
+			if (supplement && cameraFix)
 			{
 				fill.Apply(frame.Latitude, frame.Longitude, frame.AltitudeMeters);
-				result.Add(merged with { GpsTimestamp = frame.GpsTimestamp ?? utc });
+				// The camera keeps the position, the track's altitude replaces its own where that was asked for.
+				double altitude = trackAltitude && reading is { State: ExternalTrackState.Fix, AltitudeMeters: { } trackHeight } ? trackHeight : frame.AltitudeMeters;
+				result.Add(merged with { GpsTimestamp = frame.GpsTimestamp ?? utc, AltitudeMeters = altitude });
 				continue;
 			}
 
@@ -82,6 +96,8 @@ public static class ExternalTrackMerge
 			}
 
 			(double latitude, double longitude, double altitudeMeters, _) = fill.Apply(sample.Latitude, sample.Longitude, sample.AltitudeMeters);
+			// The position is the track's; the altitude stays the camera's where it has one and the track is not asked for it.
+			if (!trackAltitude && cameraFix) altitudeMeters = frame.AltitudeMeters;
 			result.Add(merged with
 			{
 				Latitude = latitude, Longitude = longitude, AltitudeMeters = altitudeMeters, HasGpsFix = true, GpsSpeedMs = sample.SpeedMs, GpsTimestamp = utc

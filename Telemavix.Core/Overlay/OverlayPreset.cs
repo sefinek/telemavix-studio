@@ -199,6 +199,83 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 		};
 	}
 
+	/// <summary>
+	///     Telemavix GPS with the scooter and the outdoor thermometer the phone is paired with, laid out by what the readings are about instead of who measured them. The left side keeps
+	///     the track's stats and the map; the right edge is one column from the top down to the speed gauge: the phone's status (GPS, mobile signal, battery) as a row, the weather (the air's
+	///     temperature and humidity, the pressure) under it, and the scooter's battery, with its temperature, just above the gauge it goes with. The phone battery's temperature is left out - the
+	///     air's is shown instead - and so are the light, the thermometer's battery, the scooter's range, trip and odometer (the track's own distance says the trip, the others are no live
+	///     reading of the ride), which are off like in the default layout. A widget the ride has no reading for is turned off at render time (OverlayDataRequirements).
+	/// </summary>
+	public static OverlayPreset CreateTelemavixGpsExtended(string id, string name)
+	{
+		OverlayPreset basis = CreateTelemavixGps(id, name);
+		OverlayPreset original = CreateDefault(id, name);
+		float top = basis.Elements.First(e => e is DateTimeTextElement).Y;
+
+		Dictionary<OverlayElementType, OverlayElement> phone = RightEdgeRow(top,
+		[
+			basis.Elements.OfType<SatellitesElement>().Single(), basis.Elements.OfType<CellSignalElement>().Single(),
+			basis.Elements.OfType<DeviceBatteryElement>().Single() with { ShowTemperature = false }
+		], out float rowBottom);
+
+		Dictionary<OverlayElementType, OverlayElement> weather = RightEdgeColumn(rowBottom + ExtendedGroupGap,
+		[
+			basis.Elements.OfType<AmbientTemperatureElement>().Single() with { Label = CoreStrings.Overlay_AirTemperature }, basis.Elements.OfType<HumidityElement>().Single(),
+			basis.Elements.OfType<PressureElement>().Single()
+		]);
+
+		// Its ink bottom is just above the gauge's top: placed at the top first to learn how tall it is.
+		SpeedGaugeElement gauge = basis.Elements.OfType<SpeedGaugeElement>().Single();
+		ScooterBatteryElement battery = basis.Elements.OfType<ScooterBatteryElement>().Single() with { ShowIcon = true, ColorByCharge = true, ShowTemperature = true };
+		float batteryHeight = BoxOf(battery).Height;
+		Dictionary<OverlayElementType, OverlayElement> scooter = RightEdgeColumn(gauge.Y - OverlayElementBounds.SpeedRadius - ExtendedGroupGap - batteryHeight, [battery]);
+
+		return basis with
+		{
+			Elements =
+			[
+				.. basis.Elements.Select(e => e switch
+				{
+					SatellitesElement or CellSignalElement or DeviceBatteryElement => phone[e.Type] with { Id = e.Id },
+					AmbientTemperatureElement or HumidityElement or PressureElement => weather[e.Type] with { Id = e.Id },
+					ScooterBatteryElement => scooter[e.Type] with { Id = e.Id },
+					LightElement or ThermometerBatteryElement or ScooterRangeElement or ScooterTripElement or ScooterOdometerElement => original.Elements.Single(o => o.Id == e.Id),
+					_ => e
+				})
+			]
+		};
+	}
+
+	/// <summary>The gap between a group of widgets and the one beside or under it in the extended Telemavix GPS layout (on top of the gap a stat has under itself).</summary>
+	private const float ExtendedGroupGap = 70;
+
+	/// <summary>A widget's box around its anchor, measured with its own caption.</summary>
+	private static SKRect BoxOf(StyledOverlayElement e)
+	{
+		return OverlayElementBounds.GetBounds(e.Type, 0, 0, 1, label: (e as LabeledStatElement)?.Label, element: e);
+	}
+
+	/// <summary>
+	///     The widgets side by side ending on the right margin, in the order given from the left, each lined up to the right and their tops on `edge`; `bottom` is where the lowest one ends.
+	/// </summary>
+	private static Dictionary<OverlayElementType, OverlayElement> RightEdgeRow(float edge, IReadOnlyList<StyledOverlayElement> elements, out float bottom, float gap = 90)
+	{
+		float right = OverlayElementBounds.ReferenceWidth - OverlayElementBounds.Margin;
+		Dictionary<OverlayElementType, OverlayElement> row = [];
+		bottom = edge;
+		foreach (StyledOverlayElement e in elements.Reverse())
+		{
+			StyledOverlayElement aligned = e with { Visible = true, TextAlign = TextAlign.Right };
+			SKRect box = BoxOf(aligned);
+			aligned = aligned with { Y = edge - box.Top, X = right - OverlayElementBounds.TextBoxRight(aligned) };
+			row[e.Type] = aligned;
+			bottom = Math.Max(bottom, aligned.Y + box.Bottom);
+			right = aligned.X + box.Left - gap;
+		}
+
+		return row;
+	}
+
 	/// <summary>The GPS alert at the top center, on the row of the date and a right-edge column; its panel is as high as a stat, so nothing sits under it.</summary>
 	private static OverlayElement GpsAlertAtTopCenter(GpsAlertElement alert, float top)
 	{
@@ -208,11 +285,11 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 
 	/// <summary>
 	///     The widgets lined up to the right in a column down the right edge, from `top`: each under the one before it by the gap a plain stat has between two
-	///     (the column's step less a stat's height). Keyed by type, the id is left for the caller.
+	///     (the column's step less a stat's height). Keyed by type, the id is left for the caller. The text ends on `rightEdge` - the right margin without one.
 	/// </summary>
-	private static Dictionary<OverlayElementType, OverlayElement> RightEdgeColumn(float top, IReadOnlyList<StyledOverlayElement> elements)
+	private static Dictionary<OverlayElementType, OverlayElement> RightEdgeColumn(float top, IReadOnlyList<StyledOverlayElement> elements, float? rightEdge = null)
 	{
-		const float width = OverlayElementBounds.ReferenceWidth;
+		float edge = rightEdge ?? OverlayElementBounds.ReferenceWidth - OverlayElementBounds.Margin;
 		float statHeight = OverlayElementBounds.GetBounds(OverlayElementType.Pressure, 0, 0, 1).Height;
 		float rowGap = StatColumnStep - statHeight;
 		float nextRowTop = top;
@@ -223,7 +300,7 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 			SKRect box = OverlayElementBounds.GetBounds(e.Type, 0, 0, 1, element: aligned);
 			aligned = aligned with { Y = nextRowTop - box.Top };
 			nextRowTop += box.Height + rowGap;
-			column[e.Type] = aligned with { X = width - OverlayElementBounds.Margin - OverlayElementBounds.TextBoxRight(aligned) };
+			column[e.Type] = aligned with { X = edge - OverlayElementBounds.TextBoxRight(aligned) };
 		}
 
 		return column;
@@ -399,7 +476,13 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 			new PressureElement { X = 1200, Y = 2000, Visible = false },
 			new LightElement { X = 3400, Y = 1100, Visible = false },
 			new CellSignalElement { X = 3400, Y = 800, Visible = false },
-			new CadenceElement { X = 2900, Y = 500, Visible = false }
+			new CadenceElement { X = 2900, Y = 500, Visible = false },
+			new HumidityElement { X = 1700, Y = 500, Visible = false },
+			new ThermometerBatteryElement { X = 1700, Y = 800, Visible = false },
+			new ScooterBatteryElement { X = 700, Y = 1400, Visible = false },
+			new ScooterRangeElement { X = 700, Y = 1100, Visible = false },
+			new ScooterTripElement { X = 700, Y = 500, Visible = false },
+			new ScooterOdometerElement { X = 700, Y = 800, Visible = false }
 		];
 
 		// Each type's built-in instance gets a stable id (its own type name) rather than a random Guid, so a

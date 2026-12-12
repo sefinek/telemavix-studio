@@ -825,8 +825,8 @@ public sealed partial class OverlayRenderer : IDisposable
 			case DistanceElement distance:
 				DrawDistance(canvas, frame, distance);
 				break;
-			case TemperatureElementBase or DeviceDistanceElement or DeviceBatteryElement or WindProcessingElement or ImageLumaElement or HeightElement or HomeDistanceElement
-				or VerticalSpeedElement or SatellitesElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement:
+			case TemperatureElementBase or DeviceDistanceElement or ReadingBatteryElement or WindProcessingElement or ImageLumaElement or HeightElement or HomeDistanceElement
+				or VerticalSpeedElement or SatellitesElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or HumidityElement:
 				DrawSensorStat(canvas, frame, (LabeledStatElement)element);
 				break;
 			case DroneBatteryElement droneBattery:

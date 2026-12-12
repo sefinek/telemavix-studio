@@ -146,7 +146,14 @@ public static class GpxReader
 			Reading(readings, TrackFields.Gpx.VehicleCurrent),
 			Reading(readings, TrackFields.Gpx.VehicleSpeedRaw),
 			Reading(readings, TrackFields.Gpx.VehicleTemperature),
-			Reading(readings, TrackFields.Gpx.VehicleMode), ReadGroupVoltages(readings));
+			Reading(readings, TrackFields.Gpx.VehicleMode), ReadGroupVoltages(readings),
+			Reading(readings, TrackFields.Gpx.VehicleRange),
+			Reading(readings, TrackFields.Gpx.VehicleTrip),
+			Reading(readings, TrackFields.Gpx.VehicleOdometer));
+		var ambient = new AmbientTelemetry(
+			Reading(readings, TrackFields.Gpx.AmbientTemperature),
+			Reading(readings, TrackFields.Gpx.AmbientHumidity),
+			Reading(readings, TrackFields.Gpx.AmbientBattery));
 		var phone = new PhoneReading(
 			Reading(readings, TrackFields.Gpx.Accuracy) is >= 0 and var accuracy ? accuracy : null,
 			Reading(readings, TrackFields.Gpx.Bearing) is >= 0 and <= 360 and var bearing ? bearing : null,
@@ -158,7 +165,7 @@ public static class GpxReader
 			Reading(readings, TrackFields.Gpx.Light) is >= 0 and var light ? light : null,
 			PhoneReading.CellBarsOf(Reading(readings, TrackFields.Gpx.CellLevel)),
 			Reading(readings, TrackFields.Gpx.CellDbm) is <= 0 and >= -140 and var dbm ? (int)dbm : null,
-			satellites, vehicle == new VehicleTelemetry() ? null : vehicle);
+			satellites, vehicle == new VehicleTelemetry() ? null : vehicle, ambient == new AmbientTelemetry() ? null : ambient);
 		return new ExternalTrackPoint(at, lat, lon, elevation, TemperatureCelsius: temperature, Satellites: satellites, HeartRateBpm: heartRate, Phone: phone.IsEmpty ? null : phone);
 	}
 

@@ -72,7 +72,13 @@ public enum OverlayElementType
 	Pressure,
 	Light,
 	CellSignal,
-	Cadence
+	Cadence,
+	ScooterBattery,
+	ScooterRange,
+	ScooterTrip,
+	ScooterOdometer,
+	Humidity,
+	ThermometerBattery
 }
 
 /// <summary>
@@ -144,6 +150,12 @@ public enum OverlayElementType
 [JsonDerivedType(typeof(LightElement), (int)OverlayElementType.Light)]
 [JsonDerivedType(typeof(CellSignalElement), (int)OverlayElementType.CellSignal)]
 [JsonDerivedType(typeof(CadenceElement), (int)OverlayElementType.Cadence)]
+[JsonDerivedType(typeof(ScooterBatteryElement), (int)OverlayElementType.ScooterBattery)]
+[JsonDerivedType(typeof(ScooterRangeElement), (int)OverlayElementType.ScooterRange)]
+[JsonDerivedType(typeof(ScooterTripElement), (int)OverlayElementType.ScooterTrip)]
+[JsonDerivedType(typeof(ScooterOdometerElement), (int)OverlayElementType.ScooterOdometer)]
+[JsonDerivedType(typeof(HumidityElement), (int)OverlayElementType.Humidity)]
+[JsonDerivedType(typeof(ThermometerBatteryElement), (int)OverlayElementType.ThermometerBattery)]
 public abstract record OverlayElement
 {
 	[JsonIgnore] public abstract OverlayElementType Type { get; }
@@ -357,14 +369,61 @@ public abstract record BatteryElement : LabeledStatElement
 }
 
 /// <summary>
+///     A battery whose reading is a plain percent: the same widget for every device that has one, only the source and the caption differ. ShowTemperature adds a line
+///     under the reading with the temperature that device reports, when the track has it (OverlayRenderer.BatteryNote).
+/// </summary>
+public abstract record ReadingBatteryElement : BatteryElement
+{
+	public bool ShowTemperature { get; init; }
+	public UnitSystem Units { get; init; } = UnitSystem.Metric;
+}
+
+/// <summary>
 ///     The battery of the device that recorded the track (a phone's, a GPS watch's): a plain reading, or the icon of the drone battery widget (ShowIcon), which shows a bolt while the phone
 ///     charges. ShowTemperature adds a line under the reading with the battery's temperature, when the track has it.
 /// </summary>
-public sealed record DeviceBatteryElement : BatteryElement
+public sealed record DeviceBatteryElement : ReadingBatteryElement
 {
 	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.DeviceBattery;
-	public bool ShowTemperature { get; init; }
+}
+
+/// <summary>The scooter's battery (Telemavix GPS reads it from the scooter): the device battery's widget with the scooter's charge, a bolt while its current runs backward, and the scooter's temperature under the reading.</summary>
+public sealed record ScooterBatteryElement : ReadingBatteryElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterBattery;
+}
+
+/// <summary>The battery of the outdoor thermometer beside the phone: the device battery's widget with the thermometer's charge and, under it, the air temperature it measures.</summary>
+public sealed record ThermometerBatteryElement : ReadingBatteryElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ThermometerBattery;
+}
+
+/// <summary>A distance the scooter keeps itself (not worked out from the track): what it says it can still go, its trip and its odometer.</summary>
+public abstract record ScooterDistanceElement : LabeledStatElement
+{
 	public UnitSystem Units { get; init; } = UnitSystem.Metric;
+}
+
+public sealed record ScooterRangeElement : ScooterDistanceElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterRange;
+}
+
+public sealed record ScooterTripElement : ScooterDistanceElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterTrip;
+}
+
+public sealed record ScooterOdometerElement : ScooterDistanceElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterOdometer;
+}
+
+/// <summary>The relative humidity of the air, in percent, from the outdoor thermometer beside the phone.</summary>
+public sealed record HumidityElement : LabeledStatElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.Humidity;
 }
 
 public sealed record AudioLevelElement : LabeledStatElement

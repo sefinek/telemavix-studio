@@ -37,7 +37,13 @@ public readonly record struct OverlayAvailability(
 	bool Pressure = false,
 	bool Light = false,
 	bool CellSignal = false,
-	bool Cadence = false)
+	bool Cadence = false,
+	bool ScooterBattery = false,
+	bool ScooterRange = false,
+	bool ScooterTrip = false,
+	bool ScooterOdometer = false,
+	bool Humidity = false,
+	bool ThermometerBattery = false)
 {
 	public static OverlayAvailability Of(IReadOnlyList<TelemetryFrame> frames, bool containerTime, ICameraFormat? camera)
 	{
@@ -65,7 +71,13 @@ public readonly record struct OverlayAvailability(
 			frames.Any(f => f.Phone?.PressureHectopascals is > 0),
 			frames.Any(f => f.Phone?.LightLux is >= 0),
 			frames.Any(f => f.Phone is { CellSignalDbm: not null } or { CellSignalLevel: not null }),
-			frames.Any(f => f.CadencePerMinute is > 0));
+			frames.Any(f => f.CadencePerMinute is > 0),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.BatteryPercent)),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.RangeKilometers)),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.TripKilometers)),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.OdometerKilometers)),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Ambient?.HumidityPercent)),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Ambient?.BatteryPercent)));
 	}
 
 	public IReadOnlyList<OverlayElement> Apply(IReadOnlyList<OverlayElement> layout)
@@ -122,6 +134,12 @@ public static class OverlayDataRequirements
 			OverlayElementType.Light => data.Light,
 			OverlayElementType.CellSignal => data.CellSignal,
 			OverlayElementType.Cadence => data.Cadence,
+			OverlayElementType.ScooterBattery => data.ScooterBattery,
+			OverlayElementType.ScooterRange => data.ScooterRange,
+			OverlayElementType.ScooterTrip => data.ScooterTrip,
+			OverlayElementType.ScooterOdometer => data.ScooterOdometer,
+			OverlayElementType.Humidity => data.Humidity,
+			OverlayElementType.ThermometerBattery => data.ThermometerBattery,
 			// Text and Image need no data.
 			_ => true
 		};

@@ -122,9 +122,9 @@ public partial class MainWindow
 		if (_suppressOverlayEvents || _editingElementId is not { } id) return;
 
 		bool icon = DeviceBatteryIconCheck.IsChecked == true, colored = DeviceBatteryColorCheck.IsChecked == true, temperature = DeviceBatteryTemperatureCheck.IsChecked == true;
-		UpdateElement(id, el => el is DeviceBatteryElement b ? b with { ShowIcon = icon, ColorByCharge = colored, ShowTemperature = temperature } : el);
+		UpdateElement(id, el => el is ReadingBatteryElement b ? b with { ShowIcon = icon, ColorByCharge = colored, ShowTemperature = temperature } : el);
 		SensorUnitsPanel.IsVisible = temperature;
-		if (ActiveElements.FirstOrDefault(el => el.Id == id) is DeviceBatteryElement updated) SensorStyle.Populate(updated);
+		if (ActiveElements.FirstOrDefault(el => el.Id == id) is ReadingBatteryElement updated) SensorStyle.Populate(updated);
 	}
 
 	private void OnSatellitesBarsChanged(object? sender, RoutedEventArgs e)

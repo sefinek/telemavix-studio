@@ -727,6 +727,9 @@ In Telemavix Studio, open Settings > Behavior > DJI drones and replace the key. 
   <data name="Preset_TelemavixGps" xml:space="preserve">
     <value>Telemavix GPS</value>
   </data>
+  <data name="Preset_TelemavixGpsExtended" xml:space="preserve">
+    <value>Telemavix GPS - extended</value>
+  </data>
   <data name="Overlay_AmbientTemperature" xml:space="preserve">
     <value>Track temperature</value>
   </data>
@@ -828,6 +831,27 @@ In Telemavix Studio, open Settings > Behavior > DJI drones and replace the key. 
   </data>
   <data name="Overlay_PhoneBattery" xml:space="preserve">
     <value>Phone battery</value>
+  </data>
+  <data name="Overlay_ScooterBattery" xml:space="preserve">
+    <value>Scooter battery</value>
+  </data>
+  <data name="Overlay_ThermometerBattery" xml:space="preserve">
+    <value>Thermometer battery</value>
+  </data>
+  <data name="Overlay_ScooterRange" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="Overlay_ScooterTrip" xml:space="preserve">
+    <value>Trip</value>
+  </data>
+  <data name="Overlay_ScooterOdometer" xml:space="preserve">
+    <value>Odometer</value>
+  </data>
+  <data name="Overlay_Humidity" xml:space="preserve">
+    <value>Humidity</value>
+  </data>
+  <data name="Overlay_AirTemperature" xml:space="preserve">
+    <value>Air temperature</value>
   </data>
   <data name="Overlay_Cadence" xml:space="preserve">
     <value>Cadence</value>

@@ -241,9 +241,13 @@ public static class OverlayElementBounds
 				OffsetY(MeasureLine("Confirm Landing", FlightModeSize, fontFamily), FlightModeBaseline)),
 			OverlayElementType.Signal => MeasureSignal(element as SignalElement ?? new SignalElement { X = 0, Y = 0, FontFamily = fontFamily, Label = label }),
 			OverlayElementType.FlightAlerts => FlightAlertsBox(fontFamily, (element as FlightAlertsElement)?.MaxLines ?? 1),
-			OverlayElementType.DeviceBattery => element is DeviceBatteryElement { ShowIcon: true } device
-				? MeasureBattery(device)
-				: MeasureStat(label ?? CoreStrings.Overlay_DeviceBattery, "100", "%", fontFamily, (element as DeviceBatteryElement)?.ShowTemperature == true ? SampleTemperatureNote : null),
+			OverlayElementType.DeviceBattery or OverlayElementType.ScooterBattery or OverlayElementType.ThermometerBattery => element is ReadingBatteryElement { ShowIcon: true } battery
+				? MeasureBattery(battery)
+				: MeasureStat(label ?? BatteryReadings.DefaultLabel(type), "100", "%", fontFamily, (element as ReadingBatteryElement)?.ShowTemperature == true ? SampleTemperatureNote : null),
+			OverlayElementType.ScooterRange => MeasureStat(label ?? CoreStrings.Overlay_ScooterRange, SampleDistanceValue, "KM", fontFamily),
+			OverlayElementType.ScooterTrip => MeasureStat(label ?? CoreStrings.Overlay_ScooterTrip, SampleDistanceValue, "KM", fontFamily),
+			OverlayElementType.ScooterOdometer => MeasureStat(label ?? CoreStrings.Overlay_ScooterOdometer, SampleDistanceValue, "KM", fontFamily),
+			OverlayElementType.Humidity => MeasureStat(label ?? CoreStrings.Overlay_Humidity, "100", "%", fontFamily),
 			OverlayElementType.AudioLevel => SKRect.Union(new SKRect(0, 20, OverlayRenderer.AudioMeterWidth, 56),
 				SKRect.Union(MeasureLine((label ?? CoreStrings.Overlay_AudioLevel).ToUpperInvariant(), LabelFontSize, fontFamily),
 					OffsetY(MeasureLine("RMS -128   PEAK -128 dBFS", SmallFontSize, fontFamily), 106))),
@@ -499,10 +503,10 @@ public static class OverlayElementBounds
 		string[] lines = element switch
 		{
 			DroneBatteryElement drone => OverlayRenderer.DroneBatteryLines(drone, OverlayRenderer.SampleDroneBattery),
-			DeviceBatteryElement { ShowTemperature: true } => [SampleTemperatureNote],
+			ReadingBatteryElement { ShowTemperature: true } => [SampleTemperatureNote],
 			_ => []
 		};
-		string caption = element.Label ?? (element is DroneBatteryElement ? CoreStrings.Overlay_DroneBattery : CoreStrings.Overlay_DeviceBattery);
+		string caption = element.Label ?? BatteryReadings.DefaultLabel(element.Type);
 		(float labelAscent, float labelDescent, float labelWidth) = LineExtent(caption.ToUpperInvariant(), LabelFontSize, family);
 		(float valueAscent, float valueDescent, float valueWidth) = LineExtent("100", DroneBatteryValueFontSize, family);
 		(_, _, float unitWidth) = LineExtent("%", UnitFontSize, family);
@@ -545,23 +549,23 @@ public static class OverlayElementBounds
 	/// <summary>The widgets drawn as a caption over a value and a unit (DrawStat), which can drop the caption or the unit and choose the caption's case.</summary>
 	public static bool SupportsStatParts(OverlayElement element)
 	{
-		return element is ElevationElement or GradientElement or DistanceElement or TemperatureElementBase or DeviceDistanceElement or DeviceBatteryElement
+		return element is ElevationElement or GradientElement or DistanceElement or TemperatureElementBase or DeviceDistanceElement or ReadingBatteryElement
 			or ImageLumaElement or HeightElement or HomeDistanceElement or VerticalSpeedElement or TripStatElement
-			or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement;
+			or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or HumidityElement;
 	}
 
 	/// <summary>The stat widgets whose reading has digits after a decimal point to choose.</summary>
 	public static bool SupportsDecimals(OverlayElement element)
 	{
-		return SupportsStatParts(element) && element is not (DeviceBatteryElement or ImageLumaElement or HeartRateElement or CadenceElement or LightElement or CellSignalElement);
+		return SupportsStatParts(element) && element is not (ReadingBatteryElement or ImageLumaElement or HeartRateElement or CadenceElement or LightElement or CellSignalElement or HumidityElement);
 	}
 
 	/// <summary>The widgets whose lines of text TextAlign lines up (the rest are one line, or a layout of their own).</summary>
 	public static bool SupportsTextAlign(OverlayElement element)
 	{
-		return element is ElevationElement or GradientElement or DistanceElement or TemperatureElementBase or DeviceDistanceElement or DeviceBatteryElement or SatellitesElement
+		return element is ElevationElement or GradientElement or DistanceElement or TemperatureElementBase or DeviceDistanceElement or ReadingBatteryElement or SatellitesElement
 			or ImageLumaElement or HeightElement or HomeDistanceElement or VerticalSpeedElement or TripStatElement or TextElement or ElapsedTimeTextElement
-			or CameraInfoElement or FlightModeElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement;
+			or CameraInfoElement or FlightModeElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or HumidityElement;
 	}
 
 	/// <summary>

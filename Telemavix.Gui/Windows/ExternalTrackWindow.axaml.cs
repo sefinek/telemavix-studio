@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Telemavix.Core;
+using Telemavix.Core.Overlay;
 using Telemavix.Core.Telemetry;
 using Telemavix.Core.Telemetry.External;
 
@@ -33,6 +34,9 @@ public partial class ExternalTrackWindow : Window
 	private Step _step;
 	private bool _proposalReady;
 	private bool _modeChosen;
+	private bool _choiceShown;
+	private TrackOverlap _overlap, _onlyFile;
+	private readonly Dictionary<TrackOverlap, (RadioButton Recording, RadioButton Track)> _trackChoices = [];
 	private bool _busy;
 	private bool _closed;
 
@@ -52,7 +56,6 @@ public partial class ExternalTrackWindow : Window
 		InitializeComponent();
 		_summary = summary;
 		Source = source;
-		SupplementToggle.IsChecked = source?.Supplement == true;
 		_pages = [FileStep, SyncStep, SummaryStep];
 		_dots = [.. StepTitles.Select(_ => StepDot())];
 		RemoveButton.IsVisible = source is not null;
@@ -197,12 +200,14 @@ public partial class ExternalTrackWindow : Window
 
 			bool attached = Source?.Path == path;
 			LoadedTrack = track;
+			_choiceShown = false;
 			_proposal = null;
 			_proposalReady = false;
 			_modeChosen = false;
 			_sync = null;
 			PathBox.Text = path;
-			_trackRange = string.Format(Strings.Track_Info, track.StartUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), track.EndUtc.ToString("HH:mm:ss", CultureInfo.InvariantCulture), track.Points.Count, track.Pauses.Count);
+			string from = track.StartUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), to = track.EndUtc.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+			_trackRange = track.HasPositions ? string.Format(Strings.Track_Info, from, to, track.Points.Count, track.Pauses.Count) : string.Format(Strings.Track_InfoRange, from, to);
 			TrackFileRows.Fill(TrackFileRowsHost, TrackFileRows.Of(track), 150, "rowHint", "summaryValue");
 			Log?.Invoke(string.Format(Strings.Track_Loaded, name, track.Points.Count, track.StartUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), track.EndUtc.ToString("HH:mm:ss", CultureInfo.InvariantCulture)), LogLevel.Info);
 			FirstAnchor.SetTrackPoints(track.Points);
@@ -458,19 +463,103 @@ public partial class ExternalTrackWindow : Window
 		SumRange.Text = _trackRange;
 		SumMethod.Text = sync.Second is not null ? Strings.Track_Method_ManualDrift : MatchesProposal(sync) ? MethodText(_proposal!.Method) : Strings.Track_Method_Manual;
 		SumCoverage.Text = string.Format(Strings.Track_Coverage, (int)Math.Round(coverage * 100));
+		ShowTelemetryChoice();
 
 		List<string> hints = [];
 		if (coverage < 0.995) hints.Add(Strings.Track_CoverageHint);
 		if (!exact) hints.Add(Strings.Track_VerifyHint);
-		Show(SummaryHint, string.Join(" ", hints));
+		SummaryHint.Text = string.Join(" ", hints);
+		SummaryAlert.IsVisible = hints.Count > 0;
 	}
+
+	/// <summary>
+	///     What each side holds, and where both have a kind of reading, the user's choice of which one it comes from: per kind, or all at once with the two buttons. What only one side has needs no
+	///     choice (it is used) and is shown as such. The last choice is the one offered first, and is kept.
+	/// </summary>
+	private void ShowTelemetryChoice()
+	{
+		if (LoadedTrack is not { } track) return;
+
+		NoRouteAlert.IsVisible = !track.HasPositions;
+		if (_choiceShown) return;
+
+		_choiceShown = true;
+		_trackChoices.Clear();
+		ChoiceRows.Children.Clear();
+		TrackOverlap camera = _summary?.TelemetryFrames is { } frames ? TrackConflicts.Camera(frames) : TrackOverlap.None, fromFile = TrackConflicts.Track(track);
+		_overlap = camera & fromFile;
+		_onlyFile = fromFile & ~camera;
+		AllRecordingButton.Content = Strings.Track_AllRecording;
+		AllTrackButton.Content = Strings.Track_AllTrack;
+		TrackOverlap wanted = Source is { } attached ? attached.Selection : OverlaySettingsStore.Load().PreferredFromTrack;
+		foreach ((TrackOverlap kind, string name) in Kinds)
+		{
+			bool inRecording = camera.HasFlag(kind), inFile = fromFile.HasFlag(kind);
+			if (!inRecording && !inFile) continue;
+
+			var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8 };
+			row.Children.Add(new TextBlock { Text = name, Classes = { "rowTitle" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+			if (inRecording && inFile)
+			{
+				var fromRecording = new RadioButton { Content = Strings.Track_FromRecording, GroupName = kind.ToString(), MinWidth = 110, IsChecked = !wanted.HasFlag(kind) };
+				var fromTrack = new RadioButton { Content = Strings.Track_FromFile, GroupName = kind.ToString(), MinWidth = 80, IsChecked = wanted.HasFlag(kind) };
+				Grid.SetColumn(fromRecording, 1);
+				Grid.SetColumn(fromTrack, 2);
+				row.Children.Add(fromRecording);
+				row.Children.Add(fromTrack);
+				_trackChoices[kind] = (fromRecording, fromTrack);
+			}
+			else
+			{
+				var only = new TextBlock { Text = inFile ? Strings.Track_OnlyInFile : Strings.Track_OnlyInRecording, Classes = { "rowHint" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+				Grid.SetColumn(only, 1);
+				Grid.SetColumnSpan(only, 2);
+				row.Children.Add(only);
+			}
+
+			ChoiceRows.Children.Add(row);
+		}
+
+		ChoiceHint.Text = _trackChoices.Count > 0 ? Strings.Track_ChoiceHint : Strings.Track_ChoiceHintSingle;
+		ChoiceButtons.IsVisible = _trackChoices.Count > 1;
+		ChoiceCard.IsVisible = ChoiceRows.Children.Count > 0;
+	}
+
+	/// <summary>The kinds of reading a choice is made for, in the order they are listed.</summary>
+	private static readonly (TrackOverlap Kind, string Name)[] Kinds =
+	[
+		(TrackOverlap.Position, Strings.Track_Kind_Position), (TrackOverlap.Altitude, Strings.Track_Kind_Altitude),
+		(TrackOverlap.Temperature, Strings.Track_Kind_Temperature), (TrackOverlap.Satellites, Strings.Track_Kind_Satellites)
+	];
+
+	/// <summary>Sets every kind both sides have to one source.</summary>
+	private void ChooseAll(bool fromTrack)
+	{
+		foreach ((RadioButton recording, RadioButton track) in _trackChoices.Values)
+		{
+			recording.IsChecked = !fromTrack;
+			track.IsChecked = fromTrack;
+		}
+	}
+
+	private void OnAllRecordingClick(object? sender, RoutedEventArgs e) => ChooseAll(false);
+
+	private void OnAllTrackClick(object? sender, RoutedEventArgs e) => ChooseAll(true);
 
 	private void Accept()
 	{
 		if (_sync is null || PathBox.Text is not { Length: > 0 } path) return;
 
 		if (MatchesProposal(_sync) && _proposal is { } used) Log?.Invoke(ProposalText(used), used.NeedsVerification ? LogLevel.Warn : LogLevel.Info);
-		Source = new ExternalTrackSource(path, Synchronization: _sync, Supplement: SupplementToggle.IsChecked == true);
+		TrackOverlap fromTrack = _trackChoices.Where(c => c.Value.Track.IsChecked == true).Aggregate(_onlyFile, (kinds, c) => kinds | c.Key);
+		TrackOverlap asked = _trackChoices.Keys.Aggregate(TrackOverlap.None, (kinds, kind) => kinds | kind);
+		if (asked != TrackOverlap.None)
+		{
+			OverlaySettings settings = OverlaySettingsStore.Load();
+			OverlaySettingsStore.Save(settings with { PreferredFromTrack = (settings.PreferredFromTrack & ~asked) | (fromTrack & asked) });
+		}
+
+		Source = new ExternalTrackSource(path, Synchronization: _sync, Supplement: fromTrack == TrackOverlap.None, FromTrack: fromTrack);
 		Accepted = true;
 		Close();
 	}

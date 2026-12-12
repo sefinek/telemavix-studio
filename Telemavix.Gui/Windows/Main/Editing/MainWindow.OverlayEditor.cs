@@ -275,6 +275,8 @@ public partial class MainWindow
 			OverlayElementType.HeartRate => Strings.Editor_UnavailableHeartRate,
 			OverlayElementType.Cadence => Strings.Editor_UnavailableCadence,
 			OverlayElementType.Pressure or OverlayElementType.Light or OverlayElementType.CellSignal => Strings.Editor_UnavailablePhoneSensor,
+			OverlayElementType.ScooterBattery or OverlayElementType.ScooterRange or OverlayElementType.ScooterTrip or OverlayElementType.ScooterOdometer => Strings.Editor_UnavailableScooter,
+			OverlayElementType.Humidity or OverlayElementType.ThermometerBattery => Strings.Editor_UnavailableThermometer,
 			OverlayElementType.Height or OverlayElementType.HomeDistance or OverlayElementType.VerticalSpeed or OverlayElementType.DroneBattery
 				or OverlayElementType.FlightAlerts or OverlayElementType.Signal or OverlayElementType.FlightMode or OverlayElementType.RcSticks
 				or OverlayElementType.AttitudeIndicator or OverlayElementType.Orientation3D => HasDroneLogData ? Strings.Editor_UnavailableInDroneLog : Strings.Editor_UnavailableDroneLog,
@@ -306,6 +308,12 @@ public partial class MainWindow
 			OverlayElementType.Pressure => PressureListItem,
 			OverlayElementType.Light => LightListItem,
 			OverlayElementType.CellSignal => CellSignalListItem,
+			OverlayElementType.ScooterBattery => ScooterBatteryListItem,
+			OverlayElementType.ScooterRange => ScooterRangeListItem,
+			OverlayElementType.ScooterTrip => ScooterTripListItem,
+			OverlayElementType.ScooterOdometer => ScooterOdometerListItem,
+			OverlayElementType.Humidity => HumidityListItem,
+			OverlayElementType.ThermometerBattery => ThermometerBatteryListItem,
 			OverlayElementType.AudioLevel => AudioLevelListItem,
 			OverlayElementType.WindProcessing => WindProcessingListItem,
 			OverlayElementType.ImageLuma => ImageLumaListItem,
@@ -596,7 +604,8 @@ public partial class MainWindow
 			TemperatureElementBase e => e with { Units = units },
 			DeviceDistanceElement e => e with { Units = units },
 			SatellitesElement e => e with { Units = units },
-			DeviceBatteryElement e => e with { Units = units },
+			ReadingBatteryElement e => e with { Units = units },
+			ScooterDistanceElement e => e with { Units = units },
 			PressureElement e => e with { Units = units },
 			HeightElement e => e with { Units = units },
 			HomeDistanceElement e => e with { Units = units },
@@ -900,6 +909,12 @@ public partial class MainWindow
 			case OverlayElementType.ImuTemperature:
 			case OverlayElementType.DeviceDistance:
 			case OverlayElementType.DeviceBattery:
+			case OverlayElementType.ScooterBattery:
+			case OverlayElementType.ThermometerBattery:
+			case OverlayElementType.ScooterRange:
+			case OverlayElementType.ScooterTrip:
+			case OverlayElementType.ScooterOdometer:
+			case OverlayElementType.Humidity:
 			case OverlayElementType.AudioLevel:
 			case OverlayElementType.WindProcessing:
 			case OverlayElementType.ImageLuma:
@@ -918,19 +933,19 @@ public partial class MainWindow
 				SensorLabelBox.Text = x.Label;
 				SensorLabelBox.PlaceholderText = OverlayRenderer.DefaultLabel(x);
 				SensorUnitsPanel.IsVisible = el is TemperatureElementBase or DeviceDistanceElement or HeightElement or HomeDistanceElement or VerticalSpeedElement or SatellitesElement or PressureElement
-					or DeviceBatteryElement { ShowTemperature: true };
-				SensorMetricRadio.Content = el switch { TemperatureElementBase or DeviceBatteryElement => "°C", PressureElement => "hPa", _ => Strings.Common_Metric };
-				SensorImperialRadio.Content = el switch { TemperatureElementBase or DeviceBatteryElement => "°F", PressureElement => "inHg", _ => Strings.Common_Imperial };
+					or ScooterDistanceElement or ReadingBatteryElement { ShowTemperature: true };
+				SensorMetricRadio.Content = el switch { TemperatureElementBase or ReadingBatteryElement => "°C", PressureElement => "hPa", _ => Strings.Common_Metric };
+				SensorImperialRadio.Content = el switch { TemperatureElementBase or ReadingBatteryElement => "°F", PressureElement => "inHg", _ => Strings.Common_Imperial };
 				UnitSystem units = el switch
 				{
-					TemperatureElementBase t => t.Units, DeviceDistanceElement d => d.Units, HeightElement h => h.Units, HomeDistanceElement a => a.Units,
-					VerticalSpeedElement v => v.Units, SatellitesElement g => g.Units, DeviceBatteryElement b => b.Units, PressureElement p => p.Units, _ => UnitSystem.Metric
+					TemperatureElementBase t => t.Units, DeviceDistanceElement d => d.Units, HeightElement h => h.Units, HomeDistanceElement a => a.Units, ScooterDistanceElement s => s.Units,
+					VerticalSpeedElement v => v.Units, SatellitesElement g => g.Units, ReadingBatteryElement b => b.Units, PressureElement p => p.Units, _ => UnitSystem.Metric
 				};
 				SetUnitsRadio(SensorMetricRadio, SensorImperialRadio, units);
 				SensorBarsPanel.IsVisible = el is SatellitesElement or CellSignalElement;
 				SatellitesAccuracyCheck.IsVisible = el is SatellitesElement;
-				SensorBatteryPanel.IsVisible = el is DeviceBatteryElement;
-				if (el is DeviceBatteryElement battery)
+				SensorBatteryPanel.IsVisible = el is ReadingBatteryElement;
+				if (el is ReadingBatteryElement battery)
 				{
 					DeviceBatteryIconCheck.IsChecked = battery.ShowIcon;
 					DeviceBatteryColorCheck.IsChecked = battery.ColorByCharge;
@@ -988,6 +1003,12 @@ public partial class MainWindow
 					PressureElement => Strings.Widget_PressureDescription,
 					LightElement => Strings.Widget_LightDescription,
 					CellSignalElement => Strings.Widget_CellSignalDescription,
+					ScooterBatteryElement => Strings.Widget_ScooterBatteryDescription,
+					ScooterRangeElement => Strings.Widget_ScooterRangeDescription,
+					ScooterTripElement => Strings.Widget_ScooterTripDescription,
+					ScooterOdometerElement => Strings.Widget_ScooterOdometerDescription,
+					HumidityElement => Strings.Widget_HumidityDescription,
+					ThermometerBatteryElement => Strings.Widget_ThermometerBatteryDescription,
 					HeightElement => Strings.Widget_HeightDescription,
 					HomeDistanceElement => Strings.Widget_HomeDistanceDescription,
 					VerticalSpeedElement => Strings.Widget_VerticalSpeedDescription,

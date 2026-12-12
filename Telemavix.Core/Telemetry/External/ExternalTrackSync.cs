@@ -41,7 +41,7 @@ public static class ExternalTrackSync
 
 	public static TrackSyncEstimate? Estimate(IReadOnlyList<TelemetryFrame> frames, double fps, ExternalTrack track)
 	{
-		if (frames.Count == 0 || fps <= 0) return null;
+		if (frames.Count == 0 || fps <= 0 || !track.HasPositions) return null;
 
 		return ByMotion(frames, fps, frames[^1].SampleTimeSeconds + 1 / fps, track);
 	}

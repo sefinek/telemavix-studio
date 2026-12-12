@@ -58,7 +58,7 @@
     <value>Microsoft Store</value>
   </data>
   <data name="Settings_UpdatedByStore" xml:space="preserve">
-    <value>New versions are delivered through the Microsoft Store.</value>
+    <value>The Microsoft Store provides updates for this app.</value>
   </data>
   <data name="RemoteAccess_Title" xml:space="preserve">
     <value>This version has been switched off</value>
@@ -1794,7 +1794,7 @@ Cancel asks again on the next start.</value>
     <value>Allowed in a film, with conditions</value>
   </data>
   <data name="MapSource_BestNoKey" xml:space="preserve">
-    <value>This map needs a free Esri API key. Without it the map is not downloaded and will not appear in the film. Paste a key below or choose another source.</value>
+    <value>This map requires a free Esri API key. To include a map in your video, paste a key below or choose a different source.</value>
   </data>
   <data name="MapSource_BestUses" xml:space="preserve">
     <value>Currently showing {0}, downloaded using your API key.</value>
@@ -1830,7 +1830,7 @@ Cancel asks again on the next start.</value>
     <value>This server's terms allow showing the credit only for a while</value>
   </data>
   <data name="MapSource_BulkPlan" xml:space="preserve">
-    <value>I have a paid Thunderforest plan that allows downloading maps in advance (Small Business or higher)</value>
+    <value>I have a Thunderforest Small Business plan or higher that allows downloading tiles in advance</value>
   </data>
   <data name="MapSource_CustomTileUrlTemplate" xml:space="preserve">
     <value>Custom tile URL template</value>
@@ -1848,7 +1848,7 @@ Cancel asks again on the next start.</value>
     <value>Esri API key not accepted</value>
   </data>
   <data name="MapKeyNotice_Message" xml:space="preserve">
-    <value>Esri maps are not downloaded and will not appear in the film. Enter a valid API key in the map source settings or choose another source.</value>
+    <value>To show the map in your video, enter a valid Esri API key in the map source settings or choose a different source.</value>
   </data>
   <data name="MapCompare_Button" xml:space="preserve">
     <value>Compare maps</value>
@@ -1899,13 +1899,13 @@ Cancel asks again on the next start.</value>
     <value>The terms allow tiles to be stored on disk without a time limit. The app reuses saved copies instead of downloading the same tiles again.</value>
   </data>
   <data name="MapTerms_CacheForbiddenInfo" xml:space="preserve">
-    <value>The app does not save these tiles to disk, because the terms prohibit it or tightly restrict it. It stores them only temporarily in memory, so map previews and rendering require an internet connection.</value>
+    <value>Under the provider's terms, the app keeps tiles only temporarily in memory. Previewing the map and rendering require an internet connection.</value>
   </data>
   <data name="MapTerms_CacheTemporaryInfo" xml:space="preserve">
-    <value>The terms allow only temporary tile storage. The app reuses copies saved on disk for {0} day, then deletes them and downloads the tiles again when needed.|The terms allow only temporary tile storage. The app reuses copies saved on disk for {0} days, then deletes them and downloads the tiles again when needed.</value>
+    <value>The terms allow temporary tile storage only. The app reuses tiles saved on disk for {0} day. It then deletes them and downloads them again as needed.|The terms allow temporary tile storage only. The app reuses tiles saved on disk for {0} days. It then deletes them and downloads them again as needed.</value>
   </data>
   <data name="MapTerms_CacheNotStatedInfo" xml:space="preserve">
-    <value>The terms do not specify rules for storing tiles on disk. The app reuses saved copies for {0} day, then deletes them and downloads the tiles again when needed.|The terms do not specify rules for storing tiles on disk. The app reuses saved copies for {0} days, then deletes them and downloads the tiles again when needed.</value>
+    <value>The terms do not specify how tiles may be stored on disk. The app reuses saved tiles for {0} day. It then deletes them and downloads them again as needed.|The terms do not specify how tiles may be stored on disk. The app reuses saved tiles for {0} days. It then deletes them and downloads them again as needed.</value>
   </data>
   <data name="MapTerms_CreditBrieflyInfo" xml:space="preserve">
     <value>The credit must remain visible long enough to be read. Set its display duration in the Map credit widget.</value>
@@ -1929,7 +1929,7 @@ Cancel asks again on the next start.</value>
     <value>required while the map is shown</value>
   </data>
   <data name="MapTerms_Disclaimer" xml:space="preserve">
-    <value>Based on the providers' terms as checked between October and December 2026. Check the current terms before publishing. This information is for guidance and is not legal advice.</value>
+    <value>This information is based on the providers' terms reviewed between October and December 2026. Check the current terms before publishing. This information does not constitute legal advice.</value>
   </data>
   <data name="MapTerms_NotStated" xml:space="preserve">
     <value>not specified</value>
@@ -2907,7 +2907,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>GPS signal lost: {0} gap, {1:0.0} s in total. The gap is marked in amber below the preview timeline.|GPS signal lost: {0} gaps, {1:0.0} s in total. The gaps are marked in amber below the preview timeline.</value>
   </data>
   <data name="Summary_LogTelemetryStopped" xml:space="preserve">
-    <value>Telemetry problem: the camera repeated its last GPS reading, {0} gap, {1:0.0} s in total. The gap is marked in amber below the preview timeline.|Telemetry problem: the camera repeated its last GPS reading, {0} gaps, {1:0.0} s in total. The gaps are marked in amber below the preview timeline.</value>
+    <value>Found {0} gap in GPS updates ({1:0.0} s total). The camera repeated its last reading during the gap. The gap is marked in amber below the preview timeline.|Found {0} gaps in GPS updates ({1:0.0} s total). The camera repeated its last reading during those gaps. The gaps are marked in amber below the preview timeline.</value>
   </data>
   <data name="Summary_LogGpsNoLoss" xml:space="preserve">
     <value>GPS signal: no gaps detected in the recording</value>
@@ -3611,7 +3611,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
     <value>Rendering and files</value>
   </data>
   <data name="Welcome_SummaryMapNoKey" xml:space="preserve">
-    <value>Esri without a key - the map will not be shown</value>
+    <value>Add an API key to use the Esri map</value>
   </data>
   <data name="Welcome_SummaryMapEsriKey" xml:space="preserve">
     <value>Esri with your key</value>
@@ -3632,7 +3632,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
     <value>Open ArcGIS Location Platform</value>
   </data>
   <data name="EsriKeyGuide_Expiry" xml:space="preserve">
-    <value>The key works for a year at most - then generate a new one in the same place. A key from an ArcGIS Online account won't do - Esri doesn't allow it.</value>
+    <value>The key is valid for up to one year. When it expires, generate a new one in the same place. Esri requires a key from ArcGIS Location Platform. ArcGIS Online keys are not intended for this use.</value>
   </data>
   <data name="EsriKeyGuide_Steps" xml:space="preserve">
     <value>1. Create a free account at location.arcgis.com and sign in.
@@ -3667,7 +3667,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
     <value>Without a key Esri maps are not downloaded. You can add a key later or choose another source in the widget settings.</value>
   </data>
   <data name="Welcome_MapRuleWithKey" xml:space="preserve">
-    <value>An API key gives you access to Esri maps. The app adds the source credit. Check Esri's terms before publishing a video with these maps.</value>
+    <value>An API key gives you access to Esri maps. The app automatically adds the required source credit. Check Esri's terms before publishing a video with the map.</value>
   </data>
   <data name="Welcome_MapPreviewFailed" xml:space="preserve">
     <value>Couldn't load the preview - check the connection or the key.</value>
@@ -4136,13 +4136,13 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
     <value>at your request</value>
   </data>
   <data name="Timeline_PauseTip" xml:space="preserve">
-    <value>Recording paused: {0} - {1}. The position is held here, and speed, the route and distance aren't counted.</value>
+    <value>Track recording paused ({0} - {1}). The position stays fixed. The app does not calculate speed or trace the route during this interval, and it adds no distance.</value>
   </data>
   <data name="Timeline_GpsLossTip" xml:space="preserve">
     <value>No GPS signal: {0} - {1}. The position is held here, and speed, the route and distance aren't counted.</value>
   </data>
   <data name="Timeline_TelemetryStopTip" xml:space="preserve">
-    <value>Telemetry problem: {0} - {1}. The camera repeated its last GPS reading here, so the position is held, and speed, the route and distance aren't counted.</value>
+    <value>Telemetry problem ({0} - {1}). The camera repeated its last GPS reading, so the position stays fixed. The app does not calculate speed or trace the route during this interval, and it adds no distance.</value>
   </data>
   <data name="Benchmark_AppPreviewAskTestRecording" xml:space="preserve">
     <value>No recording is selected, so the test recording will be loaded into the main window. It stays there after the test - you can watch it, render it or replace it with your own files.</value>
@@ -4265,10 +4265,10 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
     <value>Alert</value>
   </data>
   <data name="GpsAlert_Hint" xml:space="preserve">
-    <value>Appears when searching for the first GPS signal, when the signal is lost for at least 3 seconds (showing how long), when it returns, when a track's recording is paused and resumed, or after an incorrect position or speed reading is corrected. The rest of the time it is hidden. To see it in the preview, scrub to an event marked in yellow, orange or gray (pause) on the timeline.</value>
+    <value>Shows while waiting for a GPS signal, when the signal is lost or regained, when telemetry fails, when track recording pauses or resumes, or when a position or speed reading is corrected. To see the alert in the preview, scrub to an event marked in yellow, orange, or gray (pause) on the timeline.</value>
   </data>
   <data name="GpsAlert_TimingHint" xml:space="preserve">
-    <value>The alert's display time depends on events such as signal loss, signal recovery, a paused recording or a corrected reading. The app sets it automatically. A signal loss or a pause (3 s or longer) stays up for as long as it lasts, the other notices for the time set above.</value>
+    <value>GPS signal loss, telemetry interruptions, and pauses in track recording trigger an alert if they last at least 3 seconds. The message stays visible for the full event. Other messages stay visible for the time set above.</value>
   </data>
   <data name="GpsAlert_Duration" xml:space="preserve">
     <value>Time on screen (s)</value>
@@ -4283,7 +4283,7 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
     <value>Second line</value>
   </data>
   <data name="GpsAlert_TextsHint" xml:space="preserve">
-    <value>The fields hold the default text in the app's language, ready to be changed. An emptied field goes back to the default. {time} in the second line is replaced with the duration of the signal loss, the wait for a signal or the pause.</value>
+    <value>Default messages use the app's language. You can edit them, and clearing a field restores its default text. Add {time} to the second line to show the time spent waiting for a signal, how long the signal was lost, or how long the pause lasted.</value>
   </data>
   <data name="GpsAlert_MessageSearching" xml:space="preserve">
     <value>Searching for a signal</value>
@@ -4295,10 +4295,10 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
     <value>First fix</value>
   </data>
   <data name="GpsAlert_MessagePaused" xml:space="preserve">
-    <value>Recording paused</value>
+    <value>Track recording paused</value>
   </data>
   <data name="GpsAlert_MessageResumed" xml:space="preserve">
-    <value>Recording resumed</value>
+    <value>Track recording resumed</value>
   </data>
   <data name="GpsAlert_MessageBack" xml:space="preserve">
     <value>Signal back</value>
@@ -4683,43 +4683,43 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Scooter battery</value>
   </data>
   <data name="Widget_ScooterBatteryDescription" xml:space="preserve">
-    <value>The scooter&apos;s battery level, the same widget as the device battery: a plain reading or a battery icon, with a lightning bolt while the scooter charges. You can add the scooter&apos;s temperature under the percent. Data comes from a track recorded by Telemavix GPS with the scooter connected.</value>
+    <value>Shows the scooter's battery level. You can enable a battery icon with a lightning bolt while charging and show the scooter's temperature below the battery level. Telemavix GPS reads this data from the connected scooter.</value>
   </data>
   <data name="Widget_ScooterRange" xml:space="preserve">
     <value>Scooter range</value>
   </data>
   <data name="Widget_ScooterRangeDescription" xml:space="preserve">
-    <value>How far the scooter says it can still go on the charge it has left, in kilometers or miles. Data comes from a track recorded by Telemavix GPS with the scooter connected.</value>
+    <value>The estimated distance the scooter can still travel, in kilometers or miles. Telemavix GPS records the range reported by the scooter during the ride.</value>
   </data>
   <data name="Widget_ScooterTrip" xml:space="preserve">
     <value>Scooter trip</value>
   </data>
   <data name="Widget_ScooterTripDescription" xml:space="preserve">
-    <value>The scooter&apos;s own trip counter, in kilometers or miles. It is the distance the scooter measured, not the one worked out from the track.</value>
+    <value>The current trip distance from the scooter's trip meter, in kilometers or miles.</value>
   </data>
   <data name="Widget_ScooterOdometer" xml:space="preserve">
     <value>Scooter odometer</value>
   </data>
   <data name="Widget_ScooterOdometerDescription" xml:space="preserve">
-    <value>The scooter&apos;s total mileage, in kilometers or miles, as the scooter itself reports it.</value>
+    <value>The total distance from the scooter's odometer, in kilometers or miles.</value>
   </data>
   <data name="Widget_Humidity" xml:space="preserve">
     <value>Humidity</value>
   </data>
   <data name="Widget_HumidityDescription" xml:space="preserve">
-    <value>The relative humidity of the air in percent, measured by the outdoor thermometer paired with the phone. Data comes from a track recorded by Telemavix GPS.</value>
+    <value>Relative humidity as a percentage. Telemavix GPS records readings from an external thermometer paired with the phone.</value>
   </data>
   <data name="Widget_ThermometerBattery" xml:space="preserve">
     <value>Thermometer battery</value>
   </data>
   <data name="Widget_ThermometerBatteryDescription" xml:space="preserve">
-    <value>The battery level of the outdoor thermometer paired with the phone, the same widget as the device battery. You can add the air temperature it measures under the percent.</value>
+    <value>Shows the battery level of an external thermometer paired with the phone. You can show the air temperature from the same sensor below the battery level.</value>
   </data>
   <data name="Editor_UnavailableScooter" xml:space="preserve">
-    <value>The track has no readings from the scooter. Attach a FIT or GPX file recorded by the Telemavix GPS app with the scooter connected.</value>
+    <value>Attach a FIT or GPX file from Telemavix GPS that includes scooter readings.</value>
   </data>
   <data name="Editor_UnavailableThermometer" xml:space="preserve">
-    <value>The track has no readings from the outdoor thermometer. Attach a FIT or GPX file recorded by the Telemavix GPS app with the thermometer connected.</value>
+    <value>Attach a FIT or GPX file from Telemavix GPS that includes readings from an external thermometer.</value>
   </data>
   <data name="Editor_UnavailableHeartRate" xml:space="preserve">
     <value>The track has no heart rate. Attach a FIT or GPX file containing this reading.</value>
@@ -5635,7 +5635,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>For rides recorded with the Telemavix GPS app.</value>
   </data>
   <data name="Presets_TelemavixGpsExtendedHint" xml:space="preserve">
-    <value>For rides recorded with the Telemavix GPS app together with a scooter and an outdoor thermometer.</value>
+    <value>For rides recorded in Telemavix GPS with readings from a scooter and an external thermometer.</value>
   </data>
   <data name="Main_RingThemeHint" xml:space="preserve">
     <value>A style inspired by the speedometer in the DJI Mimo app.</value>
@@ -5701,10 +5701,10 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Custom map source: check the provider's terms. The app has no information about its license.</value>
   </data>
   <data name="ExportNotice_Refused" xml:space="preserve">
-    <value>This film cannot be rendered: the terms do not allow one of its maps in it. Choose another map source or turn the map off.</value>
+    <value>Export is blocked because the terms for one of the maps prohibit using it in videos. Choose a different map source or turn off the map.</value>
   </data>
   <data name="ExportNotice_RefusedInQueue" xml:space="preserve">
-    <value>Jobs with a map whose terms do not allow it in a film will fail. The others will be rendered.</value>
+    <value>Jobs that use maps whose terms prohibit video use will fail. The remaining jobs will render in queue order.</value>
   </data>
   <data name="ExportNotice_ShareAlike" xml:space="preserve">
     <value>The map images are licensed under CC BY-SA. Credit the authors and license, and indicate any changes. Adaptations of the map must be shared under the same or a compatible license. Whether this requirement covers the whole video depends on how the map is used.</value>
@@ -5851,7 +5851,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Network time</value>
   </data>
   <data name="TrackFile_Time_Phone" xml:space="preserve">
-    <value>The phone's clock - it may not match the video</value>
+    <value>Phone clock (may differ from the recording time)</value>
   </data>
   <data name="TrackFile_Pauses" xml:space="preserve">
     <value>Pauses</value>
@@ -5922,13 +5922,13 @@ Closed alpha testing is under way and I'm looking for testers. If you have an An
     <value>https://sefinek.net/projects/telemavix/closed-alpha-testing</value>
   </data>
   <data name="Orientation_Tip" xml:space="preserve">
-    <value>Picture orientation: for a camera mounted upside down. The render and the tilt follow it</value>
+    <value>Change the picture orientation if, for example, the camera was mounted upside down. This also affects the export and tilt readings.</value>
   </data>
   <data name="Orientation_Auto" xml:space="preserve">
     <value>Auto (from the file)</value>
   </data>
   <data name="Orientation_AsStored" xml:space="preserve">
-    <value>As recorded (0°)</value>
+    <value>No rotation (0°)</value>
   </data>
   <data name="Orientation_UpsideDown" xml:space="preserve">
     <value>Rotated 180°</value>
@@ -5937,19 +5937,19 @@ Closed alpha testing is under way and I'm looking for testers. If you have an An
     <value>Reading sources</value>
   </data>
   <data name="Track_ChoiceHint" xml:space="preserve">
-    <value>Where the recording and the file both have a reading, choose which one to use; the other only fills what is missing. Your choice is remembered.</value>
+    <value>If a type of reading is available in both the recording and the file, choose which source to use for it. The app fills gaps from the other source and remembers your choice.</value>
   </data>
   <data name="Track_NoRouteHint" xml:space="preserve">
-    <value>This file has no route (for example, the phone had no GPS signal). It only adds its readings, such as the battery or the pressure, to the recording. The recording's own GPS stays.</value>
+    <value>This file has sensor readings such as battery level or pressure, but no GPS positions. The app adds those readings to the recording and keeps the recording's GPS data.</value>
   </data>
   <data name="TrackFile_Sensor_Ambient" xml:space="preserve">
     <value>Thermometer (temperature, humidity, battery)</value>
   </data>
   <data name="TrackFile_Sensor_Vehicle" xml:space="preserve">
-    <value>Scooter (battery, voltage, current, range, trip, odometer)</value>
+    <value>Scooter (battery, voltage, current, range, trip distance, odometer)</value>
   </data>
   <data name="TrackOnly_NoRoute" xml:space="preserve">
-    <value>This file has no route (for example, the phone had no GPS signal), so there is nothing to show on its own. Add it to a recording instead: it adds its readings to it.</value>
+    <value>This file has no GPS positions to display a route. You can attach it to a recording to use the readings it contains.</value>
   </data>
   <data name="Track_AllRecording" xml:space="preserve">
     <value>Everything from the recording</value>
@@ -5982,7 +5982,7 @@ Closed alpha testing is under way and I'm looking for testers. If you have an An
     <value>File only</value>
   </data>
   <data name="Track_ChoiceHintSingle" xml:space="preserve">
-    <value>Each reading has a single source, so there is nothing to choose.</value>
+    <value>Each reading comes from a single source. The app selects it automatically.</value>
   </data>
   <data name="Track_InfoRange" xml:space="preserve">
     <value>{0} - {1} UTC</value>

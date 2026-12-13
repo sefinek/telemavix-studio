@@ -37,7 +37,7 @@ public sealed class HeadingStabilizerTests
 	}
 
 	[TestMethod]
-	public void SetsOffSmoothly_TowardsTheNewDirection()
+	public void SetsOffSmoothly_TowardTheNewDirection()
 	{
 		TelemetryFrame[] frames = Frames(500);
 		double[] result = Compute(frames, i => i is >= 50 and < 100 ? 0 : 30, i => i < 100 ? 90 : 150);

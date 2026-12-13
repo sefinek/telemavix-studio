@@ -22,7 +22,7 @@ public sealed record ExternalTool(
 
 public static class RequiredTools
 {
-	// Gyan's full build in its shared flavour: every encoder (NVENC, x265...) like the static Gyan.FFmpeg, split
+	// Gyan's full build in its shared flavor: every encoder (NVENC, x265...) like the static Gyan.FFmpeg, split
 	// into DLLs - which the preview loads in-process (LibavLoader), and a 0.6 MB ffmpeg.exe that starts in
 	// ~25 ms where the 217 MB static one took ~800 ms (Defender scans the whole exe on every launch). Not
 	// .Essentials (fewer libraries). A static build alone counts as missing: it has no libraries to load.

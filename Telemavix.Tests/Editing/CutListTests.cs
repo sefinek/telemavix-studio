@@ -57,7 +57,7 @@ public sealed class CutListTests
 	}
 
 	[TestMethod]
-	public void Resize_OverANeighbour_Merges()
+	public void Resize_OverANeighbor_Merges()
 	{
 		CollectionAssert.AreEqual(new[] { R(100, 500) }, CutList.Resize([R(100, 200), R(400, 500)], 0, 100, 420, Total));
 	}

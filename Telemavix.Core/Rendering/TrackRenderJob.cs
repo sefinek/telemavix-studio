@@ -168,7 +168,7 @@ public static class TrackRenderJob
 						Report(RenderPhase.Rendering, string.Format(CoreStrings.Render_Frame, count, totalFrames) + rate.Describe(count, totalFrames), count, totalFrames, RenderProgressKeys.Frames);
 				}, ct);
 
-				if (feed.Canceled) return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
+				if (feed.Canceled) return new RenderResult(false, CoreStrings.Render_Canceled, sw.Elapsed);
 
 				if (feed.ExitCode != 0)
 				{
@@ -187,7 +187,7 @@ public static class TrackRenderJob
 		}
 		catch (OperationCanceledException)
 		{
-			return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
+			return new RenderResult(false, CoreStrings.Render_Canceled, sw.Elapsed);
 		}
 		catch (Exception ex)
 		{

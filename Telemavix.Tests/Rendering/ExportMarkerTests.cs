@@ -66,8 +66,8 @@ public sealed class ExportMarkerTests
 	}
 
 	[TestMethod]
-	public void TheComment_NamesTheProgramsLicence()
+	public void TheComment_NamesTheProgramsLicense()
 	{
-		StringAssert.Contains(ExportMarker.Comment(OrientationSource.Accelerometer), "PolyForm Noncommercial 1.0.0");
+		StringAssert.Contains(ExportMarker.Comment(OrientationSource.Accelerometer), "license: PolyForm Noncommercial 1.0.0");
 	}
 }

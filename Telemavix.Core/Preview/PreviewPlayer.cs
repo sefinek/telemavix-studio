@@ -808,7 +808,7 @@ public sealed class PreviewPlayer : IDisposable
 		}
 		catch (OperationCanceledException)
 		{
-			if (ReferenceEquals(_recording, recording)) MapStatus?.Invoke(CoreStrings.Preview_MapCancelled);
+			if (ReferenceEquals(_recording, recording)) MapStatus?.Invoke(CoreStrings.Preview_MapCanceled);
 			return;
 		}
 		catch (Exception ex)

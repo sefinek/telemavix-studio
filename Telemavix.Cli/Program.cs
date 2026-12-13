@@ -568,14 +568,14 @@ static async Task<int> RenderProjectsAsync(IReadOnlyList<string> projects, strin
 			{
 				QueueState.Done => $"  Done: {item.OutputPath} (render time: {item.Elapsed:hh\\:mm\\:ss})",
 				QueueState.Skipped => $"  Skipped: {item.Message}",
-				QueueState.Cancelled => "  Canceled",
+				QueueState.Canceled => "  Canceled",
 				_ => $"  Error: {item.Message}"
 			});
 		}
 	};
 
 	await queue.RunAsync(existing, ct);
-	int failed = items.Count(i => i.State is QueueState.Failed or QueueState.Cancelled or QueueState.Waiting);
+	int failed = items.Count(i => i.State is QueueState.Failed or QueueState.Canceled or QueueState.Waiting);
 	Console.WriteLine($"{items.Count(i => i.State == QueueState.Done)} done, {items.Count(i => i.State == QueueState.Skipped)} skipped, {failed} failed or not run");
 	return failed > 0 ? 1 : 0;
 }

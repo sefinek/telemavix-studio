@@ -320,7 +320,7 @@ public partial class QueueWindow : Window
 				_buttons.Children.Add(Button(Strings.Queue_MoveDown, () => _queue.Move(_item, 1)));
 			}
 
-			if (_item.State is QueueState.Failed or QueueState.Cancelled or QueueState.Skipped)
+			if (_item.State is QueueState.Failed or QueueState.Canceled or QueueState.Skipped)
 				_buttons.Children.Add(Button(Strings.Queue_Retry, () => _queue.Retry(_item)));
 			if (_item.State == QueueState.Done && _item.OutputPath is { } written)
 				_buttons.Children.Add(Button(Strings.Common_ShowInFolder, () => ExplorerHelper.ShowInFolder(written)));
@@ -345,7 +345,7 @@ public partial class QueueWindow : Window
 				QueueState.Done => Strings.Queue_StateDone,
 				QueueState.Failed => Strings.Queue_StateFailed,
 				QueueState.Skipped => Strings.Queue_StateSkipped,
-				_ => Strings.Queue_StateCancelled
+				_ => Strings.Queue_StateCanceled
 			};
 		}
 
@@ -355,7 +355,7 @@ public partial class QueueWindow : Window
 			{
 				QueueState.Done => Palette.Success,
 				QueueState.Failed => Palette.Danger,
-				QueueState.Skipped or QueueState.Cancelled => Palette.Warning,
+				QueueState.Skipped or QueueState.Canceled => Palette.Warning,
 				QueueState.Rendering => Palette.Accent,
 				_ => Palette.TextMuted
 			};

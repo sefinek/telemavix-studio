@@ -27,7 +27,7 @@
   <data name="Preview_OverviewReady" xml:space="preserve">
     <value>Mapa wstępu: gotowa</value>
   </data>
-  <data name="Preview_MapCancelled" xml:space="preserve">
+  <data name="Preview_MapCanceled" xml:space="preserve">
     <value>Mapa: anulowano pobieranie</value>
   </data>
   <data name="Cache_DeleteFailed" xml:space="preserve">
@@ -348,7 +348,7 @@
   <data name="Project_NotLocal" xml:space="preserve">
     <value>Projekt wskazuje na plik, który nie jest na dysku lokalnym (udział sieciowy lub ścieżka względna).</value>
   </data>
-  <data name="Render_Cancelled" xml:space="preserve">
+  <data name="Render_Canceled" xml:space="preserve">
     <value>Anulowane przez użytkownika</value>
   </data>
   <data name="Render_CheckingGpuEncoder" xml:space="preserve">

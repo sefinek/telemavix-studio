@@ -51,7 +51,7 @@ public sealed class FetchedOnceTests
 	}
 
 	[TestMethod]
-	public async Task ACancelledRequest_DoesNotCountAsAFailure()
+	public async Task ACanceledRequest_DoesNotCountAsAFailure()
 	{
 		var once = new FetchedOnce<string>();
 		using var cancel = new CancellationTokenSource();

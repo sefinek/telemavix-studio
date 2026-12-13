@@ -36,7 +36,7 @@ public sealed class ExportProfileTests
 	}
 
 	[TestMethod]
-	public void EveryProfileIsRecognisedOnceItIsApplied()
+	public void EveryProfileIsRecognizedOnceItIsApplied()
 	{
 		foreach (ExportProfile profile in ExportProfile.All)
 			Assert.AreSame(profile, ExportProfile.Of(profile.ApplyTo(new OverlaySettings())), profile.Id);

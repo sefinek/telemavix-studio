@@ -115,7 +115,7 @@ public sealed class CutTransitionTests
 	}
 
 	[TestMethod]
-	public void Resolve_OverlapIsAtMostHalfOfTheShorterPart_SoNeighbouringTransitionsNeverMeet()
+	public void Resolve_OverlapIsAtMostHalfOfTheShorterPart_SoNeighboringTransitionsNeverMeet()
 	{
 		var plan = RenderPlan.Resolve(null, null, [new TimeRange(2, 3, Cross), new TimeRange(4, 5, Cross)], null, 30, 30 * 10);
 

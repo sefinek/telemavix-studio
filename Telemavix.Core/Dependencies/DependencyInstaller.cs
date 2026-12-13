@@ -30,7 +30,7 @@ public static class DependencyInstaller
 	}
 
 	/// <summary>
-	///     Success means the tool is actually usable afterwards, not just that the package manager exited
+	///     Success means the tool is actually usable afterward, not just that the package manager exited
 	///     cleanly - a package can be installed yet unreachable (e.g. PATH not refreshed yet).
 	/// </summary>
 	public static async Task<InstallResult> InstallAsync(ExternalTool tool, Action<string> onOutput, CancellationToken ct)
@@ -260,7 +260,7 @@ public static class DependencyInstaller
 		return LinuxPackageManagers.FirstOrDefault(m => DependencyChecker.IsCommandAvailable(m.Command));
 	}
 
-	/// <summary>Streams output line by line; cancelling kills the whole process tree instead of leaving it running unobserved.</summary>
+	/// <summary>Streams output line by line; canceling kills the whole process tree instead of leaving it running unobserved.</summary>
 	private static async Task<int> RunAsync(ProcessStartInfo psi, Action<string> onOutput, CancellationToken ct)
 	{
 		using Process process = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {psi.FileName}.");

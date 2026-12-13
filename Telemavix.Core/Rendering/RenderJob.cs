@@ -190,7 +190,7 @@ public static class RenderJob
 				}
 				catch (OperationCanceledException)
 				{
-					return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
+					return new RenderResult(false, CoreStrings.Render_Canceled, sw.Elapsed);
 				}
 			}
 
@@ -206,7 +206,7 @@ public static class RenderJob
 				}
 				catch (OperationCanceledException)
 				{
-					return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
+					return new RenderResult(false, CoreStrings.Render_Canceled, sw.Elapsed);
 				}
 			}
 
@@ -274,7 +274,7 @@ public static class RenderJob
 						}
 					}, ct);
 
-				if (feed.Canceled) return new RenderResult(false, CoreStrings.Render_Cancelled, sw.Elapsed);
+				if (feed.Canceled) return new RenderResult(false, CoreStrings.Render_Canceled, sw.Elapsed);
 
 				if (feed.ExitCode != 0)
 				{

@@ -119,7 +119,7 @@ public sealed class RenderQueueTests
 
 		await queue.RunAsync(ExistingOutput.Skip, cts.Token);
 
-		Assert.AreEqual(QueueState.Cancelled, a.State);
+		Assert.AreEqual(QueueState.Canceled, a.State);
 		Assert.AreEqual(QueueState.Waiting, b.State);
 		Assert.AreEqual(1, fake.Rendered.Count);
 

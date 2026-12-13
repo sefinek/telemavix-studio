@@ -127,7 +127,7 @@ public partial class ConfirmDialog : Window
 	}
 
 	/// <summary>
-	///     Shows a modal single-button notice over `owner` - no Cancel/decision, just an acknowledgement.
+	///     Shows a modal single-button notice over `owner` - no Cancel/decision, just an acknowledgment.
 	///     If `onSecondary`/`onExtra` are given, one or two extra buttons appear next to the close button
 	///     (e.g. "Show in folder", "Compare files") - clicking either runs its action without closing the
 	///     dialog, so the caller can still read the rest of the message or click another action afterward.

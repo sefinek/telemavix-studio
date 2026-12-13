@@ -58,7 +58,7 @@ public sealed class VolumeLineTests
 	}
 
 	[TestMethod]
-	public void Move_StaysBetweenItsNeighbours()
+	public void Move_StaysBetweenItsNeighbors()
 	{
 		List<VolumePoint> line = [P(10, -10), P(20, -10), P(30, -10)];
 

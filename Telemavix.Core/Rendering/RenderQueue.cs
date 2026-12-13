@@ -20,7 +20,7 @@ public enum QueueState
 	Done,
 	Failed,
 	Skipped,
-	Cancelled
+	Canceled
 }
 
 /// <summary>
@@ -48,7 +48,7 @@ public sealed class QueueItem(QueueRequest request)
 
 	public TimeSpan Elapsed { get; internal set; }
 
-	public bool IsFinished => State is QueueState.Done or QueueState.Failed or QueueState.Skipped or QueueState.Cancelled;
+	public bool IsFinished => State is QueueState.Done or QueueState.Failed or QueueState.Skipped or QueueState.Canceled;
 }
 
 /// <summary>
@@ -145,7 +145,7 @@ public sealed class RenderQueue
 	{
 		lock (_gate)
 		{
-			if (item.State is not (QueueState.Failed or QueueState.Cancelled or QueueState.Skipped)) return false;
+			if (item.State is not (QueueState.Failed or QueueState.Canceled or QueueState.Skipped)) return false;
 
 			item.State = QueueState.Waiting;
 			item.Message = "";
@@ -173,7 +173,7 @@ public sealed class RenderQueue
 			while (!ct.IsCancellationRequested && TakeNext() is { } item)
 			{
 				await RenderAsync(item, existing, current, presets, ct);
-				if (item.State == QueueState.Cancelled) break;
+				if (item.State == QueueState.Canceled) break;
 			}
 		}
 		finally
@@ -270,7 +270,7 @@ public sealed class RenderQueue
 			if (result.Success)
 				Update(item, QueueState.Done, "", result.Elapsed, 1);
 			else if (ct.IsCancellationRequested)
-				Update(item, QueueState.Cancelled, CoreStrings.Render_Cancelled, result.Elapsed);
+				Update(item, QueueState.Canceled, CoreStrings.Render_Canceled, result.Elapsed);
 			else
 				Update(item, QueueState.Failed, result.ErrorMessage ?? CoreStrings.Queue_Failed, result.Elapsed);
 		}
@@ -281,7 +281,7 @@ public sealed class RenderQueue
 		}
 		catch (OperationCanceledException)
 		{
-			Update(item, QueueState.Cancelled, CoreStrings.Render_Cancelled);
+			Update(item, QueueState.Canceled, CoreStrings.Render_Canceled);
 		}
 	}
 }

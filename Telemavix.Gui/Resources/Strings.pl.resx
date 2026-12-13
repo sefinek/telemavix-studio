@@ -2271,7 +2271,7 @@ Kontynuować renderowanie?</value>
 
 Karta jest już obciążona, np. przez grę, OBS lub nagrywanie w tle. Renderowanie może potrwać dłużej. Po osiągnięciu limitu jednoczesnych sesji kodowania nie uda się go rozpocząć.</value>
   </data>
-  <data name="Render_LogCancelled" xml:space="preserve">
+  <data name="Render_LogCanceled" xml:space="preserve">
     <value>Anulowano: {0}</value>
   </data>
   <data name="Render_LogCli" xml:space="preserve">
@@ -4931,7 +4931,7 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   <data name="Queue_StateSkipped" xml:space="preserve">
     <value>Pominięto</value>
   </data>
-  <data name="Queue_StateCancelled" xml:space="preserve">
+  <data name="Queue_StateCanceled" xml:space="preserve">
     <value>Anulowano</value>
   </data>
   <data name="Queue_Added" xml:space="preserve">

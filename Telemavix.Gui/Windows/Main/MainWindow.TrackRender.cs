@@ -78,7 +78,7 @@ public partial class MainWindow
 		}
 		else if (cts.Token.IsCancellationRequested)
 		{
-			AppendLog(string.Format(Strings.Render_LogCancelled, result.ErrorMessage));
+			AppendLog(string.Format(Strings.Render_LogCanceled, result.ErrorMessage));
 			TaskbarProgress.SetState(this, TaskbarProgress.State.NoProgress);
 		}
 		else

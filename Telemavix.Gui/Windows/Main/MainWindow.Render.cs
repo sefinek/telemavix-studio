@@ -148,7 +148,7 @@ public partial class MainWindow
 		{
 			// The user asked for this via the Cancel button - not a failure, so no red taskbar flag
 			// and no "render failed" dialog/balloon telling them something they already know.
-			AppendLog(string.Format(Strings.Render_LogCancelled, result.ErrorMessage));
+			AppendLog(string.Format(Strings.Render_LogCanceled, result.ErrorMessage));
 			TaskbarProgress.SetState(this, TaskbarProgress.State.NoProgress);
 		}
 		else

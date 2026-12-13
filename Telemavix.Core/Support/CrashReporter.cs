@@ -23,7 +23,7 @@ public static class CrashReporter
 		true;
 #endif
 
-	public static bool IsAvailable => Available && BuildInfo.BugsnagApiKey is { Length: > 0 };
+	public static bool IsAvailable => Available && BuildInfo.BugSnagApiKey is { Length: > 0 };
 
 	public static bool Enabled
 	{
@@ -41,7 +41,7 @@ public static class CrashReporter
 	private static void ApplyConsent(OverlaySettings settings, string appType)
 	{
 		Enabled = settings.CrashReportsConsent is true;
-		if (!Enabled || _client is not null || BuildInfo.BugsnagApiKey is not { Length: > 0 } apiKey) return;
+		if (!Enabled || _client is not null || BuildInfo.BugSnagApiKey is not { Length: > 0 } apiKey) return;
 
 		try
 		{

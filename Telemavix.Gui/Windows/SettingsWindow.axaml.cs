@@ -155,7 +155,8 @@ public partial class SettingsWindow : Window
 	public void Load(OverlaySettings settings)
 	{
 		LoadSettingsPresets();
-		CrashReportsCheck.IsChecked = settings.CrashReports;
+		CrashReportsCheck.IsEnabled = CrashReporter.IsAvailable;
+		CrashReportsCheck.IsChecked = settings.CrashReportsConsent is true;
 		SmoothGpsMotionCheck.IsChecked = settings.SmoothGpsMotion;
 		OrientationSourceCombo.SelectedItem = OrientationSourceOptions.FirstOrDefault(o => o.Value == settings.OrientationSource) ?? OrientationSourceOptions[0];
 		SpeedEditor.Load(settings.SpeedCorrectionPercent, RecordingCruisingSpeedKmh);
@@ -169,7 +170,7 @@ public partial class SettingsWindow : Window
 		return RouteIntro.ApplyTo(ApplyExportSettings(settings)) with
 		{
 			SmoothGpsMotion = SmoothGpsMotionCheck.IsChecked == true,
-			CrashReports = CrashReportsCheck.IsChecked == true,
+			CrashReportsConsent = CrashReporter.IsAvailable ? CrashReportsCheck.IsChecked == true : settings.CrashReportsConsent,
 			OrientationSource = (OrientationSourceCombo.SelectedItem as ChoiceOption<OrientationSource>)?.Value ?? OrientationSource.Accelerometer,
 			SpeedCorrectionPercent = SpeedEditor.Percent
 		};

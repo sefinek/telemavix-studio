@@ -5769,8 +5769,23 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   <data name="Settings_CrashReports" xml:space="preserve">
     <value>Raporty błędów</value>
   </data>
+  <data name="PrivacyPolicy_Title" xml:space="preserve">
+    <value>Polityka prywatności</value>
+  </data>
+  <data name="PrivacyPolicy_Url" xml:space="preserve">
+    <value>https://sefinek.net/pl/projects/telemavix/privacy-policy</value>
+  </data>
+  <data name="CrashReports_Title" xml:space="preserve">
+    <value>Czy zezwalasz na automatyczne wysyłanie raportów o błędach?</value>
+  </data>
+  <data name="CrashReports_Enable" xml:space="preserve">
+    <value>Zezwalam</value>
+  </data>
+  <data name="CrashReports_Decline" xml:space="preserve">
+    <value>Nie zezwalam</value>
+  </data>
   <data name="Settings_CrashReportsHint" xml:space="preserve">
-    <value>Wysyłaj raporty błędów do BugSnag: wyjątek i stos wywołań, wersję aplikacji, systemu i środowiska .NET. Bez załączania nagrań, tras GPS, ustawień ani nazwy komputera. Zmiana nie wymaga ponownego uruchomienia aplikacji.</value>
+    <value>Automatyczne raportowanie błędów w Studio i CLI pomaga wykrywać problemy oraz poprawiać stabilność aplikacji. Raporty są przekazywane do BugSnag (SmartBear, USA) i przechowywane przez 7 dni. Zawierają szczegóły błędu, stos wywołań, typ i wersję aplikacji, wersję systemu operacyjnego oraz środowiska .NET. Mogą również zawierać nazwy plików. Podczas przesyłania raportów BugSnag otrzymuje adres IP. Nagrania ani dane tras GPS nie są dołączane do raportów. Wyrażenie zgody jest dobrowolne. Możesz ją wycofać w dowolnym momencie w sekcji Ustawienia &gt; Prywatność. Więcej informacji znajdziesz w polityce prywatności.</value>
   </data>
   <data name="Widget_Cadence" xml:space="preserve">
     <value>Kadencja</value>

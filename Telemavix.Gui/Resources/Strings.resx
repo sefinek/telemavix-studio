@@ -5769,8 +5769,23 @@ GPS points: {2} · timer pauses: {3}</value>
   <data name="Settings_CrashReports" xml:space="preserve">
     <value>Error reports</value>
   </data>
+  <data name="PrivacyPolicy_Title" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="PrivacyPolicy_Url" xml:space="preserve">
+    <value>https://sefinek.net/projects/telemavix/privacy-policy</value>
+  </data>
+  <data name="CrashReports_Title" xml:space="preserve">
+    <value>Do you allow automatic crash reporting?</value>
+  </data>
+  <data name="CrashReports_Enable" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="CrashReports_Decline" xml:space="preserve">
+    <value>Don't allow</value>
+  </data>
   <data name="Settings_CrashReportsHint" xml:space="preserve">
-    <value>Send error reports to BugSnag: the exception and stack trace, app version, OS and .NET runtime version. Recordings, GPS tracks, settings and computer name are not attached. Changing this setting does not require restarting the app.</value>
+    <value>Automatic crash reporting in Studio and CLI helps identify issues and improve application stability. Reports are sent to BugSnag (SmartBear, USA) and retained for 7 days. They include error details, stack traces, the application type and version, and the operating system and .NET versions. Reports may also contain file names. BugSnag receives your IP address when reports are submitted. Recordings and GPS route data are not included in the reports. Providing consent is voluntary. You can withdraw your consent at any time under Settings &gt; Privacy. For more information, please refer to the Privacy Policy.</value>
   </data>
   <data name="Widget_Cadence" xml:space="preserve">
     <value>Cadence</value>

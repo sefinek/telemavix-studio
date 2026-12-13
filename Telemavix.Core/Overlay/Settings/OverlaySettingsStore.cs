@@ -160,7 +160,7 @@ public sealed record OverlaySettings(
 	bool DisableShadows = false,
 	// The log panel shows everything the file log gets, not just what the app surfaces; holding Shift at startup turns it on for that run.
 	bool DebugMode = false,
-	bool CrashReports = true,
+	bool? CrashReportsConsent = null,
 	// The settings preset (SettingsPreset) whose values the fields it covers hold now; null until the first one is made.
 	string? ActiveSettingsPresetId = null,
 	// The SDK key of the user's DJI Open API app, which DJI's flight record API asks for to give the keys of an encrypted flight log (DjiKeychains). A secret: protected on disk like MapApiKeys.
@@ -183,6 +183,17 @@ public sealed record OverlaySettings(
 	// The kinds of reading (position, altitude, temperature, satellites) taken from a track file instead of the recording where both have them: the last choice made in the track window, which is the default of the next one. None = all from the recording.
 	TrackOverlap PreferredFromTrack = TrackOverlap.None)
 {
+	// Older versions wrote true by default. Only an explicit refusal carries over.
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public bool? CrashReports
+	{
+		get => CrashReportsConsent;
+		init
+		{
+			if (value == false) CrashReportsConsent = false;
+		}
+	}
+
 	/// <summary>Whether the preview draws the widgets' shadows: on in the preview and not turned off everywhere.</summary>
 	[JsonIgnore]
 	public bool PreviewDrawsShadows => PreviewShadows && !DisableShadows;

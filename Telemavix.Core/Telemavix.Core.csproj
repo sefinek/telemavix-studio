@@ -23,7 +23,7 @@
   <ItemGroup>
     <AssemblyMetadata Include="BuildDate" Value="$(BuildStamp)" />
     <AssemblyMetadata Include="Commit" Value="$(BuildCommit)" Condition="'$(BuildCommit)' != ''" />
-    <AssemblyMetadata Include="BugsnagApiKey" Value="$(BUGSNAG_API_KEY)" Condition="'$(BUGSNAG_API_KEY)' != ''" />
+    <AssemblyMetadata Include="BugsnagApiKey" Value="$(TELEMAVIX_BUGSNAG_API_KEY)" Condition="'$(TELEMAVIX_BUGSNAG_API_KEY)' != ''" />
   </ItemGroup>
 
   <ItemGroup>

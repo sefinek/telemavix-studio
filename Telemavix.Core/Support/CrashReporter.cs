@@ -15,13 +15,15 @@ public static class CrashReporter
 	};
 
 	private static Client? _client;
-	private static volatile bool _enabled = true;
+	private static volatile bool _enabled;
 	private static readonly bool Available =
 #if DEBUG
 		false;
 #else
 		true;
 #endif
+
+	public static bool IsAvailable => Available && BuildInfo.BugsnagApiKey is { Length: > 0 };
 
 	public static bool Enabled
 	{
@@ -31,8 +33,15 @@ public static class CrashReporter
 
 	public static void Start(OverlaySettings settings, string appType)
 	{
-		Enabled = settings.CrashReports;
-		if (!Available || _client is not null || BuildInfo.BugsnagApiKey is not { Length: > 0 } apiKey) return;
+		if (!IsAvailable) return;
+		OverlaySettingsStore.Saved += saved => ApplyConsent(saved, appType);
+		ApplyConsent(settings, appType);
+	}
+
+	private static void ApplyConsent(OverlaySettings settings, string appType)
+	{
+		Enabled = settings.CrashReportsConsent is true;
+		if (!Enabled || _client is not null || BuildInfo.BugsnagApiKey is not { Length: > 0 } apiKey) return;
 
 		try
 		{
@@ -50,7 +59,6 @@ public static class CrashReporter
 			var client = new Client(configuration);
 			client.BeforeNotify(Scrub);
 			_client = client;
-			OverlaySettingsStore.Saved += saved => Enabled = saved.CrashReports;
 		}
 		catch (Exception ex)
 		{

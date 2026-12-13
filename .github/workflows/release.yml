@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 60
     if: github.ref == 'refs/heads/main'
     env:
-      BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
+      TELEMAVIX_BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}

@@ -95,6 +95,16 @@ public partial class ConfirmDialog : Window
 		}
 	}
 
+	internal static Task<bool> AskCrashReportsAsync(Window owner)
+	{
+		var dialog = new ConfirmDialog(Strings.CrashReports_Title, Strings.Settings_CrashReportsHint,
+			Strings.CrashReports_Enable, DialogKind.Neutral, false, null, null, null, null, null,
+			Strings.PrivacyPolicy_Title, () => AppUpdateFlow.OpenInBrowser(Strings.PrivacyPolicy_Url));
+		dialog.CancelButton.Content = Strings.CrashReports_Decline;
+		dialog.ConfirmButton.Classes.Remove("accent");
+		return dialog.ShowDialog<bool>(owner);
+	}
+
 	/// <summary>
 	///     Shows a modal Cancel/Confirm prompt over `owner` and returns true only if Confirm was clicked.
 	///     If `onConfirm` is given, clicking Confirm disables both buttons, switches the Confirm button's

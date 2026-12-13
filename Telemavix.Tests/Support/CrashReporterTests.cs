@@ -11,11 +11,40 @@ namespace Telemavix.Tests.Support;
 public sealed class CrashReporterTests
 {
 	[TestMethod]
-	public void ExistingSettingsEnableReportingAndOptOutSurvivesSerialization()
+	public void OnlyExplicitConsentEnablesReporting()
 	{
-		Assert.IsTrue(JsonSerializer.Deserialize<OverlaySettings>("{}")!.CrashReports);
-		string json = JsonSerializer.Serialize(new OverlaySettings(CrashReports: false));
-		Assert.IsFalse(JsonSerializer.Deserialize<OverlaySettings>(json)!.CrashReports);
+		Assert.IsNull(new OverlaySettings().CrashReportsConsent);
+		Assert.IsNull(JsonSerializer.Deserialize<OverlaySettings>("{}")!.CrashReportsConsent);
+		Assert.IsNull(JsonSerializer.Deserialize<OverlaySettings>("""{"CrashReports":true}""")!.CrashReportsConsent);
+		Assert.IsFalse(JsonSerializer.Deserialize<OverlaySettings>("""{"CrashReports":false}""")!.CrashReportsConsent);
+	}
+
+	[TestMethod]
+	public void ReportingChoiceSurvivesSerialization()
+	{
+		foreach (bool? consent in new bool?[] { null, false, true })
+		{
+			string json = JsonSerializer.Serialize(new OverlaySettings(CrashReportsConsent: consent));
+			Assert.AreEqual(consent, JsonSerializer.Deserialize<OverlaySettings>(json)!.CrashReportsConsent);
+		}
+	}
+
+	[TestMethod]
+	public void SavingOtherSettingsDoesNotTurnTheOldDefaultIntoConsent()
+	{
+		OverlaySettings legacy = JsonSerializer.Deserialize<OverlaySettings>("""{"CrashReports":true}""")!;
+		string saved = JsonSerializer.Serialize(legacy with { WelcomeShown = true });
+		Assert.IsNull(JsonSerializer.Deserialize<OverlaySettings>(saved)!.CrashReportsConsent);
+	}
+
+	[TestMethod]
+	public void WithdrawalOverridesPreviousConsentAfterReload()
+	{
+		OverlaySettings enabled = new(CrashReportsConsent: true);
+		string saved = JsonSerializer.Serialize(enabled with { CrashReportsConsent = false });
+		Assert.IsFalse(JsonSerializer.Deserialize<OverlaySettings>(saved)!.CrashReportsConsent);
+		using var document = JsonDocument.Parse(saved);
+		Assert.IsFalse(document.RootElement.GetProperty("CrashReports").GetBoolean());
 	}
 
 	[TestMethod]

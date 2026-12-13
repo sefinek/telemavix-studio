@@ -299,6 +299,12 @@ public partial class MainWindow : Window
 			_smoothGpsMotion = welcomed.SmoothGpsMotion;
 		}
 
+		if (CrashReporter.IsAvailable && OverlaySettingsStore.Load().CrashReportsConsent is null)
+		{
+			bool consent = await ConfirmDialog.AskCrashReportsAsync(this);
+			OverlaySettingsStore.Save(OverlaySettingsStore.Load() with { CrashReportsConsent = consent });
+		}
+
 		OverlaySettings startup = OverlaySettingsStore.Load();
 		if (!startup.WidgetsHintShown)
 		{

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+Soon.
+
 ## 0.7.1
 
 1. Fixed the "You must install or update .NET" error after updating from a version before 0.7.0: Setup now removes leftover files of the old self-contained build.

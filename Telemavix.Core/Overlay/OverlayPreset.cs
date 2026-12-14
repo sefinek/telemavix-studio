@@ -478,11 +478,11 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 			new CellSignalElement { X = 3400, Y = 800, Visible = false },
 			new CadenceElement { X = 2900, Y = 500, Visible = false },
 			new HumidityElement { X = 1700, Y = 500, Visible = false },
-			new ThermometerBatteryElement { X = 1700, Y = 800, Visible = false },
+			new ThermometerBatteryElement { X = 1650, Y = 800, Visible = false },
 			new ScooterBatteryElement { X = 700, Y = 1400, Visible = false },
 			new ScooterRangeElement { X = 700, Y = 1100, Visible = false },
 			new ScooterTripElement { X = 700, Y = 500, Visible = false },
-			new ScooterOdometerElement { X = 700, Y = 800, Visible = false }
+			new ScooterOdometerElement { X = 700, Y = 950, Visible = false }
 		];
 
 		// Each type's built-in instance gets a stable id (its own type name) rather than a random Guid, so a

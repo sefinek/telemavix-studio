@@ -3,6 +3,8 @@ using SkiaSharp;
 using Telemavix.Core.Localization;
 using Telemavix.Core.Overlay;
 using Telemavix.Core.Telemetry;
+using Telemavix.Core.Telemetry.External;
+using Telemavix.Tracks;
 
 namespace Telemavix.Tests.Overlay;
 
@@ -346,13 +348,14 @@ public sealed class OverlayPresetTests
 
 	private static void AssertWidgetsDoNotOverlap(OverlayPreset preset, bool allOn)
 	{
+		var phone = new PhoneReading(Vehicle: new VehicleTelemetry(OdometerKilometers: 1234.5));
 		List<DerivedFrame> frames = [];
 		for (int i = 0; i < 30; i++)
 		{
 			frames.Add(new DerivedFrame(new TelemetryFrame(i, i / 30.0, 50, 20, 200, DateTime.UtcNow, 0, 0, 1, Iso: 400, ShutterSeconds: 0.001,
 				ColorTemperatureKelvin: 5000, AmbientTemperatureCelsius: -23.4, ImuTemperatureCelsius: 29.8,
 				DeviceDistanceMeters: 12345, DeviceBatteryPercent: 100, AudioRmsDbfs: -128, AudioPeakDbfs: -128,
-				WindProcessingActive: false, WindProcessingLevel: 100, ImageLuma: 255), 20, 0, 0, i, 0, 0, new SunPosition(120, 30), 0, 0, 1, 0, 0));
+				WindProcessingActive: false, WindProcessingLevel: 100, ImageLuma: 255, Phone: phone), 20, 0, 0, i, 0, 0, new SunPosition(120, 30), 0, 0, 1, 0, 0));
 		}
 
 		using var renderer = new OverlayRenderer((int)OverlayElementBounds.ReferenceWidth, (int)OverlayElementBounds.ReferenceHeight, 200,

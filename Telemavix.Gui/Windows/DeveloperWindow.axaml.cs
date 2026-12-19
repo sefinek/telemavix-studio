@@ -121,9 +121,6 @@ public partial class DeveloperWindow : Window
 			case "crash-report-consent":
 				await ConfirmDialog.AskCrashReportsAsync(this);
 				break;
-			case "gps-test-invite":
-				await GpsTestInvite.ShowAsync(this);
-				break;
 			case "dji-api-notice":
 				await DjiApiNotice.ShowAsync(this);
 				break;

@@ -2,7 +2,8 @@
 
 ## 0.8.0
 
-Soon.
+- Zaktualizowano projekt do wersji .NET 11.
+- Zaktualizowano zależności do najnowszej wersji.
 
 ## 0.7.1
 

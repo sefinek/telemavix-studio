@@ -1,12 +1,10 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repository. Only what the code doesn't say by itself: invariants, things that must not change, and where a change has to be made in two places. How a feature works is in the code and its XML docs; history and measurements are in git.
-
-## What this is
-
 Telemavix Studio burns a telemetry HUD (speed, heading, tilt, sun, stats) onto footage from DJI Osmo Action, GoPro and Insta360 cameras and DJI drones. By default, the picture is re-encoded once using the source's codec and settings. Reserve claims about lossless copying for stream-copy tools.
 
-Projects in `Telemavix.slnx` (net10.0):
+Only what the code doesn't say by itself: invariants, things that must not change, and where a change has to be made in two places. How a feature works is in the code and its XML docs; history and measurements are in git.
+
+Projects in `Telemavix.slnx` (net11.0):
 - `Tracks` - the track model and the FIT/GPX *writers* shared with the phone app (`D:\Projects\vs\telemavix-gps-app` references this project from here, so the repos must sit side by side; Studio never depends on that repo). `TrackFields` holds the FIT developer-field names and the GPX element names: the writers here and `FitReader`/`GpxReader` in Core both use those constants, so a reading is renamed in one place and the phone app's rides keep reading. Knows nothing else; `TrackWriterTests` read the writers' output back through Core's readers.
 - `Core` - everything that isn't one camera's: telemetry processing, SkiaSharp overlay renderer, ffmpeg pipeline, preview, 360 reframing, `ICameraFormat`. Depends on no GUI/CLI and no camera.
 - `Cameras.Dji`, `Cameras.GoPro`, `Cameras.Insta360`, `Drones.Dji` - one maker each (`Drones.Dji`: `DjiDroneFormat`, an `ICameraFormat` with empty frames, and `DjiFlightLogFormat`, an `ITrackFormat`). They see Core's internals (`InternalsVisibleTo`).

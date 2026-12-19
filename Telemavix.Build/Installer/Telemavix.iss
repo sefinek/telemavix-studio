@@ -339,7 +339,7 @@ begin
   // The x64 build needs the x64 runtime even when it runs on ARM64.
   Dependency_ForceX64 := True;
 #endif
-  Dependency_AddDotNet100;
+  Dependency_AddDotNet110;
   Result := True;
 end;
 

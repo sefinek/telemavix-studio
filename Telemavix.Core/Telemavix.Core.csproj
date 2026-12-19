@@ -16,13 +16,8 @@
     <BuildStamp Condition="'$(BuildStamp)' == ''">$([System.DateTime]::UtcNow.ToString('yyyy-MM-ddT00:00:00Z'))</BuildStamp>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(GITHUB_SHA)' != ''">
-    <BuildCommit>$(GITHUB_SHA.Substring(0, 7))</BuildCommit>
-  </PropertyGroup>
-
-  <ItemGroup>
+<ItemGroup>
     <AssemblyMetadata Include="BuildDate" Value="$(BuildStamp)" />
-    <AssemblyMetadata Include="Commit" Value="$(BuildCommit)" Condition="'$(BuildCommit)' != ''" />
     <AssemblyMetadata Include="BugSnagApiKey" Value="$(TELEMAVIX_BUGSNAG_API_KEY)" Condition="'$(TELEMAVIX_BUGSNAG_API_KEY)' != ''" />
   </ItemGroup>
 

@@ -26,7 +26,7 @@ Projects in `Telemavix.slnx` (net10.0):
 - Every package gets `THIRD-PARTY-NOTICES.txt` and `licenses/` from its own deps.json (`ThirdPartyNotices`); a new dependency whose package ships no license file needs its SPDX text in `Telemavix.Build/Licenses`, and something bundled under another license an entry in `Bundled`.
 - `Directory.Build.props` holds shared settings and `Version` (the one place to bump it). Release builds treat warnings as errors (NuGet audit excepted): keep zero warnings.
 - Package versions live only in `Directory.Packages.props`, each written out, never a `$(property)` (Visual Studio's NuGet manager replaces it). A family's packages (Avalonia, SkiaSharp) carry one version (`PackageVersionsTests`).
-- The build's date and commit come from `BUILD_DATE` and `GITHUB_SHA`, written into Core's assembly metadata only when `BUILD_DATE` is set (a stamp changing on every local build would recompile everything). `BuildInfo` falls back to Core's file time.
+- The build's date comes from `BUILD_DATE`, written into Core's assembly metadata (a local build is stamped with the day only: a stamp changing on every build would recompile everything); the commit is the one the SDK appends to the informational version.
 
 ## Installer and updates
 

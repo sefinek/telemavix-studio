@@ -256,7 +256,7 @@
 							<Border Classes="card">
 								<StackPanel Spacing="10">
 									<TextBlock Classes="rowText" Text="{x:Static local:Strings.Welcome_UseTheOriginalFilesFrom}" />
-									<Button Content="Telemavix GPS" Tag="https://sefinek.net/projects/telemavix#apps"
+									<Button Content="Telemavix GPS" Tag="https://play.google.com/store/apps/details?id=com.sefinek.telemavixgps"
 									        Click="OnLinkButtonClick" HorizontalAlignment="Left" />
 								</StackPanel>
 							</Border>

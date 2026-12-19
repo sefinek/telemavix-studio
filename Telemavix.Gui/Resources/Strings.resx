@@ -3002,7 +3002,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
   <data name="Summary_NoGpsMessage" xml:space="preserve">
     <value>This recording does not contain GPS positions. Widgets that need this data, including the speedometer, map, compass and trip statistics, are unavailable. You can still use other widgets supported by your camera.
 
-I recommend the Telemavix GPS app for recording routes and phone sensor data. You can import the recorded route into Studio as a FIT or GPX file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.
+I recommend the Telemavix GPS app for recording routes and phone sensor data. You can import the recorded route into Studio as a FIT file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.
 
 Wait for the GPS receiver to acquire a position before you start recording.</value>
   </data>
@@ -3755,7 +3755,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
 
 Wait for the GPS receiver to acquire a position before you start recording.
 
-I recommend the Telemavix GPS app for recording routes and phone sensor data. You can import the recorded route into Studio as a FIT or GPX file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.</value>
+I recommend the Telemavix GPS app for recording routes and phone sensor data. You can import the recorded route into Studio as a FIT file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.</value>
   </data>
   <data name="Welcome_Version" xml:space="preserve">
     <value>Version {0}</value>

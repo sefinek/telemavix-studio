@@ -3002,7 +3002,7 @@ Zwolnij miejsce lub wybierz folder na innym dysku. Jeśli zabraknie miejsca, ren
   <data name="Summary_NoGpsMessage" xml:space="preserve">
     <value>To nagranie nie zawiera pozycji GPS. Widżety korzystające z tych danych, m.in. prędkościomierz, mapa, kompas i statystyki trasy, są niedostępne. Nadal możesz używać pozostałych widżetów obsługiwanych przez kamerę.
 
-Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix GPS. Zapisaną trasę możesz wczytać w Studio jako plik FIT lub GPX. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.
+Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix GPS. Zapisaną trasę możesz wczytać w Studio jako plik FIT. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.
 
 Przed rozpoczęciem nagrywania poczekaj, aż odbiornik GPS ustali pozycję.</value>
   </data>
@@ -3755,7 +3755,7 @@ Uwaga: Telemavix Studio jest udostępniany bezpłatnie. Jeśli ktoś żąda od c
 
 Przed rozpoczęciem nagrywania poczekaj, aż odbiornik GPS ustali pozycję.
 
-Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix GPS. Zapisaną trasę możesz wczytać w Studio jako plik FIT lub GPX. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.</value>
+Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix GPS. Zapisaną trasę możesz wczytać w Studio jako plik FIT. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.</value>
   </data>
   <data name="Welcome_Version" xml:space="preserve">
     <value>Wersja {0}</value>

@@ -25,9 +25,6 @@ public static class BuildInfo
 	/// <summary>The short hash of the commit: the SDK appends it to the informational version of any build from a git checkout ("0.1.0+a1b2c3d...").</summary>
 	public static string? Commit { get; } = Informational?.Split('+') is [_, { Length: >= 7 } hash] ? hash[..7] : null;
 
-	/// <summary>The version as shown to people: "v0.1.0 (a1b2c3d)".</summary>
-	public static string Version { get; } = $"v{Informational?.Split('+')[0]}" + (Commit is null ? "" : $" ({Commit})");
-
 	internal static string? BugSnagApiKey => Metadata.GetValueOrDefault("BugSnagApiKey");
 
 	/// <summary>The date in the local time zone, with the commit when the build has one: "2026-10-23 14:05 (a1b2c3d)".</summary>

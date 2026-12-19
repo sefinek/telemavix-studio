@@ -2,8 +2,8 @@
 
 ## 0.8.0
 
-- Zaktualizowano projekt do wersji .NET 11.
-- Zaktualizowano zależności do najnowszej wersji.
+1. Upgraded to .NET 11.
+2. Updated dependencies.
 
 ## 0.7.1
 

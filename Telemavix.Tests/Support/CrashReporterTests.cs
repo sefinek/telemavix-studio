@@ -1,7 +1,9 @@
 using System.Text.Json;
+#if BUGSNAG
 using Bugsnag;
 using Bugsnag.Payload;
 using Telemavix.Core;
+#endif
 using Telemavix.Core.Overlay;
 
 namespace Telemavix.Tests.Support;
@@ -47,6 +49,7 @@ public sealed class CrashReporterTests
 		Assert.IsFalse(document.RootElement.GetProperty("CrashReports").GetBoolean());
 	}
 
+#if BUGSNAG
 	[TestMethod]
 	public void ScrubDropsReportsAfterOptOut()
 	{
@@ -106,4 +109,5 @@ public sealed class CrashReporterTests
 		return new Report(new Configuration("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") { AutoNotify = false, AutoCaptureSessions = false },
 			new InvalidOperationException($"Cannot open {path}"), HandledState.ForHandledException(), [], null);
 	}
+#endif
 }

@@ -132,6 +132,8 @@ public partial class SettingsWindow : Window
 		CacheCleanupCombo.ItemsSource = CacheCleanupOptions;
 		_pages = [PresetsPanel, TelemetryPanel, SpeedPanel, RouteIntroPanel, RenderingPanel, InterfacePanel, PreviewPanel, BehaviorPanel, PrivacyPanel, DronesPanel, AboutPanel];
 		RouteIntroMapSource.SelectionChanged += provider => _routeIntroProvider = provider;
+		// The page holds only the crash reporting switch.
+		PrivacyNavItem.IsVisible = CrashReporter.IsAvailable;
 
 		string appVersion = AppUpdates.CurrentVersion.Version.ToString(3);
 		AppVersionText.Text = SidebarVersionText.Text = $"Telemavix Studio v{appVersion}";
@@ -155,7 +157,6 @@ public partial class SettingsWindow : Window
 	public void Load(OverlaySettings settings)
 	{
 		LoadSettingsPresets();
-		CrashReportsCheck.IsEnabled = CrashReporter.IsAvailable;
 		CrashReportsCheck.IsChecked = settings.CrashReportsConsent is true;
 		SmoothGpsMotionCheck.IsChecked = settings.SmoothGpsMotion;
 		OrientationSourceCombo.SelectedItem = OrientationSourceOptions.FirstOrDefault(o => o.Value == settings.OrientationSource) ?? OrientationSourceOptions[0];

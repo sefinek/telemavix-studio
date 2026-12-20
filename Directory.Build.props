@@ -27,6 +27,11 @@
     <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
   </PropertyGroup>
 
+  <!-- Without it the Bugsnag SDK is neither referenced nor shipped. Shared, so the tests of the reporter are compiled with it. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(TELEMAVIX_BUGSNAG_API_KEY)' != ''">
+    <DefineConstants>$(DefineConstants);BUGSNAG</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>

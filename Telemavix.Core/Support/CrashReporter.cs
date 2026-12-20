@@ -1,14 +1,18 @@
+#if BUGSNAG
 using Bugsnag;
 using Bugsnag.Payload;
 using Telemavix.Core.Logging;
-using Telemavix.Core.Overlay;
 using Telemavix.Core.Updates;
 using Exception = System.Exception;
+#endif
+using Telemavix.Core.Overlay;
 
 namespace Telemavix.Core;
 
+// BUGSNAG is defined, and the SDK referenced, only in Release builds with an API key (Directory.Build.props).
 public static class CrashReporter
 {
+#if BUGSNAG
 	private static readonly HashSet<string> DeviceFields = new(StringComparer.OrdinalIgnoreCase)
 	{
 		"osName", "osVersion", "runtimeVersions"
@@ -16,14 +20,8 @@ public static class CrashReporter
 
 	private static Client? _client;
 	private static volatile bool _enabled;
-	private static readonly bool Available =
-#if DEBUG
-		false;
-#else
-		true;
-#endif
 
-	public static bool IsAvailable => Available && BuildInfo.BugSnagApiKey is { Length: > 0 };
+	public static bool IsAvailable => BuildInfo.BugSnagApiKey is { Length: > 0 };
 
 	public static bool Enabled
 	{
@@ -106,4 +104,15 @@ public static class CrashReporter
 					line.FileName = AppLogger.Scrub(file);
 		}
 	}
+#else
+	public static bool IsAvailable => false;
+
+	public static bool Enabled { get; set; }
+
+	public static void Start(OverlaySettings settings, string appType)
+	{
+	}
+
+	public static bool Notify(Exception exception) => false;
+#endif
 }

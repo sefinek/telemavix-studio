@@ -219,7 +219,7 @@
 									<TextBlock Text="{x:Static local:Strings.Settings_Behavior}" />
 								</StackPanel>
 							</ListBoxItem>
-							<ListBoxItem Theme="{StaticResource SidebarItem}">
+							<ListBoxItem Name="PrivacyNavItem" Theme="{StaticResource SidebarItem}">
 								<StackPanel Orientation="Horizontal" Spacing="12">
 									<local:IconView Data="{StaticResource IconLock}" Width="16" Height="16" />
 									<TextBlock Text="{x:Static local:Strings.SettingsPage_Privacy}" />

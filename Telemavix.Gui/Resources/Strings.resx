@@ -2098,13 +2098,13 @@ The cuts, view settings and overlay will be applied once these files are located
     <value>Active preset</value>
   </data>
   <data name="SettingsPresets_ActiveHint" xml:space="preserve">
-    <value>Choose a preset first, then edit its settings in the Rendering, Privacy, Telemetry, Speed or Route intro tabs.</value>
+    <value>Choose a preset first, then edit its settings in the Telemetry, Speed, Route intro or Rendering tabs.</value>
   </data>
   <data name="SettingsPresets_CopyName" xml:space="preserve">
     <value>{0} - copy</value>
   </data>
   <data name="SettingsPresets_Covers" xml:space="preserve">
-    <value>Each preset saves speed calibration, the camera orientation source, GPS smoothing, the route intro and export settings (quality, codec, resolution, sound and metadata). The interface, app behavior, hardware decoding, shadows and map keys are shared across all presets.</value>
+    <value>Each preset saves speed calibration, the camera orientation source, GPS smoothing, the route intro and export settings (quality, codec, resolution, sound and metadata). The interface, units, app behavior, output folder, graphics card decoding, shadows and map keys are shared across all presets.</value>
   </data>
   <data name="SettingsPresets_DeleteMessage" xml:space="preserve">
     <value>Are you sure you want to delete the settings preset "{0}"? Widget layouts will remain unchanged. This can't be undone.</value>
@@ -2475,7 +2475,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>Display duration (seconds)</value>
   </data>
   <data name="Settings_EffortPerFrameAtThe" xml:space="preserve">
-    <value>Lets you choose between faster encoding and better quality at the same bitrate. The default P7 gives the best quality, while lower values encode faster. On AMD cards, P6-P7 use quality mode and P3-P5 use balanced mode. Applies only to graphics card (GPU) encoding. Processor (CPU) encoding has separate settings.</value>
+    <value>Lets you choose between faster encoding and better quality at the same bitrate. The default P7 gives the best quality, while lower values encode faster. On AMD cards, P6-P7 use quality mode and P4-P5 use balanced mode. Applies only to graphics card (GPU) encoding. Processor (CPU) encoding has separate settings.</value>
   </data>
   <data name="Settings_ElevationGain" xml:space="preserve">
     <value>Elevation gain</value>
@@ -2505,7 +2505,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>A higher bitrate helps keep small overlay text readable after compression by YouTube and similar services, but increases file size.</value>
   </data>
   <data name="Settings_HowTheAppLooksAnd" xml:space="preserve">
-    <value>Appearance and language.</value>
+    <value>Appearance, language and overlay units.</value>
   </data>
   <data name="Settings_IdentifiesYourCameraNothingThat" xml:space="preserve">
     <value>The serial number identifies your camera but is not needed to read telemetry. When this option is disabled, it is removed entirely from the output file.</value>
@@ -2607,7 +2607,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>Telemavix Studio tag in the file</value>
   </data>
   <data name="Settings_TagExportedVideoHint" xml:space="preserve">
-    <value>Writes the app name and version, telemetry calculation version, tilt measurement source, project links and the license note (non-commercial use only) to the exported file's metadata. This helps compare videos rendered with different Telemavix Studio versions. Always on.</value>
+    <value>Writes the app name and version, telemetry calculation version, tilt measurement source, project links and the license note (non-commercial use only) to the exported file's metadata. This helps compare videos rendered with different Telemavix Studio versions. The tag can&apos;t be turned off.</value>
   </data>
   <data name="Settings_OutputAspect" xml:space="preserve">
     <value>Aspect ratio</value>
@@ -2650,6 +2650,18 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
   </data>
   <data name="Settings_ProjectFiles" xml:space="preserve">
     <value>Project files</value>
+  </data>
+  <data name="Settings_UnitsSection" xml:space="preserve">
+    <value>UNITS</value>
+  </data>
+  <data name="Settings_FilesSection" xml:space="preserve">
+    <value>FILES</value>
+  </data>
+  <data name="Settings_ClosingSection" xml:space="preserve">
+    <value>CLOSING AND DIAGNOSTICS</value>
+  </data>
+  <data name="Settings_OutputFolderHint" xml:space="preserve">
+    <value>Where finished videos are saved. Leave it empty to save them next to the source recording. A change applies to recordings loaded afterward.</value>
   </data>
   <data name="Settings_Projects" xml:space="preserve">
     <value>PROJECTS</value>
@@ -2715,7 +2727,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>Second screen (F9)</value>
   </data>
   <data name="Settings_SeveralTimesFasterIdenticalFrames" xml:space="preserve">
-    <value>Speeds up frame processing without changing the image. Disable this option if rendering fails after a driver update or on an unusual graphics card.</value>
+    <value>Speeds up frame processing without changing the image. Disable this option if rendering fails after a driver update or on an unusual graphics card. This setting is shared across all presets.</value>
   </data>
   <data name="Settings_ShowTheRouteOverviewAt" xml:space="preserve">
     <value>Show the route overview card at the start of the video</value>
@@ -2727,7 +2739,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>STARTUP</value>
   </data>
   <data name="Settings_StartupProjectsPlaybackAndMonitors" xml:space="preserve">
-    <value>Startup, projects and closing the program.</value>
+    <value>Startup, projects, files and closing the program.</value>
   </data>
   <data name="Settings_StatsToShow" xml:space="preserve">
     <value>STATS TO SHOW</value>
@@ -2736,7 +2748,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
     <value>Telemetry - GPS route, speed, accelerometer, exposure</value>
   </data>
   <data name="Settings_TheFirstRunGuideTools" xml:space="preserve">
-    <value>Reopens the setup guide for cameras, tools, maps, speed correction, the output folder and project files.</value>
+    <value>Reopens the setup guide for cameras, tools, maps, units, speed correction, the output folder and project files.</value>
   </data>
   <data name="Settings_TheGpsReportsAFew" xml:space="preserve">
     <value>When enabled, movement of the map and the compass trail will be smoother, and speed readings will fluctuate less. After changing this option, the preview will reload when you close Settings.</value>
@@ -5536,7 +5548,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Applies to the built-in layouts and new widgets. Your own layouts keep their units.</value>
   </data>
   <data name="Settings_RouteIntroUnitsHint" xml:space="preserve">
-    <value>Same as the widgets&apos; - change them in the welcome guide (Units step).</value>
+    <value>Same as in new widgets. You can change them in the Interface tab.</value>
   </data>
   <data name="Welcome_MapPreviewFailedKey" xml:space="preserve">
     <value>Couldn&apos;t load the preview. Check the connection, the API key and the tile limit in ArcGIS Location Platform.</value>

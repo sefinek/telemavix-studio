@@ -264,6 +264,9 @@
 			<Setter Property="Padding" Value="12,8" />
 			<Setter Property="VerticalContentAlignment" Value="Center" />
 		</Style>
+		<Style Selector="ComboBox /template/ Rectangle#Pill, ComboBoxItem /template/ Rectangle#Pill">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
 		<Style Selector="ComboBox /template/ Border#Background">
 			<Setter Property="Transitions">
 				<Transitions>

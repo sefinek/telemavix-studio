@@ -67,7 +67,7 @@ Detailed invariants are in `.claude/rules/`. Each file loads by itself once a ma
 
 ## Settings and window layout
 
-- Settings: `OverlaySettingsStore` (`settings.json`) holds cross-preset state. Secrets (`MapApiKeys`, `CustomMapUrlTemplate`, `DjiApiKey`) go through `SecretProtector` and never into a preset or `.ovproj`. `SettingsWindow` is one `Load`/`Apply` pair - a new setting goes there.
+- Settings: `OverlaySettingsStore` (`settings.json`) holds cross-preset state. Secrets (`MapApiKeys`, `CustomMapUrlTemplate`, `DjiApiKey`) go through `SecretProtector` and never into a preset or `.ovproj`. `SettingsWindow` is one `Load`/`Apply` pair - a new setting goes there. A window opened from it that saves settings itself needs `SaveEdits` before it and the values loaded again after, and `OnSettingsClick` compares with the settings from before the window opened (a preset switch saves in between).
 - Interface scale: Linux uses `AVALONIA_GLOBAL_SCALE_FACTOR`; on Windows/macOS every window's content sits in a `LayoutTransformControl`. Code counting device pixels uses `UiScale.DeviceScaling`, not `RenderScaling`.
 - Panel widths asked for are kept apart from the ones shown (`FitColumns`), so they come back when the window grows.
 - While the summary loads, `WorkingView` replaces `TopGrid` (unless `WorkingAnimation` is off); a render keeps its panels.

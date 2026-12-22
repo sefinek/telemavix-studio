@@ -446,13 +446,10 @@
 								</Expander>
 							</StackPanel>
 							<Border Classes="divider" />
-							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
-								<StackPanel>
-									<TextBlock Text="{x:Static local:Strings.Settings_TagExportedVideo}" Classes="rowTitle" />
-									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_TagExportedVideoHint}" />
-								</StackPanel>
-								<ToggleSwitch Grid.Column="1" Name="TagExportedVideoCheck" IsChecked="True" IsEnabled="False" />
-							</Grid>
+							<StackPanel Classes="settingBlock">
+								<TextBlock Text="{x:Static local:Strings.Settings_TagExportedVideo}" Classes="rowTitle" />
+								<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_TagExportedVideoHint}" />
+							</StackPanel>
 						</StackPanel>
 					</Border>
 					<TextBlock Classes="link pageLink" Text="{x:Static local:Strings.Settings_FindWhatIsFaster}"
@@ -729,8 +726,48 @@
 								</StackPanel>
 								<NumericUpDown Grid.Column="1" Name="LayerRowsBox" Minimum="1" Maximum="12" Increment="1" FormatString="0" />
 							</Grid>
+							<Border Classes="divider" />
+							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+								<StackPanel>
+									<TextBlock Text="{x:Static local:Strings.Settings_WorkingAnimation}" Classes="rowTitle" />
+									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_WorkingAnimationHint}" />
+								</StackPanel>
+								<ToggleSwitch Grid.Column="1" Name="WorkingAnimationCheck" />
+							</Grid>
 						</StackPanel>
 					</Border>
+
+					<TextBlock Text="{x:Static local:Strings.Settings_UnitsSection}" Classes="sectionLabel" />
+					<Border Classes="settingsCard">
+						<StackPanel>
+							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+								<TextBlock Text="{x:Static local:Strings.Welcome_UnitsSpeed}" Classes="rowTitle" VerticalAlignment="Center" />
+								<ComboBox Grid.Column="1" Name="SpeedUnitsCombo" />
+							</Grid>
+							<Border Classes="divider" />
+							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+								<StackPanel>
+									<TextBlock Text="{x:Static local:Strings.Welcome_UnitsDistance}" Classes="rowTitle" />
+									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Welcome_UnitsDistanceHint}" />
+								</StackPanel>
+								<ComboBox Grid.Column="1" Name="DistanceUnitsCombo" />
+							</Grid>
+							<Border Classes="divider" />
+							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+								<StackPanel>
+									<TextBlock Text="{x:Static local:Strings.Welcome_UnitsAltitude}" Classes="rowTitle" />
+									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Welcome_UnitsAltitudeHint}" />
+								</StackPanel>
+								<ComboBox Grid.Column="1" Name="AltitudeUnitsCombo" />
+							</Grid>
+							<Border Classes="divider" />
+							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+								<TextBlock Text="{x:Static local:Strings.Welcome_UnitsTemperature}" Classes="rowTitle" VerticalAlignment="Center" />
+								<ComboBox Grid.Column="1" Name="TemperatureUnitsCombo" />
+							</Grid>
+						</StackPanel>
+					</Border>
+					<TextBlock Classes="pageNote" Text="{x:Static local:Strings.Welcome_UnitsNote}" />
 				</StackPanel>
 			</ScrollViewer>
 
@@ -791,6 +828,23 @@
 								</StackPanel>
 								<ComboBox Grid.Column="1" Name="AutoSaveCombo" />
 							</Grid>
+						</StackPanel>
+					</Border>
+
+					<TextBlock Text="{x:Static local:Strings.Settings_FilesSection}" Classes="sectionLabel" />
+					<Border Classes="settingsCard">
+						<StackPanel>
+							<StackPanel Classes="settingBlock" Spacing="12">
+								<StackPanel>
+									<TextBlock Text="{x:Static local:Strings.Welcome_DefaultOutputFolder}" Classes="rowTitle" />
+									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_OutputFolderHint}" />
+								</StackPanel>
+								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+									<TextBox Name="OutputFolderBox" IsReadOnly="True" PlaceholderText="{x:Static local:Strings.Welcome_NextToTheSourceFile}" />
+									<Button Grid.Column="1" Content="{x:Static local:Strings.Common_Browse}" VerticalAlignment="Stretch" Click="OnBrowseOutputFolderClick" />
+									<Button Grid.Column="2" Content="{x:Static local:Strings.Welcome_Clear}" VerticalAlignment="Stretch" Click="OnClearOutputFolderClick" />
+								</Grid>
+							</StackPanel>
 							<Border Classes="divider" />
 							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
 								<StackPanel>
@@ -799,7 +853,12 @@
 								</StackPanel>
 								<ComboBox Grid.Column="1" Name="CacheCleanupCombo" />
 							</Grid>
-							<Border Classes="divider" />
+						</StackPanel>
+					</Border>
+
+					<TextBlock Text="{x:Static local:Strings.Settings_ClosingSection}" Classes="sectionLabel" />
+					<Border Classes="settingsCard">
+						<StackPanel>
 							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
 								<StackPanel>
 									<TextBlock Text="{x:Static local:Strings.Settings_AskBeforeClosingDuringA}" Classes="rowTitle" />
@@ -847,14 +906,6 @@
 							<Border Classes="divider" />
 							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
 								<StackPanel>
-									<TextBlock Text="{x:Static local:Strings.Settings_WorkingAnimation}" Classes="rowTitle" />
-									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_WorkingAnimationHint}" />
-								</StackPanel>
-								<ToggleSwitch Grid.Column="1" Name="WorkingAnimationCheck" />
-							</Grid>
-							<Border Classes="divider" />
-							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
-								<StackPanel>
 									<TextBlock Text="{x:Static local:Strings.Settings_PreviewShadows}" Classes="rowTitle" />
 									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_PreviewShadowsHint}" />
 								</StackPanel>
@@ -878,7 +929,8 @@
 								<ToggleSwitch Grid.Column="1" Name="SecondScreenCheck" IsCheckedChanged="OnSecondScreenChanged" />
 							</Grid>
 							<Grid Classes="settingRow" ColumnDefinitions="*,Auto" Margin="16,0,16,13">
-								<TextBlock Text="{x:Static local:Strings.Settings_Monitor}" Classes="rowHint" VerticalAlignment="Center" Margin="0" />
+								<TextBlock Text="{x:Static local:Strings.Settings_Monitor}" Classes="rowTitle" VerticalAlignment="Center"
+								           IsEnabled="{Binding #SecondScreenMonitorCombo.IsEnabled}" />
 								<ComboBox Grid.Column="1" Name="SecondScreenMonitorCombo" MinWidth="400" />
 							</Grid>
 						</StackPanel>

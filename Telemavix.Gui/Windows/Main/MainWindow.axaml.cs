@@ -508,6 +508,7 @@ public partial class MainWindow : Window
 
 		// Loaded again, as the window saves some things itself (shared map keys, the .ovproj association, the welcome
 		// window opened from it - whose values its controls show by then). Its own edits go on top, saved at once.
+		// What changed is judged against `before`: a preset switch in the window has already saved the edits made until then.
 		OverlaySettings saved = OverlaySettingsStore.Load();
 		OverlaySettings updated = settings.Apply(saved);
 		if (!updated.DjiApiNoticeShown && !string.IsNullOrWhiteSpace(updated.DjiApiKey))
@@ -518,23 +519,23 @@ public partial class MainWindow : Window
 
 		if (updated != saved) OverlaySettingsStore.Save(updated);
 		SetDebugMode(updated.DebugMode);
-		ReloadPresetsAfterUnitsChange(before, saved);
+		ReloadPresetsAfterUnitsChange(before, updated);
 
 		AdoptLayout(updated);
 		UpdateTitle();
 
 		// Export options only matter at render time (RenderJob reads them from settings.json itself) and the Interface
 		// ones apply at startup or live (the time format), so they never reopen the preview.
-		bool needsRestart = Math.Abs(updated.InterfaceScale - saved.InterfaceScale) > 0.001 ||
-		                    UiLanguages.Resolve(updated.UiLanguage) != UiLanguages.Resolve(saved.UiLanguage);
+		bool needsRestart = Math.Abs(updated.InterfaceScale - before.InterfaceScale) > 0.001 ||
+		                    UiLanguages.Resolve(updated.UiLanguage) != UiLanguages.Resolve(before.UiLanguage);
 		SetTimeFormat(PreviewTimeFormats.Parse(updated.PreviewTimeFormat), false);
 		ApplyLayerRows(updated.LayerRowsVisible);
 		ApplySecondScreenSettings(updated);
 		ApplyAutoSave(updated.AutoSaveMinutes);
 
-		if (updated.PreviewDrawsShadows != saved.PreviewDrawsShadows || updated.DisableShadows != saved.DisableShadows)
+		if (updated.PreviewDrawsShadows != before.PreviewDrawsShadows || updated.DisableShadows != before.DisableShadows)
 			_previewPlayer.SetShadows(updated.PreviewDrawsShadows, !updated.DisableShadows);
-		if (updated.DisableShadows != saved.DisableShadows) LockShadowEditors(updated.DisableShadows);
+		if (updated.DisableShadows != before.DisableShadows) LockShadowEditors(updated.DisableShadows);
 
 		// GPS smoothing, the speed correction and the route-intro card are baked in at OpenAsync,
 		// so a change reopens the preview.

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Platform.Storage;
 using Telemavix.Core;
 using Telemavix.Core.Dependencies;
 using Telemavix.Core.Ffmpeg;
@@ -94,6 +95,11 @@ public partial class SettingsWindow : Window
 		.. UiLanguages.Supported.Select(code => new ChoiceOption<string?>(UiLanguages.NativeName(code), code))
 	];
 
+	private static readonly List<ChoiceOption<UnitSystem>> SpeedUnitOptions = [new("km/h", UnitSystem.Metric), new("mph", UnitSystem.Imperial)];
+	private static readonly List<ChoiceOption<UnitSystem>> DistanceUnitOptions = [new("km, m", UnitSystem.Metric), new("mi, ft", UnitSystem.Imperial)];
+	private static readonly List<ChoiceOption<UnitSystem>> AltitudeUnitOptions = [new("m", UnitSystem.Metric), new("ft", UnitSystem.Imperial)];
+	private static readonly List<ChoiceOption<UnitSystem>> TemperatureUnitOptions = [new("°C", UnitSystem.Metric), new("°F", UnitSystem.Imperial)];
+
 	/// <summary>The loaded recording's measured cruising speed (no correction), for the speed calibration; null when none is loaded.</summary>
 	public double? RecordingCruisingSpeedKmh { get; init; }
 
@@ -120,6 +126,12 @@ public partial class SettingsWindow : Window
 		OutputAspectCombo.ItemsSource = OutputAspectOptions;
 		OutputAspectCombo.SelectionChanged += (_, _) => OutputAspectBarsCheck.IsEnabled = (OutputAspectCombo.SelectedItem as ChoiceOption<string?>)?.Value is not null;
 		OutputCodecCombo.ItemsSource = OutputCodecOptions;
+		// H.264 is always written in 8 bits (OutputVideo.For).
+		OutputCodecCombo.SelectionChanged += (_, _) => OutputEightBitCheck.IsEnabled = (OutputCodecCombo.SelectedItem as ChoiceOption<string?>)?.Value != "h264";
+		SpeedUnitsCombo.ItemsSource = SpeedUnitOptions;
+		DistanceUnitsCombo.ItemsSource = DistanceUnitOptions;
+		AltitudeUnitsCombo.ItemsSource = AltitudeUnitOptions;
+		TemperatureUnitsCombo.ItemsSource = TemperatureUnitOptions;
 		OrientationSourceCombo.ItemsSource = OrientationSourceOptions;
 		InterfaceScaleCombo.ItemsSource = InterfaceScaleOptions;
 		RouteIntroGpsLossCombo.ItemsSource = RouteJoinOptions.Labels;
@@ -165,6 +177,8 @@ public partial class SettingsWindow : Window
 		SpeedEditor.Load(settings.SpeedCorrectionPercent, RecordingCruisingSpeedKmh);
 		LoadRouteIntro(settings);
 		LoadExportSettings(settings);
+		LoadUnits(UnitPreferences.From(settings));
+		OutputFolderBox.Text = settings.DefaultOutputFolder;
 	}
 
 	/// <summary>The settings with everything edited here written in - the reverse of Load.</summary>
@@ -175,8 +189,51 @@ public partial class SettingsWindow : Window
 			SmoothGpsMotion = SmoothGpsMotionCheck.IsChecked == true,
 			CrashReportsConsent = CrashReporter.IsAvailable ? CrashReportsCheck.IsChecked == true : settings.CrashReportsConsent,
 			OrientationSource = (OrientationSourceCombo.SelectedItem as ChoiceOption<OrientationSource>)?.Value ?? OrientationSource.Accelerometer,
-			SpeedCorrectionPercent = SpeedEditor.Percent
+			SpeedCorrectionPercent = SpeedEditor.Percent,
+			// Left as not chosen yet while nothing was changed, so the welcome window still suggests the region's.
+			MeasurementUnits = ChosenUnits == UnitPreferences.From(settings) ? settings.MeasurementUnits : ChosenUnits,
+			DefaultOutputFolder = BlankToNull(OutputFolderBox.Text)
 		};
+	}
+
+	/// <summary>
+	///     Writes what the pages show, before anything that saves settings itself (a preset switch, the welcome window, the
+	///     performance test): the pages are loaded again after it, and an edit not saved by then would be lost.
+	/// </summary>
+	private void SaveEdits()
+	{
+		OverlaySettingsStore.Save(Apply(OverlaySettingsStore.Load()));
+	}
+
+	private void LoadUnits(UnitPreferences units)
+	{
+		SpeedUnitsCombo.SelectedItem = SpeedUnitOptions.First(o => o.Value == units.Speed);
+		DistanceUnitsCombo.SelectedItem = DistanceUnitOptions.First(o => o.Value == units.Distance);
+		AltitudeUnitsCombo.SelectedItem = AltitudeUnitOptions.First(o => o.Value == units.Altitude);
+		TemperatureUnitsCombo.SelectedItem = TemperatureUnitOptions.First(o => o.Value == units.Temperature);
+	}
+
+	private UnitPreferences ChosenUnits => new(Chosen(SpeedUnitsCombo), Chosen(DistanceUnitsCombo), Chosen(AltitudeUnitsCombo), Chosen(TemperatureUnitsCombo));
+
+	private static UnitSystem Chosen(ComboBox combo)
+	{
+		return (combo.SelectedItem as ChoiceOption<UnitSystem>)?.Value ?? UnitSystem.Metric;
+	}
+
+	private async void OnBrowseOutputFolderClick(object? sender, RoutedEventArgs e)
+	{
+		IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+		{
+			Title = Strings.Welcome_DefaultOutputFolder,
+			AllowMultiple = false
+		});
+
+		if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path) OutputFolderBox.Text = path;
+	}
+
+	private void OnClearOutputFolderClick(object? sender, RoutedEventArgs e)
+	{
+		OutputFolderBox.Text = null;
 	}
 
 	private void LoadRouteIntro(OverlaySettings settings)
@@ -562,6 +619,7 @@ public partial class SettingsWindow : Window
 	{
 		if (OpenBenchmark is null) return;
 
+		SaveEdits();
 		await OpenBenchmark(this);
 
 		// The test saved what it applied itself; the switches would otherwise write the old state back on close.
@@ -575,17 +633,12 @@ public partial class SettingsWindow : Window
 
 	private async void OnWelcomeClick(object? sender, RoutedEventArgs e)
 	{
+		SaveEdits();
 		await new WelcomeWindow(false, RecordingCruisingSpeedKmh)
 			{ OpenBenchmark = OpenBenchmark, MapWidgetProvider = MapWidgetProvider?.Invoke(), ClearMapWidgetProvider = ClearMapWidgetProvider }.ShowDialog(this);
 
-		// The welcome window saved these itself; the checkboxes would otherwise write the old state back on close.
-		OverlaySettings saved = OverlaySettingsStore.Load();
-		SmoothGpsMotionCheck.IsChecked = saved.SmoothGpsMotion;
-		SpeedEditor.Load(saved.SpeedCorrectionPercent, RecordingCruisingSpeedKmh);
-		// The performance test it can open applies its suggestions straight to settings.json too.
-		HardwareDecodingCheck.IsChecked = saved.HardwareDecoding;
-		PreviewShadowsCheck.IsChecked = saved.PreviewShadows;
-		ShowProjectAssociation();
+		// The welcome window (and the performance test it can open) saved its choices itself; the pages would otherwise write the old ones back.
+		Load(OverlaySettingsStore.Load());
 	}
 
 	private void ShowProjectAssociation()

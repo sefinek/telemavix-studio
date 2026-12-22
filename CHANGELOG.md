@@ -14,7 +14,9 @@
 10. FIT files with sensor readings but no GPS positions can now be attached to a recording.
 11. Crash reports are now sent only with your consent. The app asks once at startup, and you can change your choice in Settings > Privacy.
 12. Links in locked settings panels now respond to hover, and they also work in the route card settings while the card is turned off.
-13. Improved the wording of messages and map terms in both languages, and tidied up the Settings window.
+13. Added units and the default output folder to Settings; until now, they could be changed only in the welcome guide.
+14. Fixed unsaved changes in Settings being lost after opening the welcome guide or the performance test, and language, scale, and shadow changes not taking effect after switching the settings preset.
+15. Improved the wording of messages and map terms in both languages, and tidied up the Settings window.
 
 ## 0.7.1
 

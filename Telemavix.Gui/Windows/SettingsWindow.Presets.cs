@@ -43,7 +43,7 @@ public partial class SettingsWindow
 	/// <summary>Makes the preset the active one: what the pages show goes into the one left, then every page shows the new one's values.</summary>
 	private void SwitchSettingsPreset(string id)
 	{
-		OverlaySettingsStore.Save(Apply(OverlaySettingsStore.Load()));
+		SaveEdits();
 		SettingsPreset next = SettingsPresetStore.Load().Presets.First(p => p.Id == id);
 		Load(SettingsPresetStore.Activate(next));
 	}
@@ -57,14 +57,14 @@ public partial class SettingsWindow
 
 	private void OnNewSettingsPresetClick(object? sender, RoutedEventArgs e)
 	{
-		OverlaySettingsStore.Save(Apply(OverlaySettingsStore.Load()));
+		SaveEdits();
 		int count = SettingsPresetStore.Load().Presets.Count;
 		SwitchSettingsPreset(SettingsPresetStore.Create(string.Format(Strings.SettingsPresets_NewName, count + 1)).Id);
 	}
 
 	private void OnDuplicateSettingsPresetClick(object? sender, RoutedEventArgs e)
 	{
-		OverlaySettingsStore.Save(Apply(OverlaySettingsStore.Load()));
+		SaveEdits();
 		SettingsPreset source = SettingsPresetStore.Load().Presets.First(p => p.Id == _activeSettingsPresetId);
 		SwitchSettingsPreset(SettingsPresetStore.Duplicate(source, string.Format(Strings.SettingsPresets_CopyName, source.Name)).Id);
 	}
@@ -85,7 +85,7 @@ public partial class SettingsWindow
 
 	private async void OnExportSettingsPresetClick(object? sender, RoutedEventArgs e)
 	{
-		OverlaySettingsStore.Save(Apply(OverlaySettingsStore.Load()));
+		SaveEdits();
 		SettingsPreset active = SettingsPresetStore.Load().Presets.First(p => p.Id == _activeSettingsPresetId);
 
 		IStorageFile? file = await StorageProvider.SaveRememberedAsync("settings-export", new FilePickerSaveOptions

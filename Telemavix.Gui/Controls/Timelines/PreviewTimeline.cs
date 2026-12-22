@@ -102,6 +102,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private static readonly IPen EventPointerPen = new Pen(Palette.SurfaceSunken, 1.5);
 	private static readonly IBrush MomentBrush = Palette.Caution;
 	private static readonly IPen MomentPen = new Pen(Palette.Caution, 1.5);
+	private static readonly Geometry MomentPennant = Geometry.Parse("M0,0 L9,3.5 L0,7 Z");
 	private static readonly IBrush CutFill = Palette.Tint(Palette.SurfaceSunken, 0.6);
 	private static readonly IPen CutBorder = new Pen(Palette.Tint(Palette.Danger, 0.9));
 	private static readonly IPen CutStripe = new Pen(Palette.Tint(Palette.Danger, 0.55), 2);
@@ -109,6 +110,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private static readonly IPen SelectionBracket = new Pen(Palette.Accent, 2);
 	private static readonly IPen PlayheadPen = new Pen(Palette.TextPrimary, 1.5);
 	private static readonly IBrush PlayheadBrush = Palette.TextPrimary;
+	private static readonly Geometry PlayheadHandle = Geometry.Parse("M-6,0 L6,0 L6,6 L0,12 L-6,6 Z");
 	private static readonly IPen HoverPen = new Pen(Palette.Tint(Palette.TextPrimary, 0.35));
 	private static readonly Typeface LabelTypeface = new(FontFamily.Default);
 	private static readonly IPen SelectedCutBorder = new Pen(Palette.Danger, 2);
@@ -132,6 +134,8 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private readonly Dictionary<string, FormattedText> _labels = [];
 	private LinearGradientBrush? _routeIntroFill;
 	private (double, double) _routeIntroFillKey;
+	private StreamGeometry? _volumeGeometry;
+	private (IReadOnlyList<VolumePoint> Points, double ViewStart, double PixelsPerSecond, double Left, double Right) _volumeGeometryKey;
 	private readonly Dictionary<int, CachedThumbnail> _thumbnailBitmaps = [];
 	private long _thumbnailUse;
 	private readonly Stopwatch _stripeClock = Stopwatch.StartNew();
@@ -935,6 +939,29 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		return db <= VolumeLine.SilentDb ? Strings.Timeline_VolumeOff : db.ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + " dB";
 	}
 
+	private StreamGeometry VolumeGeometry(double left, double right)
+	{
+		(IReadOnlyList<VolumePoint>, double, double, double, double) key = (_volume, ViewStart, PixelsPerSecond, left, right);
+		if (_volumeGeometry is not null && _volumeGeometryKey == key) return _volumeGeometry;
+
+		var line = new StreamGeometry();
+		using (StreamGeometryContext stream = line.Open())
+		{
+			stream.BeginFigure(new Point(left, VolumeY(VolumeLine.DbAt(_volume, TimeAt(left)))), false);
+			foreach (VolumePoint point in _volume)
+			{
+				double x = X(point.Seconds);
+				if (x > left && x < right) stream.LineTo(new Point(x, VolumeY(point.Db)));
+			}
+
+			stream.LineTo(new Point(right, VolumeY(VolumeLine.DbAt(_volume, TimeAt(right)))));
+			stream.EndFigure(false);
+		}
+
+		_volumeGeometryKey = key;
+		return _volumeGeometry = line;
+	}
+
 	/// <summary>The recording's own level as a dashed line; once edited, the line itself with a dot per point, and the level under the pointer while it's dragged.</summary>
 	private void DrawVolume(DrawingContext context, double width)
 	{
@@ -952,21 +979,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 			}
 			else
 			{
-				var line = new StreamGeometry();
-				using (StreamGeometryContext stream = line.Open())
-				{
-					stream.BeginFigure(new Point(left, VolumeY(VolumeLine.DbAt(_volume, TimeAt(left)))), false);
-					foreach (VolumePoint point in _volume)
-					{
-						double x = X(point.Seconds);
-						if (x > left && x < right) stream.LineTo(new Point(x, VolumeY(point.Db)));
-					}
-
-					stream.LineTo(new Point(right, VolumeY(VolumeLine.DbAt(_volume, TimeAt(right)))));
-					stream.EndFigure(false);
-				}
-
-				context.DrawGeometry(null, VolumeLinePen, line);
+				context.DrawGeometry(null, VolumeLinePen, VolumeGeometry(left, right));
 				foreach (VolumePoint point in _volume)
 					context.DrawEllipse(Palette.TextPrimary, VolumePointPen, new Point(X(point.Seconds), VolumeY(point.Db)), VolumePointRadius, VolumePointRadius);
 			}
@@ -1145,16 +1158,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 			if (x < -8 || x > Bounds.Width + 8) continue;
 
 			context.DrawLine(MomentPen, new Point(x, top), new Point(x, bottom));
-			var pennant = new StreamGeometry();
-			using (StreamGeometryContext stream = pennant.Open())
-			{
-				stream.BeginFigure(new Point(x, top));
-				stream.LineTo(new Point(x + 9, top + 3.5));
-				stream.LineTo(new Point(x, top + 7));
-				stream.EndFigure(true);
-			}
-
-			context.DrawGeometry(MomentBrush, null, pennant);
+			using (context.PushTransform(Matrix.CreateTranslation(x, top))) context.DrawGeometry(MomentBrush, null, MomentPennant);
 		}
 	}
 
@@ -1164,18 +1168,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 		if (x < -6 || x > Bounds.Width + 6) return;
 
 		context.DrawLine(PlayheadPen, new Point(x, 0), new Point(x, bottom));
-		var handle = new StreamGeometry();
-		using (StreamGeometryContext stream = handle.Open())
-		{
-			stream.BeginFigure(new Point(x - 6, 0));
-			stream.LineTo(new Point(x + 6, 0));
-			stream.LineTo(new Point(x + 6, 6));
-			stream.LineTo(new Point(x, 12));
-			stream.LineTo(new Point(x - 6, 6));
-			stream.EndFigure(true);
-		}
-
-		context.DrawGeometry(PlayheadBrush, null, handle);
+		using (context.PushTransform(Matrix.CreateTranslation(x, 0))) context.DrawGeometry(PlayheadBrush, null, PlayheadHandle);
 	}
 
 	private double X(double seconds)

@@ -2633,26 +2633,17 @@ Zwolnij miejsce lub wybierz folder na innym dysku. Jeśli zabraknie miejsca, ren
   <data name="Settings_OutputEightBitHint" xml:space="preserve">
     <value>Film 8-bitowy odtworzysz na większej liczbie urządzeń niż 10-bitowy. Na łagodnych przejściach kolorów, np. na niebie, mogą jednak pojawić się widoczne pasy. Opcja nie wpływa na nagrania, które już są 8-bitowe.</value>
   </data>
-  <data name="Settings_OutputQuality" xml:space="preserve">
-    <value>JAKOŚĆ WYJŚCIOWA</value>
-  </data>
   <data name="Settings_OutputResolution" xml:space="preserve">
     <value>Rozdzielczość</value>
   </data>
   <data name="Settings_OutputResolutionHint" xml:space="preserve">
     <value>Niższa rozdzielczość skraca renderowanie i ułatwia udostępnianie filmu. Aplikacja zmniejsza też bitrate proporcjonalnie do liczby pikseli. Rozdzielczość eksportu nie przekroczy rozdzielczości oryginalnego nagrania.</value>
   </data>
-  <data name="Settings_PlaybackAndMonitors" xml:space="preserve">
-    <value>ODTWARZANIE I MONITORY</value>
-  </data>
   <data name="Settings_PreviewShadows" xml:space="preserve">
     <value>Cienie w podglądzie</value>
   </data>
   <data name="Settings_PreviewShadowsHint" xml:space="preserve">
     <value>Wyłączenie cieni może poprawić płynność podglądu na słabszym komputerze, ponieważ ich rysowanie zajmuje znaczną część czasu przygotowania nakładki. Cienie pozostaną w renderze i zapisanej klatce, chyba że wyłączysz je całkowicie opcją powyżej.</value>
-  </data>
-  <data name="Settings_Privacy" xml:space="preserve">
-    <value>PRYWATNOŚĆ</value>
   </data>
   <data name="Settings_Project" xml:space="preserve">
     <value>PROJEKT</value>
@@ -3002,7 +2993,7 @@ Zwolnij miejsce lub wybierz folder na innym dysku. Jeśli zabraknie miejsca, ren
   <data name="Summary_NoGpsMessage" xml:space="preserve">
     <value>To nagranie nie zawiera pozycji GPS. Widżety korzystające z tych danych, m.in. prędkościomierz, mapa, kompas i statystyki trasy, są niedostępne. Nadal możesz używać pozostałych widżetów obsługiwanych przez kamerę.
 
-Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix GPS. Zapisaną trasę możesz wczytać w Studio jako plik FIT. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.
+Do zapisu trasy i danych z czujników użyj dedykowanej aplikacji Telemavix GPS na telefony. Zapisaną trasę możesz wczytać w Studio jako plik FIT. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.
 
 Przed rozpoczęciem nagrywania poczekaj, aż odbiornik GPS ustali pozycję.</value>
   </data>
@@ -3672,6 +3663,9 @@ Uwaga: Telemavix Studio jest udostępniany bezpłatnie. Jeśli ktoś żąda od c
   <data name="Welcome_MapPreviewFailed" xml:space="preserve">
     <value>Nie udało się wczytać podglądu - sprawdź połączenie albo klucz.</value>
   </data>
+  <data name="Welcome_MapPreviewKeyRejected" xml:space="preserve">
+    <value>Esri odrzuciło ten klucz. Sprawdź, czy nie wygasł i czy ma dostęp do map.</value>
+  </data>
   <data name="Welcome_MapPreviewNeedsKey" xml:space="preserve">
     <value>Wklej klucz API Esri, aby zobaczyć podgląd.</value>
   </data>
@@ -3755,7 +3749,7 @@ Uwaga: Telemavix Studio jest udostępniany bezpłatnie. Jeśli ktoś żąda od c
 
 Przed rozpoczęciem nagrywania poczekaj, aż odbiornik GPS ustali pozycję.
 
-Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix GPS. Zapisaną trasę możesz wczytać w Studio jako plik FIT. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.</value>
+Do zapisu trasy i danych z czujników użyj dedykowanej aplikacji Telemavix GPS na telefony. Zapisaną trasę możesz wczytać w Studio jako plik FIT. Z obsługiwanymi kamerami DJI Osmo Action aplikacja może też pełnić funkcję pilota GPS.</value>
   </data>
   <data name="Welcome_Version" xml:space="preserve">
     <value>Wersja {0}</value>
@@ -4321,6 +4315,9 @@ Do zapisu trasy i danych z czujników telefonu rekomenduję aplikację Telemavix
   <data name="Settings_DebugMode" xml:space="preserve">
     <value>Tryb debugowania</value>
   </data>
+  <data name="SettingsPage_AboutSubtitle" xml:space="preserve">
+    <value>Wersja programu, aktualizacje, zależności i licencja.</value>
+  </data>
   <data name="Settings_DjiDrones" xml:space="preserve">
     <value>Drony DJI</value>
   </data>
@@ -4612,9 +4609,6 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   </data>
   <data name="Editor_UnavailableDroneAltitude" xml:space="preserve">
     <value>Dziennik lotu drona nie podaje wysokości n.p.m. Użyj widżetu Wysokość nad startem.</value>
-  </data>
-  <data name="Summary_NoDroneAltitudeTip" xml:space="preserve">
-    <value>Dziennik lotu drona nie podaje wysokości n.p.m., tylko wysokość nad punktem startu.</value>
   </data>
   <data name="Widget_DeviceDistance" xml:space="preserve">
     <value>Dystans licznika</value>
@@ -5238,6 +5232,9 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   <data name="Track_Auto_ContainerClock" xml:space="preserve">
     <value>Trasa została dopasowana automatycznie na podstawie zegara kamery. Zegary kamery i urządzenia mogą się różnić, więc sprawdź dopasowanie w podglądzie.</value>
   </data>
+  <data name="Track_Auto_GpsClock" xml:space="preserve">
+    <value>Trasa została dopasowana automatycznie na podstawie czasu GPS z nagrania, a pozycje z obu źródeł się zgadzają. Czas GPS może docierać do kamery z niewielkim opóźnieniem, więc sprawdź dopasowanie w podglądzie.</value>
+  </data>
   <data name="Track_Auto_Motion" xml:space="preserve">
     <value>Trasa została dopasowana automatycznie na podstawie ruchu kamery (korelacja: {0:0.00}). To dopasowanie jest przybliżone - sprawdź je w podglądzie.</value>
   </data>
@@ -5300,6 +5297,9 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   </data>
   <data name="Track_Method_ContainerClock" xml:space="preserve">
     <value>Automatyczne, na podstawie zegara kamery</value>
+  </data>
+  <data name="Track_Method_GpsClock" xml:space="preserve">
+    <value>Automatyczne, na podstawie czasu GPS z nagrania</value>
   </data>
   <data name="Track_Method_Motion" xml:space="preserve">
     <value>Automatyczne, na podstawie ruchu kamery</value>

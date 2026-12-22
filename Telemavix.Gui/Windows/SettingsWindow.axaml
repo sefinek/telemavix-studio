@@ -125,21 +125,22 @@
 			<Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
 			<Setter Property="TextWrapping" Value="Wrap" />
 			<Setter Property="LineHeight" Value="18" />
-			<Setter Property="Margin" Value="0,3,0,0" />
+			<Setter Property="Margin" Value="0,1,0,0" />
 		</Style>
-		<Style Selector="TextBlock.licenseTitle">
-			<Setter Property="FontSize" Value="16" />
-			<Setter Property="LetterSpacing" Value="0" />
-			<Setter Property="Opacity" Value="1" />
-		</Style>
-		<Style Selector="Border.licenseCard TextBlock">
+		<Style Selector="TextBlock.pageNote, Border.licenseCard TextBlock">
 			<Setter Property="FontSize" Value="14" />
 			<Setter Property="LineHeight" Value="21" />
 			<Setter Property="TextWrapping" Value="Wrap" />
 		</Style>
-		<Style Selector="Border.licenseCard TextBlock.rowHint">
+		<Style Selector="TextBlock.pageNote, Border.licenseCard TextBlock.rowHint">
 			<Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
 			<Setter Property="Margin" Value="0" />
+		</Style>
+		<Style Selector="TextBlock.pageNote">
+			<Setter Property="Margin" Value="4,0" />
+		</Style>
+		<Style Selector="TextBlock.pageLink">
+			<Setter Property="HorizontalAlignment" Value="Center" />
 		</Style>
 		<Style Selector="Grid.settingRow > ComboBox, Grid.settingRow > NumericUpDown">
 			<Setter Property="Width" Value="230" />
@@ -150,6 +151,15 @@
 			<Setter Property="OffContent" Value="" />
 			<Setter Property="MinWidth" Value="0" />
 			<Setter Property="VerticalAlignment" Value="Center" />
+		</Style>
+		<Style Selector="Grid.settingRow > ToggleSwitch">
+			<Setter Property="Margin" Value="0,0,-12,0" />
+		</Style>
+		<Style Selector="TextBlock.rowTitle:disabled">
+			<Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+		</Style>
+		<Style Selector="TextBlock.rowHint:disabled">
+			<Setter Property="Opacity" Value="0.6" />
 		</Style>
 		<Style Selector="CheckBox, RadioButton">
 			<Setter Property="Padding" Value="8,0,0,0" />
@@ -280,9 +290,7 @@
 					<Border Name="ThisPresetCard" Classes="settingsCard">
 						<StackPanel>
 							<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
-								<StackPanel>
-									<TextBlock Text="{x:Static local:Strings.SettingsPresets_Name}" Classes="rowTitle" />
-								</StackPanel>
+								<TextBlock Text="{x:Static local:Strings.SettingsPresets_Name}" Classes="rowTitle" VerticalAlignment="Center" />
 								<TextBox Grid.Column="1" Name="SettingsPresetNameBox" Width="230" MaxLength="60" VerticalAlignment="Center"
 								         LostFocus="OnSettingsPresetNameLostFocus" KeyDown="OnSettingsPresetNameKeyDown" />
 							</Grid>
@@ -297,7 +305,7 @@
 						</StackPanel>
 					</Border>
 
-					<TextBlock Classes="rowHint" Margin="4,0,0,0" Text="{x:Static local:Strings.SettingsPresets_Covers}" />
+					<TextBlock Classes="pageNote" Text="{x:Static local:Strings.SettingsPresets_Covers}" />
 				</StackPanel>
 			</ScrollViewer>
 
@@ -407,31 +415,31 @@
 								</StackPanel>
 								<ToggleSwitch Grid.Column="1" Name="PreserveCameraMetadataCheck" IsCheckedChanged="OnMetadataOptionChanged" />
 							</Grid>
-							<StackPanel Classes="settingBlock" Margin="16,0,16,14">
+							<StackPanel Margin="16,0,16,13">
 								<Expander Name="MetadataPartsExpander" HorizontalAlignment="Stretch" CornerRadius="8">
 									<StackPanel Spacing="12">
-										<StackPanel Spacing="2">
+										<StackPanel>
 											<CheckBox Name="MetadataTelemetryCheck" Content="{x:Static local:Strings.Settings_TelemetryGpsRouteSpeedAccelerometer}"
 											          IsCheckedChanged="OnMetadataOptionChanged" />
-											<TextBlock Classes="rowHint" Margin="28,0,0,0"
+											<TextBlock Classes="rowHint" Margin="28,-6,0,0"
 											           Text="{x:Static local:Strings.Settings_WhatDjiMimoAndThis}" />
 										</StackPanel>
-										<StackPanel Spacing="2">
+										<StackPanel>
 											<CheckBox Name="MetadataSerialCheck" Content="{x:Static local:Strings.Settings_CameraSerialNumberAndDevice}"
 											          IsCheckedChanged="OnMetadataOptionChanged" />
-											<TextBlock Classes="rowHint" Margin="28,0,0,0"
+											<TextBlock Classes="rowHint" Margin="28,-6,0,0"
 											           Text="{x:Static local:Strings.Settings_IdentifiesYourCameraNothingThat}" />
 										</StackPanel>
-										<StackPanel Spacing="2">
+										<StackPanel>
 											<CheckBox Name="MetadataDebugCheck" Content="{x:Static local:Strings.Settings_CameraDebugTrack}"
 											          IsCheckedChanged="OnMetadataOptionChanged" />
-											<TextBlock Classes="rowHint" Margin="28,0,0,0"
+											<TextBlock Classes="rowHint" Margin="28,-6,0,0"
 											           Text="{x:Static local:Strings.Settings_DjiSInternalSensorDiagnostics}" />
 										</StackPanel>
-										<StackPanel Spacing="2">
+										<StackPanel>
 											<CheckBox Name="MetadataThumbnailsCheck" Content="{x:Static local:Strings.Settings_ThumbnailsAndRecordingInfo}"
 											          IsCheckedChanged="OnMetadataOptionChanged" />
-											<TextBlock Classes="rowHint" Margin="28,0,0,0"
+											<TextBlock Classes="rowHint" Margin="28,-6,0,0"
 											           Text="{x:Static local:Strings.Settings_CoverImageCameraModelShooting}" />
 										</StackPanel>
 									</StackPanel>
@@ -447,7 +455,7 @@
 							</Grid>
 						</StackPanel>
 					</Border>
-					<TextBlock Classes="link" HorizontalAlignment="Left" Text="{x:Static local:Strings.Settings_FindWhatIsFaster}"
+					<TextBlock Classes="link pageLink" Text="{x:Static local:Strings.Settings_FindWhatIsFaster}"
 					           PointerPressed="OnBenchmarkClick" />
 				</StackPanel>
 			</ScrollViewer>
@@ -464,12 +472,13 @@
 							<StackPanel>
 								<TextBlock Text="{x:Static local:Strings.Settings_CrashReports}" Classes="rowTitle" />
 								<TextBlock Text="{x:Static local:Strings.Settings_CrashReportsHint}" Classes="rowHint" />
-								<TextBlock Text="{x:Static local:Strings.PrivacyPolicy_Title}" Classes="link" HorizontalAlignment="Left"
-								           Tag="{x:Static local:Strings.PrivacyPolicy_Url}" PointerPressed="OnLinkClick" />
 							</StackPanel>
 							<ToggleSwitch Grid.Column="1" Name="CrashReportsCheck" />
 						</Grid>
 					</Border>
+
+					<TextBlock Classes="link pageLink" Text="{x:Static local:Strings.PrivacyPolicy_Title}"
+					           Tag="{x:Static local:Strings.PrivacyPolicy_Url}" PointerPressed="OnLinkClick" />
 				</StackPanel>
 			</ScrollViewer>
 
@@ -506,12 +515,13 @@
 			<ScrollViewer Name="SpeedPanel" IsVisible="False" VerticalScrollBarVisibility="Auto">
 				<StackPanel Margin="28,22,28,28" Spacing="14">
 					<StackPanel>
-						<TextBlock Text="{x:Static local:Strings.Common_SpeedCalibration}" Classes="pageTitle" />
+						<TextBlock Text="{x:Static local:Strings.Common_Speed}" Classes="pageTitle" />
 						<TextBlock Classes="pageSubtitle"
 						           Text="{x:Static local:Strings.Settings_ACameraSGpsTends}" />
 					</StackPanel>
-					<Border Classes="settingsCard" Padding="16">
-						<StackPanel Spacing="14">
+
+					<Border Classes="settingsCard">
+						<StackPanel Classes="settingBlock" Spacing="14">
 							<local:SpeedCalibrationEditor Name="SpeedEditor" />
 							<Button Content="{x:Static local:Strings.Calibration_LoadPreview}" HorizontalAlignment="Center"
 							        Click="OnCalibrationPreviewClick" />
@@ -556,9 +566,11 @@
 									<NumericUpDown Grid.Column="1" Name="RouteIntroDurationBox" Minimum="1" Maximum="30" Increment="1" FormatString="0" />
 								</Grid>
 								<Border Classes="divider" />
-								<StackPanel Classes="settingBlock" Spacing="6">
-									<TextBlock Text="{x:Static local:Strings.Settings_RouteIntroTitle}" Classes="rowTitle" />
-									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_RouteIntroTitleHint}" />
+								<StackPanel Classes="settingBlock" Spacing="12">
+									<StackPanel>
+										<TextBlock Text="{x:Static local:Strings.Settings_RouteIntroTitle}" Classes="rowTitle" />
+										<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_RouteIntroTitleHint}" />
+									</StackPanel>
 									<TextBox Name="RouteIntroTitleBox" MaxLength="60" PlaceholderText="{x:Static local:Strings.Settings_RouteIntroTitlePlaceholder}" />
 									<TextBox Name="RouteIntroSubtitleBox" MaxLength="100" PlaceholderText="{x:Static local:Strings.Settings_RouteIntroSubtitlePlaceholder}" />
 								</StackPanel>
@@ -580,11 +592,11 @@
 								</Grid>
 								<Border Classes="divider" />
 								<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
-									<StackPanel Margin="0,0,16,0">
+									<StackPanel>
 										<TextBlock Text="{x:Static local:Strings.TrailStyle_GpsLoss}" Classes="rowTitle" />
 										<TextBlock Classes="rowHint" Text="{x:Static local:Strings.TrailStyle_GpsLossHint}" />
 									</StackPanel>
-									<ComboBox Grid.Column="1" Name="RouteIntroGpsLossCombo" MinWidth="180" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" Name="RouteIntroGpsLossCombo" />
 								</Grid>
 								<Border Classes="divider" />
 								<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
@@ -594,7 +606,7 @@
 									</StackPanel>
 									<ToggleSwitch Grid.Column="1" Name="RouteIntroStartFinishCheck" Click="OnRouteIntroStartFinishChanged" />
 								</Grid>
-								<Grid Name="RouteIntroEndLabels" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="16,0,16,14">
+								<Grid Name="RouteIntroEndLabels" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="16,0,16,13">
 									<StackPanel Spacing="4">
 										<TextBlock Text="{x:Static local:Strings.Settings_RouteIntroStartLabel}" Classes="rowHint" Margin="0" />
 										<TextBox Name="RouteIntroStartLabelBox" MaxLength="40" />
@@ -606,7 +618,7 @@
 								</Grid>
 								<Border Classes="divider" />
 								<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
-									<StackPanel Spacing="2">
+									<StackPanel>
 										<TextBlock Text="{x:Static local:Strings.Common_Units}" Classes="rowTitle" />
 										<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_RouteIntroUnitsHint}" />
 									</StackPanel>
@@ -615,12 +627,14 @@
 						</Border>
 
 						<TextBlock Text="{x:Static local:Strings.Settings_Map}" Classes="sectionLabel" />
-						<Border Classes="settingsCard" Padding="16">
-							<StackPanel Spacing="14">
-								<local:MapSourcePicker Name="RouteIntroMapSource" IsRouteIntro="True" />
+						<Border Classes="settingsCard">
+							<StackPanel>
+								<StackPanel Classes="settingBlock">
+									<local:MapSourcePicker Name="RouteIntroMapSource" IsRouteIntro="True" />
+								</StackPanel>
 								<Border Classes="divider" />
-								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-									<StackPanel Margin="0,0,16,0">
+								<Grid Classes="settingRow" ColumnDefinitions="*,Auto,Auto">
+									<StackPanel>
 										<TextBlock Text="{x:Static local:Strings.Settings_RouteIntroMapZoom}" Classes="rowTitle" />
 										<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_RouteIntroMapZoomHint}" />
 									</StackPanel>
@@ -628,17 +642,17 @@
 										<TextBlock Text="{x:Static local:Strings.Main_Auto}" VerticalAlignment="Center" />
 										<ToggleSwitch Name="RouteIntroMapZoomAutoCheck" Click="OnRouteIntroMapZoomAutoChanged" />
 									</StackPanel>
-									<NumericUpDown Grid.Column="2" Name="RouteIntroMapZoomBox" Increment="1" FormatString="0" VerticalAlignment="Center" />
+									<NumericUpDown Grid.Column="2" Name="RouteIntroMapZoomBox" Increment="1" FormatString="0" />
 								</Grid>
 								<Border Classes="divider" />
-								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-									<StackPanel Margin="0,0,16,0">
+								<Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+									<StackPanel>
 										<TextBlock Text="{x:Static local:Strings.Settings_RouteIntroZoomIn}" Classes="rowTitle" />
 										<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_RouteIntroZoomInHint}" />
 									</StackPanel>
 									<ToggleSwitch Grid.Column="1" Name="RouteIntroZoomInCheck" Click="OnRouteIntroZoomInChanged" />
 								</Grid>
-								<Grid Name="RouteIntroZoomInOptions" ColumnDefinitions="*,*,*" ColumnSpacing="12">
+								<Grid Name="RouteIntroZoomInOptions" ColumnDefinitions="*,*,*" ColumnSpacing="12" Margin="16,0,16,13">
 									<StackPanel Spacing="4">
 										<TextBlock Text="{x:Static local:Strings.Settings_RouteIntroZoomInFrom}" Classes="rowHint" Margin="0" />
 										<NumericUpDown Name="RouteIntroZoomInFactorBox" Increment="0.5" FormatString="0.0" />
@@ -656,8 +670,8 @@
 						</Border>
 
 						<TextBlock Name="RouteIntroStatsLabel" Text="{x:Static local:Strings.Settings_StatsToShow}" Classes="sectionLabel" />
-						<Border Classes="settingsCard" Padding="16,12">
-							<StackPanel Spacing="10">
+						<Border Classes="settingsCard">
+							<StackPanel Classes="settingBlock" Spacing="10">
 								<TextBlock Classes="rowHint" Margin="0" Text="{x:Static local:Strings.Settings_RouteIntroStatsHint}" />
 								<Grid Name="RouteIntroStatsGrid" ColumnDefinitions="Auto,*" ColumnSpacing="16" RowSpacing="6" />
 							</StackPanel>
@@ -880,28 +894,30 @@
 					</StackPanel>
 
 					<Border Classes="settingsCard">
-						<StackPanel>
-							<Grid Classes="settingRow" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
-								<StackPanel>
-									<TextBlock Text="{x:Static local:Strings.Settings_DjiApiKey}" Classes="rowTitle" />
-									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_DjiApiKeyHint}" />
-								</StackPanel>
-								<TextBox Grid.Row="1" Name="DjiApiKeyBox" PasswordChar="•"
-								         PlaceholderText="{x:Static local:Strings.MapSource_PasteYourApiKey}" />
-								<StackPanel Grid.Row="2" Spacing="12">
-									<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_DjiApiKeyInstructions}" />
-									<TextBlock Classes="link" HorizontalAlignment="Left" Text="{x:Static local:Strings.Settings_DjiApiKeyGet}"
-									           Tag="https://developer.dji.com/user/apps/#all" PointerPressed="OnLinkClick" />
-								</StackPanel>
-							</Grid>
-						</StackPanel>
+						<Grid Classes="settingRow" RowDefinitions="Auto,Auto" RowSpacing="12">
+							<StackPanel>
+								<TextBlock Text="{x:Static local:Strings.Settings_DjiApiKey}" Classes="rowTitle" />
+								<TextBlock Classes="rowHint" Text="{x:Static local:Strings.Settings_DjiApiKeyHint}" />
+							</StackPanel>
+							<TextBox Grid.Row="1" Name="DjiApiKeyBox" PasswordChar="•"
+							         PlaceholderText="{x:Static local:Strings.MapSource_PasteYourApiKey}" />
+						</Grid>
 					</Border>
+
+					<TextBlock Classes="pageNote" Text="{x:Static local:Strings.Settings_DjiApiKeyInstructions}" />
+					<TextBlock Classes="link pageLink" Text="{x:Static local:Strings.Settings_DjiApiKeyGet}"
+					           Tag="https://developer.dji.com/user/apps/#all" PointerPressed="OnLinkClick" />
 				</StackPanel>
 			</ScrollViewer>
 
 			<ScrollViewer Name="AboutPanel" IsVisible="False" VerticalScrollBarVisibility="Auto">
 				<StackPanel Margin="28,22,28,28" Spacing="14">
-					<Border Classes="settingsCard" Padding="18,16">
+					<StackPanel>
+						<TextBlock Text="{x:Static local:Strings.Settings_About}" Classes="pageTitle" />
+						<TextBlock Classes="pageSubtitle" Text="{x:Static local:Strings.SettingsPage_AboutSubtitle}" />
+					</StackPanel>
+
+					<Border Classes="settingsCard" Padding="16,13">
 						<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
 							<Image Source="{local:AssetImage Path=Telemavix.png}" Width="48" Height="48" VerticalAlignment="Center" />
 							<StackPanel Grid.Column="1" Name="AppVersionPanel" VerticalAlignment="Center" Spacing="2">
@@ -925,7 +941,7 @@
 					</Border>
 
 					<TextBlock Text="{x:Static local:Strings.Settings_Dependencies}" Classes="sectionLabel" />
-					<Border Classes="settingsCard" Padding="16,14">
+					<Border Classes="settingsCard" Padding="16,13">
 						<Grid Name="DependencyStatusGrid" ColumnDefinitions="Auto,*,*,Auto" ColumnSpacing="12" RowSpacing="8" />
 					</Border>
 
@@ -960,8 +976,8 @@
 					<Border Classes="settingsCard">
 						<StackPanel Name="PressMentionsList" />
 					</Border>
-					<TextBlock Text="{x:Static local:Strings.Settings_License}" Classes="sectionLabel licenseTitle" />
-					<Border Classes="settingsCard licenseCard" Padding="18">
+					<TextBlock Name="LicenseTitle" Classes="sectionLabel" />
+					<Border Classes="settingsCard licenseCard" Padding="16,13">
 						<StackPanel Spacing="12">
 							<TextBlock Text="{x:Static local:Strings.Settings_FreeForNonCommercialUse}" Classes="rowHint" />
 							<StackPanel Spacing="4">

@@ -278,6 +278,7 @@ public partial class ExternalTrackWindow : Window
 		{
 			TrackAlignmentMethod.RecordingSpan => Strings.Track_Auto_RecordingSpan,
 			TrackAlignmentMethod.ContainerClock => Strings.Track_Auto_ContainerClock,
+			TrackAlignmentMethod.GpsClock => Strings.Track_Auto_GpsClock,
 			_ => string.Format(Strings.Track_Auto_Motion, alignment.Correlation)
 		};
 	}
@@ -288,6 +289,7 @@ public partial class ExternalTrackWindow : Window
 		{
 			TrackAlignmentMethod.RecordingSpan => Strings.Track_Method_RecordingSpan,
 			TrackAlignmentMethod.ContainerClock => Strings.Track_Method_ContainerClock,
+			TrackAlignmentMethod.GpsClock => Strings.Track_Method_GpsClock,
 			_ => Strings.Track_Method_Motion
 		};
 	}

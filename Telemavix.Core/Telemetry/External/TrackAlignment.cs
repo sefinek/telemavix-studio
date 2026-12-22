@@ -8,6 +8,9 @@ public enum TrackAlignmentMethod
 	/// <summary>The container's creation time falls inside one of the track's recording spans, or (a track with none) the recording overlaps the track; it is off by the difference of the two clocks.</summary>
 	ContainerClock,
 
+	/// <summary>The recording's own GPS time, confirmed by its positions lying where the track's are at that time.</summary>
+	GpsClock,
+
 	/// <summary>Matched by how the camera and the track moved - an approximation (see TrackSyncEstimate).</summary>
 	Motion
 }

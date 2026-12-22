@@ -32,7 +32,7 @@
 			<Setter Property="Spacing" Value="6" />
 		</Style>
 		<Style Selector="StackPanel.rowDetails">
-			<Setter Property="Spacing" Value="2" />
+			<Setter Property="Spacing" Value="0" />
 		</Style>
 		<Style Selector="Border.card">
 			<Setter Property="Padding" Value="16" />
@@ -66,6 +66,12 @@
 		</Style>
 		<Style Selector="TextBlock.rowText">
 			<Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+		</Style>
+		<Style Selector="CheckBox">
+			<Setter Property="Margin" Value="0,-5,0,0" />
+		</Style>
+		<Style Selector="CheckBox StackPanel.rowDetails">
+			<Setter Property="Margin" Value="0,5,0,0" />
 		</Style>
 		<Style Selector="TextBlock.hint, TextBlock.infoLabel">
 			<Setter Property="FontSize" Value="14" />
@@ -488,13 +494,13 @@
 								<StackPanel>
 									<CheckBox Name="SmoothGpsCheck">
 										<StackPanel Classes="rowDetails">
-											<TextBlock Text="{x:Static local:Strings.Common_SmoothGpsDerivedMotion}" />
+											<TextBlock Text="{x:Static local:Strings.Common_SmoothGpsDerivedMotion}" Classes="rowTitle" />
 											<TextBlock Classes="rowText" Text="{x:Static local:Strings.Welcome_SmoothGpsHint}" />
 										</StackPanel>
 									</CheckBox>
 									<CheckBox Name="ProjectAssociationCheck">
 										<StackPanel Classes="rowDetails">
-											<TextBlock Text="{x:Static local:Strings.Welcome_OpenOvprojProjectFilesWith}" />
+											<TextBlock Text="{x:Static local:Strings.Welcome_OpenOvprojProjectFilesWith}" Classes="rowTitle" />
 											<TextBlock Classes="rowText" Text="{x:Static local:Strings.Welcome_ProjectAssociationHint}" />
 										</StackPanel>
 									</CheckBox>

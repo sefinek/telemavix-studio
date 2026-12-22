@@ -23,7 +23,7 @@
 		<StackPanel Grid.Column="1" Classes="dialogBody">
 			<Grid ColumnDefinitions="Auto,*">
 				<Border Name="KindDot" Width="22" Height="22" CornerRadius="11" Margin="0,0,10,0" VerticalAlignment="Top">
-					<local:IconView Name="KindIcon" Width="12" Height="12" Foreground="White"
+					<local:IconView Name="KindIcon" Width="12" Height="12" Foreground="{StaticResource OnAccentBrush}"
 					                HorizontalAlignment="Center" VerticalAlignment="Center" />
 				</Border>
 				<ScrollViewer Grid.Column="1" MaxHeight="360" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

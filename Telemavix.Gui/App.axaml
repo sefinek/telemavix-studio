@@ -56,7 +56,26 @@
 				<GradientStop Offset="1" Color="{StaticResource AccentGlowColor}" />
 			</LinearGradientBrush>
 
-			<Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+			<SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource OnAccentColor}" />
+			<SolidColorBrush x:Key="OnWarningBrush" Color="{StaticResource OnWarningColor}" />
+			<StaticResource x:Key="AccentButtonForeground" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminate" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="RadioButtonCheckGlyphFill" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="RadioButtonCheckGlyphFillPointerOver" ResourceKey="OnAccentBrush" />
+			<StaticResource x:Key="RadioButtonCheckGlyphFillPressed" ResourceKey="OnAccentBrush" />
+			<x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
+			<Thickness x:Key="TextControlThemeBorderThicknessFocused">1</Thickness>
+			<StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="TextMutedBrush" />
 			<StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="ControlBrush" />
 			<StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="StrokeBrush" />
 			<StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
@@ -69,12 +88,12 @@
 			<StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="ControlHoverBrush" />
 			<StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="ControlPressedBrush" />
 			<StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="ControlBrush" />
-			<StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="StrokeBrush" />
+			<StaticResource x:Key="FlyoutThemeBorderBrush" ResourceKey="StrokeBrush" />
 		</ResourceDictionary>
 	</Application.Resources>
 
 	<Application.Styles>
-		<FluentTheme />
+		<Fluent2Theme />
 
 		<Style Selector="Button, RepeatButton, ToggleButton, ToggleSwitch, CheckBox, RadioButton, ComboBox, ComboBoxItem, ListBoxItem">
 			<Setter Property="Cursor" Value="Hand" />
@@ -137,7 +156,7 @@
 		</Style>
 		<Style Selector="Button.accent">
 			<Setter Property="Background" Value="{StaticResource AccentGradientBrush}" />
-			<Setter Property="Foreground" Value="White" />
+			<Setter Property="Foreground" Value="{StaticResource OnAccentBrush}" />
 		</Style>
 		<Style Selector="Button.accent:pointerover /template/ ContentPresenter">
 			<Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
@@ -147,7 +166,7 @@
 		</Style>
 		<Style Selector="Button.danger">
 			<Setter Property="Background" Value="{StaticResource DangerBrush}" />
-			<Setter Property="Foreground" Value="White" />
+			<Setter Property="Foreground" Value="{StaticResource OnAccentBrush}" />
 		</Style>
 		<Style Selector="Button.danger:pointerover /template/ ContentPresenter">
 			<Setter Property="Background" Value="{StaticResource DangerHoverBrush}" />
@@ -157,7 +176,7 @@
 		</Style>
 		<Style Selector="Button.success">
 			<Setter Property="Background" Value="{StaticResource SuccessBrush}" />
-			<Setter Property="Foreground" Value="White" />
+			<Setter Property="Foreground" Value="{StaticResource OnAccentBrush}" />
 		</Style>
 		<Style Selector="Button.success:pointerover /template/ ContentPresenter">
 			<Setter Property="Background" Value="{StaticResource SuccessHoverBrush}" />
@@ -167,7 +186,7 @@
 		</Style>
 		<Style Selector="Button.warning">
 			<Setter Property="Background" Value="{StaticResource WarningBrush}" />
-			<Setter Property="Foreground" Value="Black" />
+			<Setter Property="Foreground" Value="{StaticResource OnWarningBrush}" />
 		</Style>
 		<Style Selector="Button.warning:pointerover /template/ ContentPresenter">
 			<Setter Property="Background" Value="{StaticResource WarningHoverBrush}" />
@@ -198,7 +217,18 @@
 			<Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
 			<Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
 		</Style>
+		<Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+			<Setter Property="Background" Value="{StaticResource ControlPressedBrush}" />
+			<Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}" />
+		</Style>
+		<Style Selector="TextBox:disabled /template/ TextBlock#PART_Placeholder">
+			<Setter Property="Opacity" Value="0.6" />
+		</Style>
 
+		<Style Selector="ButtonSpinner:pointerover /template/ Border#BorderElement, ButtonSpinner:focus-within /template/ Border#BorderElement, ButtonSpinner:disabled /template/ Border#BorderElement">
+			<Setter Property="Background" Value="{Binding $parent[ButtonSpinner].Background}" />
+			<Setter Property="BorderBrush" Value="{Binding $parent[ButtonSpinner].BorderBrush}" />
+		</Style>
 		<Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
 			<Setter Property="Background" Value="Transparent" />
 			<Setter Property="BorderThickness" Value="0" />
@@ -412,7 +442,7 @@
 			<Setter Property="Cursor" Value="Hand" />
 			<Setter Property="HorizontalAlignment" Value="Left" />
 		</Style>
-		<Style Selector="TextBlock.link:pointerover">
+		<Style Selector="TextBlock.link:pointerover, TextBlock.link.hovered">
 			<Setter Property="TextDecorations" Value="Underline" />
 		</Style>
 		<Style Selector="TextBlock.hint">

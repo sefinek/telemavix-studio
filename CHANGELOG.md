@@ -4,6 +4,17 @@
 
 1. Upgraded to .NET 11.
 2. Updated dependencies.
+3. The [Telemavix GPS](https://play.google.com/store/apps/details?id=com.sefinek.telemavixgps) app is now available on Android!
+4. Migrated the interface to Avalonia's Fluent 2 theme.
+5. Added widgets for scooter readings recorded by Telemavix GPS: battery, range, trip, and odometer.
+6. Added humidity and thermometer battery widgets for an external thermometer paired with the phone. Its air temperature also feeds the ambient temperature widget.
+7. Added the built-in "Telemavix GPS - Extended layout" preset for rides with a scooter and an external thermometer.
+8. When you attach a track, you can now choose whether position, altitude, temperature, and satellites come from the recording or the file. This replaces the "Keep the camera's own GPS" switch. If both have a reading, the recording is preselected until you choose otherwise, and the app remembers your choice. In the CLI, use `--track-use`.
+9. A track is now matched automatically using the recording's own GPS time, if it has one and the positions in the recording and the file agree.
+10. FIT files with sensor readings but no GPS positions can now be attached to a recording.
+11. Crash reports are now sent only with your consent. The app asks once at startup, and you can change your choice in Settings > Privacy.
+12. Links in locked settings panels now respond to hover, and they also work in the route card settings while the card is turned off.
+13. Improved the wording of messages and map terms in both languages, and tidied up the Settings window.
 
 ## 0.7.1
 

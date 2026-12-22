@@ -309,7 +309,8 @@ if (profileName is not null && (profile = ExportProfile.Find(profileName)) is nu
 	return 1;
 }
 
-using var cts = new CancellationTokenSource();
+// Not disposed: Ctrl+C can still arrive after the last use.
+var cts = new CancellationTokenSource();
 // Ctrl+C goes through RenderJob's cancellation, which stops ffmpeg and removes the unfinished output - ending the
 // process outright would leave both behind.
 Console.CancelKeyPress += (_, e) =>
@@ -372,6 +373,12 @@ if (report || exportTelemetryPath is not null)
 if ((trackOffset is not null || trackAnchors.Count > 0 || trackSupplement || trackUse is not null) && trackPath is null)
 {
 	Console.Error.WriteLine("Error: --track-offset, --track-anchor, --track-supplement and --track-use need --track");
+	return 1;
+}
+
+if (trackSupplement && trackUse is not null)
+{
+	Console.Error.WriteLine("Error: --track-supplement and --track-use can't be combined (--track-supplement is --track-use none)");
 	return 1;
 }
 

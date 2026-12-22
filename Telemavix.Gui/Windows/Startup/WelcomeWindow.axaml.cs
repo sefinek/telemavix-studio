@@ -648,7 +648,7 @@ public partial class WelcomeWindow : Window
 		credit.IsVisible = false;
 		if (sources.MissesApiKey(providerId))
 		{
-			status.Text = Strings.Welcome_MapPreviewNeedsKey;
+			status.Text = MapKeyCheck.IsRejected(MapProviders.EsriKeyGroup, EsriKeyBox.Text) ? Strings.Welcome_MapPreviewKeyRejected : Strings.Welcome_MapPreviewNeedsKey;
 			return true;
 		}
 

@@ -132,6 +132,7 @@ public partial class SettingsWindow : Window
 		CacheCleanupCombo.ItemsSource = CacheCleanupOptions;
 		_pages = [PresetsPanel, TelemetryPanel, SpeedPanel, RouteIntroPanel, RenderingPanel, InterfacePanel, PreviewPanel, BehaviorPanel, PrivacyPanel, DronesPanel, AboutPanel];
 		RouteIntroMapSource.SelectionChanged += provider => _routeIntroProvider = provider;
+		LockedLinks.Enable(RouteIntroPanel);
 		// The page holds only the crash reporting switch.
 		PrivacyNavItem.IsVisible = CrashReporter.IsAvailable;
 
@@ -146,6 +147,7 @@ public partial class SettingsWindow : Window
 		ToolTip.SetTip(AppVersionPanel, versionDetails);
 		ToolTip.SetTip(SidebarVersionPanel, versionDetails);
 		PressMentionsTitle.Text = Strings.Settings_PressMentions.ToUpper(CultureInfo.CurrentUICulture);
+		LicenseTitle.Text = Strings.Settings_License.ToUpper(CultureInfo.CurrentUICulture);
 
 		FillPressMentions();
 		CoreVersionText.Text = build;

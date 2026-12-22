@@ -98,7 +98,7 @@ public partial class MainWindow : Window
 	public MainWindow()
 	{
 		InitializeComponent();
-		WidgetSettingsColumnScroll.AddHandler(PointerPressedEvent, OnLockedWidgetSettingsPressed, RoutingStrategies.Bubble);
+		LockedLinks.Enable(WidgetSettingsColumnScroll);
 		Opened += OnWindowOpened;
 
 		OverlaySettings settings = OverlaySettingsStore.Load();

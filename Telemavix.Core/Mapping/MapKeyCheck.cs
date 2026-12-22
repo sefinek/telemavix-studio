@@ -15,7 +15,7 @@ public enum MapKeyVerdict
 }
 
 /// <summary>
-///     Asks Esri whether a key is one. Its image service (ibasemaps-api) hands tiles to any non-empty token, so the check goes to
+///     Asks Esri whether a key is one. Its image service (ibasemaps-api) hands tiles to any token that looks like a key, so the check goes to
 ///     the basemap styles service the Navigation map is served from, which answers 401 (code 498/499) to a token it doesn't know. A
 ///     rejected key counts as no key (MapSources.ApiKey) - Esri's maps aren't fetched - for as long as
 ///     the process lives; an answer that says nothing (offline, a server's trouble) is not remembered and asked again. One key is asked

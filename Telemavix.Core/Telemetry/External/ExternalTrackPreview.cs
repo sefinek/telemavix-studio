@@ -36,7 +36,7 @@ public static class ExternalTrackPreview
 	public static bool ExtendsRecording(ExternalTrack track, TrackSynchronization sync, double recordingSeconds, double toleranceSeconds = 0.1)
 	{
 		sync.Validate();
-		if (!double.IsFinite(recordingSeconds) || recordingSeconds <= 0) return false;
+		if (!track.HasPositions || !double.IsFinite(recordingSeconds) || recordingSeconds <= 0) return false;
 		return (sync.At(0) - track.StartUtc).TotalSeconds > toleranceSeconds ||
 		       (track.EndUtc - sync.At(recordingSeconds)).TotalSeconds > toleranceSeconds;
 	}

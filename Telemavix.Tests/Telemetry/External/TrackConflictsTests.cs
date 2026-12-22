@@ -123,6 +123,13 @@ public sealed class TrackConflictsTests
 	}
 
 	[TestMethod]
+	public void ATrackWithNoRoute_OffersNoFullTelemetry_ThoughItOutlastsTheRecording()
+	{
+		Assert.IsTrue(ExternalTrackPreview.ExtendsRecording(Route(), Sync, 5));
+		Assert.IsFalse(ExternalTrackPreview.ExtendsRecording(ReadingsOnly(), Sync, 5));
+	}
+
+	[TestMethod]
 	public void ATrackWithNoRoute_NeverReplacesTheCamerasGps_WhateverIsAsked()
 	{
 		List<TelemetryFrame> merged = ExternalTrackMerge.Apply(Frames(true, 3), ReadingsOnly(), Sync, TrackOverlap.All);

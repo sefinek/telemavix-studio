@@ -58,6 +58,9 @@ public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = nu
 			case TrackAlignmentMethod.ContainerClock:
 				AppLogger.Info($"Track {name}: aligned by the container's creation time (approximate, check it on the picture), video start {alignment.VideoStartUtc:O}");
 				break;
+			case TrackAlignmentMethod.GpsClock:
+				AppLogger.Info($"Track {name}: aligned by the recording's GPS time, confirmed by its positions (check it on the picture), video start {alignment.VideoStartUtc:O}");
+				break;
 			default:
 				AppLogger.Warn(string.Format(CoreStrings.ExternalTrack_MotionEstimate, alignment.Correlation));
 				break;
@@ -68,15 +71,62 @@ public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = nu
 
 	/// <summary>
 	///     The automatic placement of a recording on a track, by the most exact way there is: the camera's own recording span, the container's
-	///     creation time inside a span, how both moved, then the container's creation time alone. Null when none of them says where it lies.
+	///     creation time inside a span, the recording's GPS time, how both moved, then the container's creation time alone. Null when none of them says where it lies.
 	/// </summary>
 	public static TrackAlignment? Propose(IReadOnlyList<TelemetryFrame> frames, double fps, DateTime? recordingStartUtc, ExternalTrack track)
 	{
 		if (RecordingAnchor(frames, fps, track) is { } byRecording) return new TrackAlignment(byRecording, TrackAlignmentMethod.RecordingSpan);
 		if (ContainingSpanAnchor(frames, fps, track, recordingStartUtc) is { } byClock) return new TrackAlignment(byClock, TrackAlignmentMethod.ContainerClock);
+		if (GpsClockAnchor(frames, track) is { } byGps) return new TrackAlignment(byGps, TrackAlignmentMethod.GpsClock);
 		if (ExternalTrackSync.Estimate(frames, fps, track) is { } estimate) return new TrackAlignment(estimate.TrackTimeAtVideoStartUtc, TrackAlignmentMethod.Motion, estimate.Correlation);
 		return OverlappingClockAnchor(frames, fps, track, recordingStartUtc) is { } byContainer ? new TrackAlignment(byContainer, TrackAlignmentMethod.ContainerClock) : null;
 	}
+
+	/// <summary>
+	///     Where the recording's first frame lies on the track by its own GPS time (a camera with a GPS remote). The time alone isn't trusted - a camera
+	///     can write it a whole hour off, and a track's may be the phone's clock - so the two have to be in the same place at the same moments: null when
+	///     they aren't, or when there are too few moments at which both have a fix.
+	/// </summary>
+	public static DateTime? GpsClockAnchor(IReadOnlyList<TelemetryFrame> frames, ExternalTrack track)
+	{
+		if (!track.HasPositions || frames.Count == 0 || frames[0].GpsTimestamp is not { } clock) return null;
+
+		DateTime start = DateTime.SpecifyKind(clock, DateTimeKind.Utc).AddSeconds(-frames[0].SampleTimeSeconds);
+		if (MedianDistance(frames, track, start) is not { } distance || distance > MaxGpsClockMeters) return null;
+
+		// At a slow pace a clock half a minute off still keeps the two within the limit, so a start further away mustn't fit clearly better.
+		for (int shift = MinGpsClockShiftSeconds; shift <= MaxGpsClockShiftSeconds; shift++)
+		{
+			if (MedianDistance(frames, track, start.AddSeconds(shift)) + GpsClockMarginMeters < distance ||
+			    MedianDistance(frames, track, start.AddSeconds(-shift)) + GpsClockMarginMeters < distance) return null;
+		}
+
+		return start;
+	}
+
+	/// <summary>How far apart (meters) the recording and the track are when the recording starts at `start` - null with too few moments at which both have a fix.</summary>
+	private static double? MedianDistance(IReadOnlyList<TelemetryFrame> frames, ExternalTrack track, DateTime start)
+	{
+		List<double> distances = [];
+		int step = Math.Max(1, frames.Count / GpsClockSamples), cursor = 0;
+		for (int i = 0; i < frames.Count; i += step)
+		{
+			TelemetryFrame frame = frames[i];
+			if (!frame.HasGpsFix || track.At(start.AddSeconds(frame.SampleTimeSeconds), ref cursor) is not { State: ExternalTrackState.Fix } there) continue;
+
+			distances.Add(TelemetryMath.HaversineMeters(frame.Latitude, frame.Longitude, there.Latitude, there.Longitude));
+		}
+
+		if (distances.Count < MinGpsClockMatches) return null;
+
+		distances.Sort();
+		return distances[distances.Count / 2];
+	}
+
+	private const int GpsClockSamples = 300, MinGpsClockMatches = 10, MinGpsClockShiftSeconds = 3, MaxGpsClockShiftSeconds = 60;
+
+	// The limit is two receivers' error plus a second or so of delay at road speed; the margin is the receivers' error alone.
+	private const double MaxGpsClockMeters = 50, GpsClockMarginMeters = 10;
 
 	/// <summary>
 	///     The last resort for a track with no recording spans (a phone's): the container's creation time, when the recording then overlaps the

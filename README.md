@@ -38,7 +38,7 @@ dotnet run --project Telemavix.Build -- --help         # options: platforms, var
 ```
 Packages for all platforms can be built on any system (Windows, Linux or macOS).
 
-BugSnag reporting is available only in Release builds compiled with the `TELEMAVIX_BUGSNAG_API_KEY` environment variable set. The key is embedded at build time; it is not needed on the user's machine. The Release workflow reads it from the repository's `TELEMAVIX_BUGSNAG_API_KEY` Actions secret. Builds without a key, Debug builds and GUI smoke tests do not send reports. Reporting is off until the user opts in. The GUI asks once and stores the choice for both the GUI and CLI. Users can change it in Settings > Privacy. The CLI never prompts. [Privacy policy](https://sefinek.net/projects/telemavix/privacy-policy)
+BugSnag reporting is available only in Release builds compiled with the `TELEMAVIX_BUGSNAG_API_KEY` environment variable set. The key is embedded at build time; it is not needed on the user's machine. The Release workflow reads it from the repository's `BUGSNAG_API_KEY` Actions secret. Builds without a key, Debug builds and GUI smoke tests do not send reports. Reporting is off until the user opts in. The GUI asks once and stores the choice for both the GUI and CLI. Users can change it in Settings > Privacy. The CLI never prompts. [Privacy policy](https://sefinek.net/projects/telemavix/privacy-policy)
 
 ## License
 

@@ -2633,26 +2633,17 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
   <data name="Settings_OutputEightBitHint" xml:space="preserve">
     <value>8-bit video plays on more devices than 10-bit video. However, visible bands may appear in smooth color gradients, such as the sky. This option does not affect recordings that are already 8-bit.</value>
   </data>
-  <data name="Settings_OutputQuality" xml:space="preserve">
-    <value>OUTPUT QUALITY</value>
-  </data>
   <data name="Settings_OutputResolution" xml:space="preserve">
     <value>Resolution</value>
   </data>
   <data name="Settings_OutputResolutionHint" xml:space="preserve">
     <value>A lower resolution speeds up rendering and makes the video easier to share. The app also reduces the bitrate in proportion to the pixel count. The export resolution will not exceed the original recording&apos;s resolution.</value>
   </data>
-  <data name="Settings_PlaybackAndMonitors" xml:space="preserve">
-    <value>PLAYBACK AND MONITORS</value>
-  </data>
   <data name="Settings_PreviewShadows" xml:space="preserve">
     <value>Shadows in the preview</value>
   </data>
   <data name="Settings_PreviewShadowsHint" xml:space="preserve">
     <value>Disabling shadows can make the preview smoother on a slower computer, as drawing them accounts for much of the overlay rendering time. Shadows remain in rendered videos and saved frames unless you disable them entirely using the option above.</value>
-  </data>
-  <data name="Settings_Privacy" xml:space="preserve">
-    <value>PRIVACY</value>
   </data>
   <data name="Settings_Project" xml:space="preserve">
     <value>PROJECT</value>
@@ -3002,7 +2993,7 @@ Free up space or choose a folder on another drive. Rendering will fail if the dr
   <data name="Summary_NoGpsMessage" xml:space="preserve">
     <value>This recording does not contain GPS positions. Widgets that need this data, including the speedometer, map, compass and trip statistics, are unavailable. You can still use other widgets supported by your camera.
 
-I recommend the Telemavix GPS app for recording routes and phone sensor data. You can import the recorded route into Studio as a FIT file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.
+To record your route and sensor data, use the dedicated Telemavix GPS phone app. You can import the recorded route into Studio as a FIT file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.
 
 Wait for the GPS receiver to acquire a position before you start recording.</value>
   </data>
@@ -3672,6 +3663,9 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
   <data name="Welcome_MapPreviewFailed" xml:space="preserve">
     <value>Couldn't load the preview - check the connection or the key.</value>
   </data>
+  <data name="Welcome_MapPreviewKeyRejected" xml:space="preserve">
+    <value>Esri rejected this key. Check that it hasn&apos;t expired and that it has access to basemaps.</value>
+  </data>
   <data name="Welcome_MapPreviewNeedsKey" xml:space="preserve">
     <value>Paste an Esri API key to see a preview.</value>
   </data>
@@ -3755,7 +3749,7 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
 
 Wait for the GPS receiver to acquire a position before you start recording.
 
-I recommend the Telemavix GPS app for recording routes and phone sensor data. You can import the recorded route into Studio as a FIT file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.</value>
+To record your route and sensor data, use the dedicated Telemavix GPS phone app. You can import the recorded route into Studio as a FIT file. With supported DJI Osmo Action cameras, the app can also serve as a GPS remote.</value>
   </data>
   <data name="Welcome_Version" xml:space="preserve">
     <value>Version {0}</value>
@@ -4321,6 +4315,9 @@ I recommend the Telemavix GPS app for recording routes and phone sensor data. Yo
   <data name="Settings_DebugMode" xml:space="preserve">
     <value>Debug mode</value>
   </data>
+  <data name="SettingsPage_AboutSubtitle" xml:space="preserve">
+    <value>App version, updates, dependencies, and license.</value>
+  </data>
   <data name="Settings_DjiDrones" xml:space="preserve">
     <value>DJI drones</value>
   </data>
@@ -4612,9 +4609,6 @@ GPS points: {2} · timer pauses: {3}</value>
   </data>
   <data name="Editor_UnavailableDroneAltitude" xml:space="preserve">
     <value>A drone's flight log has no altitude above sea level. Use the Height above take-off widget.</value>
-  </data>
-  <data name="Summary_NoDroneAltitudeTip" xml:space="preserve">
-    <value>A drone's flight log has no altitude above sea level, only the height above the take-off point.</value>
   </data>
   <data name="Widget_DeviceDistance" xml:space="preserve">
     <value>Device distance</value>
@@ -5238,6 +5232,9 @@ GPS points: {2} · timer pauses: {3}</value>
   <data name="Track_Auto_ContainerClock" xml:space="preserve">
     <value>The track was matched automatically using the camera&apos;s clock. The camera and device clocks may differ, so check the alignment in the preview.</value>
   </data>
+  <data name="Track_Auto_GpsClock" xml:space="preserve">
+    <value>The track was matched automatically using the GPS time in the recording, and the positions from both sources agree. GPS time may reach the camera with a slight delay, so check the alignment in the preview.</value>
+  </data>
   <data name="Track_Auto_Motion" xml:space="preserve">
     <value>The track was matched automatically using camera movement (correlation: {0:0.00}). This alignment is approximate - check it in the preview.</value>
   </data>
@@ -5300,6 +5297,9 @@ GPS points: {2} · timer pauses: {3}</value>
   </data>
   <data name="Track_Method_ContainerClock" xml:space="preserve">
     <value>Automatic, using the camera&apos;s clock</value>
+  </data>
+  <data name="Track_Method_GpsClock" xml:space="preserve">
+    <value>Automatic, using the recording&apos;s GPS time</value>
   </data>
   <data name="Track_Method_Motion" xml:space="preserve">
     <value>Automatic, using camera movement</value>

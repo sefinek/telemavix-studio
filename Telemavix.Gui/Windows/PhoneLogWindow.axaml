@@ -49,7 +49,7 @@
 			        Background="{StaticResource SuccessSubtleBrush}" BorderBrush="{StaticResource SuccessBrush}">
 				<StackPanel Spacing="10" HorizontalAlignment="Center">
 					<Border Width="48" Height="48" CornerRadius="24" Background="{StaticResource SuccessBrush}" HorizontalAlignment="Center">
-						<local:IconView Data="{StaticResource IconCheck}" Width="24" Height="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+						<local:IconView Data="{StaticResource IconCheck}" Width="24" Height="24" Foreground="{StaticResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
 					</Border>
 					<TextBlock Text="{x:Static local:Strings.Phone_Found}" FontWeight="SemiBold" FontSize="17" Foreground="{StaticResource SuccessBrush}"
 					           TextAlignment="Center" TextWrapping="Wrap" />

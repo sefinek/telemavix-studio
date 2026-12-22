@@ -33,8 +33,8 @@ public static class FitWriter
 
 	private const int InvalidSemicircles = int.MaxValue;
 
-	/// <summary>FIT sport 2: cycling, the sport Strava and Garmin Connect import rides as. FIT also has e_biking (21) and motorcycling (22), but the app does not record which vehicle it rides on, so every ride is cycling.</summary>
-	private const byte SportCycling = 2, SubSportGeneric = 0;
+	/// <summary>The app records any activity and does not know which one, so it names none: a drive marked as cycling would count as a bike ride where it is imported. Keep in step with <see cref="GpxWriter" />'s type.</summary>
+	private const byte SportGeneric = 0, SubSportGeneric = 0;
 
 	private const ushort DevelopmentManufacturer = 255;
 	private const ushort ProfileVersion = 21158;
@@ -126,7 +126,7 @@ public static class FitWriter
 		Data(body, SportLocal, w =>
 		{
 			w.Text(track.Name ?? "", SportNameSize);
-			w.Byte(SportCycling);
+			w.Byte(SportGeneric);
 			w.Byte(SubSportGeneric);
 		});
 
@@ -439,7 +439,7 @@ public static class FitWriter
 			w.Byte(EventLap);
 			w.Byte(EventTypeStop);
 			w.Byte(LapTriggerSessionEnd);
-			w.Byte(SportCycling);
+			w.Byte(SportGeneric);
 			w.Byte(SubSportGeneric);
 			WriteStats(w, s.Stats);
 		});
@@ -464,7 +464,7 @@ public static class FitWriter
 			w.U16(1);
 			w.Byte(EventSession);
 			w.Byte(EventTypeStop);
-			w.Byte(SportCycling);
+			w.Byte(SportGeneric);
 			w.Byte(SubSportGeneric);
 			w.Byte(SessionTriggerActivityEnd);
 			WriteStats(w, s.Stats);

@@ -17,8 +17,8 @@ public static class GpxWriter
 	private const string TrackPointExtensionNamespace = "http://www.garmin.com/xmlschemas/TrackPointExtension/v1";
 	private const string SchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 
-	/// <summary>The type of the track, the same sport the FIT file declares.</summary>
-	private const string TrackType = "cycling";
+	/// <summary>No particular activity, as the generic sport of the FIT file.</summary>
+	private const string TrackType = "other";
 
 	public static void Write(Track track, Stream stream, TrackProducer? producer = null)
 	{

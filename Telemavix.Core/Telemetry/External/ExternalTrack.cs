@@ -177,6 +177,7 @@ public sealed class ExternalTrack
 	/// <summary>
 	///     What the phone measured at `utc`: the latest reading at or before it, on a fix or on a moment without one (GPS lost), held for PhoneStaleSeconds. Null when the track has none
 	///     (a drone's flight log, a GPX from another device) or none is that recent. Never interpolated: a pressure or a light is a reading, not a position.
+	///     Only the scooter's speed is carried to the next reading like the GPS speed, or a needle would jump once a second.
 	/// </summary>
 	public PhoneReading? PhoneAt(DateTime utc)
 	{
@@ -188,7 +189,15 @@ public sealed class ExternalTrack
 			else high = middle;
 		}
 
-		return low > 0 && (utc - _phone[low - 1].Utc).TotalSeconds <= PhoneStaleSeconds ? _phone[low - 1].Reading : null;
+		if (low == 0) return null;
+
+		(DateTime since, PhoneReading reading) = _phone[low - 1];
+		double held = (utc - since).TotalSeconds;
+		if (held > PhoneStaleSeconds) return null;
+		if (held <= 0 || low == _phone.Count || reading.Vehicle is not { SpeedRaw: { } from } vehicle || _phone[low].Reading.Vehicle?.SpeedRaw is not { } to) return reading;
+
+		double span = (_phone[low].Utc - since).TotalSeconds;
+		return span > PhoneStaleSeconds ? reading : reading with { Vehicle = vehicle with { SpeedRaw = from + (to - from) * held / span } };
 	}
 
 	public IReadOnlyList<ExternalTrackPoint> Points { get; }

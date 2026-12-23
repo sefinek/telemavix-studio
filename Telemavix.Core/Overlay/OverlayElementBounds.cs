@@ -244,6 +244,7 @@ public static class OverlayElementBounds
 			OverlayElementType.DeviceBattery or OverlayElementType.ScooterBattery or OverlayElementType.ThermometerBattery => element is ReadingBatteryElement { ShowIcon: true } battery
 				? MeasureBattery(battery)
 				: MeasureStat(label ?? BatteryReadings.DefaultLabel(type), "100", "%", fontFamily, (element as ReadingBatteryElement)?.ShowTemperature == true ? SampleTemperatureNote : null),
+			OverlayElementType.ScooterSpeed => MeasureStat(label ?? CoreStrings.Overlay_ScooterSpeed, SampleTripStatValue, "KM/H", fontFamily),
 			OverlayElementType.ScooterRange => MeasureStat(label ?? CoreStrings.Overlay_ScooterRange, SampleDistanceValue, "KM", fontFamily),
 			OverlayElementType.ScooterTrip => MeasureStat(label ?? CoreStrings.Overlay_ScooterTrip, SampleDistanceValue, "KM", fontFamily),
 			OverlayElementType.ScooterOdometer => MeasureStat(label ?? CoreStrings.Overlay_ScooterOdometer, SampleDistanceValue, "KM", fontFamily),
@@ -551,7 +552,7 @@ public static class OverlayElementBounds
 	{
 		return element is ElevationElement or GradientElement or DistanceElement or TemperatureElementBase or DeviceDistanceElement or ReadingBatteryElement
 			or ImageLumaElement or HeightElement or HomeDistanceElement or VerticalSpeedElement or TripStatElement
-			or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or HumidityElement;
+			or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or ScooterSpeedElement or HumidityElement;
 	}
 
 	/// <summary>The stat widgets whose reading has digits after a decimal point to choose.</summary>
@@ -565,7 +566,7 @@ public static class OverlayElementBounds
 	{
 		return element is ElevationElement or GradientElement or DistanceElement or TemperatureElementBase or DeviceDistanceElement or ReadingBatteryElement or SatellitesElement
 			or ImageLumaElement or HeightElement or HomeDistanceElement or VerticalSpeedElement or TripStatElement or TextElement or ElapsedTimeTextElement
-			or CameraInfoElement or FlightModeElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or HumidityElement;
+			or CameraInfoElement or FlightModeElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or ScooterSpeedElement or HumidityElement;
 	}
 
 	/// <summary>

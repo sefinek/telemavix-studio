@@ -659,6 +659,24 @@
   <data name="Overlay_TelemetryBack" xml:space="preserve">
     <value>Telemetry back</value>
   </data>
+  <data name="Overlay_ScooterLost" xml:space="preserve">
+    <value>Scooter disconnected</value>
+  </data>
+  <data name="Overlay_ScooterBack" xml:space="preserve">
+    <value>Scooter reconnected</value>
+  </data>
+  <data name="Overlay_ThermometerLost" xml:space="preserve">
+    <value>Thermometer lost</value>
+  </data>
+  <data name="Overlay_ThermometerBack" xml:space="preserve">
+    <value>Thermometer back</value>
+  </data>
+  <data name="Overlay_SensorLostDetail" xml:space="preserve">
+    <value>No new readings</value>
+  </data>
+  <data name="Overlay_SensorBackDetail" xml:space="preserve">
+    <value>No readings for {time}</value>
+  </data>
   <data name="Overlay_GpsCorrected" xml:space="preserve">
     <value>GPS corrected</value>
   </data>
@@ -837,6 +855,9 @@ In Telemavix Studio, open Settings > Behavior > DJI drones and replace the key. 
   </data>
   <data name="Overlay_ThermometerBattery" xml:space="preserve">
     <value>Thermometer battery</value>
+  </data>
+  <data name="Overlay_ScooterSpeed" xml:space="preserve">
+    <value>Scooter speed</value>
   </data>
   <data name="Overlay_ScooterRange" xml:space="preserve">
     <value>Range</value>

@@ -126,6 +126,7 @@ public sealed partial class OverlayRenderer
 			ImuTemperatureElement => CoreStrings.Overlay_ImuTemperature,
 			DeviceDistanceElement => CoreStrings.Overlay_DeviceDistance,
 			ReadingBatteryElement battery => BatteryReadings.DefaultLabel(battery.Type),
+			ScooterSpeedElement => CoreStrings.Overlay_ScooterSpeed,
 			ScooterRangeElement => CoreStrings.Overlay_ScooterRange,
 			ScooterTripElement => CoreStrings.Overlay_ScooterTrip,
 			ScooterOdometerElement => CoreStrings.Overlay_ScooterOdometer,
@@ -224,6 +225,9 @@ public sealed partial class OverlayRenderer
 			ScooterDistanceElement s => ScooterKilometers(s, frame.Raw) is { } kilometers && double.IsFinite(kilometers)
 				? FormatDistance(kilometers * 1000, s.Units, s.Decimals)
 				: ("--", s.Units == UnitSystem.Imperial ? "MI" : "KM"),
+			ScooterSpeedElement s => frame.Raw.Phone?.Vehicle?.SpeedKmh is { } kmh && double.IsFinite(kmh)
+				? FormatSpeed(kmh, s.Units, s.Decimals)
+				: ("--", s.Units == UnitSystem.Imperial ? "MPH" : "KM/H"),
 			WindProcessingElement => (frame.Raw.WindProcessingLevel is >= 0 and <= 100 and { } wind ? F(wind, "0") : "--", "/100"),
 			ImageLumaElement => (frame.Raw.ImageLuma is >= 0 and <= 255 and { } luma ? F(luma, "0") : "--", "/255"),
 			_ => ("--", "")

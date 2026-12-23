@@ -780,10 +780,9 @@
 									<TextBlock Text="{x:Static local:Strings.Common_Back}" VerticalAlignment="Center" />
 								</StackPanel>
 							</Button>
-							<TextBlock Grid.Column="1" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center">
-								<Run Text="{x:Static local:Strings.Main_WidgetSettingsHeader}" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-								<Run Name="WidgetSettingsTitleRun" Text="{x:Static local:Strings.Main_WidgetSettings}" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
-							</TextBlock>
+							<TextBlock Grid.Column="1" Name="WidgetSettingsTitle" Text="{x:Static local:Strings.Main_WidgetSettings}" FontSize="14" FontWeight="SemiBold"
+							           Foreground="{StaticResource TextSecondaryBrush}" Margin="10,0" TextTrimming="CharacterEllipsis"
+							           HorizontalAlignment="Center" VerticalAlignment="Center" />
 							<Button Grid.Column="2" Name="WidgetSettingsResetButton" Classes="toolbar"
 							        Content="{x:Static local:Strings.Main_ResetToDefault}" Padding="10,7" FontSize="12" HorizontalAlignment="Right"
 							        Click="OnResetElementClick" />
@@ -1524,6 +1523,8 @@
 												<Border Classes="settingsGroup">
 													<StackPanel Spacing="8">
 														<TextBlock Text="{x:Static local:Strings.Main_Content}" Classes="settingsGroupTitle" />
+														<CheckBox Name="GpsAlertScooterCheck" Content="{x:Static local:Strings.GpsAlert_ShowScooter}" Click="OnGpsAlertSensorsChanged" />
+														<CheckBox Name="GpsAlertThermometerCheck" Content="{x:Static local:Strings.GpsAlert_ShowThermometer}" Click="OnGpsAlertSensorsChanged" />
 														<TextBlock Text="{x:Static local:Strings.GpsAlert_Message}" Classes="infoLabel" Margin="0" />
 														<ComboBox Name="GpsAlertMessageCombo" HorizontalAlignment="Stretch"
 														          SelectionChanged="OnGpsAlertMessageChanged" />
@@ -1785,6 +1786,19 @@
 															             GroupName="SpeedTheme" Click="OnSpeedThemeChanged"
 															             ToolTip.Tip="{x:Static local:Strings.Main_TheEarlierDefaultLookFour}" />
 														</StackPanel>
+													</StackPanel>
+												</Border>
+												<Border Classes="settingsGroup">
+													<StackPanel Spacing="8">
+														<TextBlock Text="{x:Static local:Strings.Main_Source}" Classes="settingsGroupTitle" />
+														<StackPanel Orientation="Horizontal" Spacing="12">
+															<RadioButton Name="SpeedSourceGpsRadio" Content="{x:Static local:Strings.Main_SpeedSourceGps}"
+															             GroupName="SpeedSource" Click="OnSpeedSourceChanged" />
+															<RadioButton Name="SpeedSourceScooterRadio" Content="{x:Static local:Strings.Main_SpeedSourceScooter}"
+															             GroupName="SpeedSource" Click="OnSpeedSourceChanged" />
+														</StackPanel>
+														<CheckBox Name="SpeedScooterWhenGpsLostCheck" Content="{x:Static local:Strings.Main_SpeedScooterWhenGpsLost}" Click="OnSpeedScooterWhenGpsLostChanged" />
+														<TextBlock Classes="hint" Text="{x:Static local:Strings.Main_SpeedSourceHint}" />
 													</StackPanel>
 												</Border>
 												<Border Classes="settingsGroup">
@@ -2587,6 +2601,11 @@
 											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
 											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
 												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ScooterBattery}" />
+											</Border>
+											<Border Name="ScooterSpeedListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ScooterSpeed}"
+											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"
+											        PointerReleased="OnWidgetItemPointerEnded" PointerCaptureLost="OnWidgetItemPointerEnded">
+												<TextBlock Classes="overlayListItemText" Text="{x:Static local:Strings.Widget_ScooterSpeed}" />
 											</Border>
 											<Border Name="ScooterRangeListItem" Classes="overlayListItem" Tag="{x:Static core:OverlayElementType.ScooterRange}"
 											        PointerPressed="OnWidgetItemPointerPressed" PointerMoved="OnWidgetItemPointerMoved"

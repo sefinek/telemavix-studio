@@ -115,11 +115,11 @@ internal sealed class OverlayCompositor : IDisposable
 	}
 
 	/// <summary>The scale top a speed gauge without its own MaxSpeed gets for this recording (OverlayRenderer.AutoGaugeMaxSpeed).</summary>
-	public double AutoGaugeMaxSpeed(UnitSystem units)
+	public double AutoGaugeMaxSpeed(UnitSystem units, SpeedSource source = SpeedSource.Gps, bool scooterWhenGpsLost = false)
 	{
 		lock (_lock)
 		{
-			return Renderer.AutoGaugeMaxSpeed(units);
+			return Renderer.AutoGaugeMaxSpeed(units, source, scooterWhenGpsLost);
 		}
 	}
 

@@ -1629,6 +1629,18 @@ Each category lists up to three moments with extreme values. You can jump to a m
   <data name="Main_SpeedGauge" xml:space="preserve">
     <value>Speed gauge</value>
   </data>
+  <data name="Main_SpeedScooterWhenGpsLost" xml:space="preserve">
+    <value>Show the scooter's speed while the GPS signal is lost</value>
+  </data>
+  <data name="Main_SpeedSourceGps" xml:space="preserve">
+    <value>GPS</value>
+  </data>
+  <data name="Main_SpeedSourceHint" xml:space="preserve">
+    <value>If the recording has no speed from the selected source, the gauge shows the other one.</value>
+  </data>
+  <data name="Main_SpeedSourceScooter" xml:space="preserve">
+    <value>Scooter</value>
+  </data>
   <data name="Main_Statistic" xml:space="preserve">
     <value>Statistic</value>
   </data>
@@ -1753,9 +1765,6 @@ Cancel asks again on the next start.</value>
   </data>
   <data name="Main_WidgetSettings" xml:space="preserve">
     <value>Widget settings</value>
-  </data>
-  <data name="Main_WidgetSettingsHeader" xml:space="preserve">
-    <value>WIDGET SETTINGS -</value>
   </data>
   <data name="Main_Zoom219" xml:space="preserve">
     <value>Zoom (2-19)</value>
@@ -4271,10 +4280,10 @@ To record your route and sensor data, use the dedicated Telemavix GPS phone app.
     <value>Alert</value>
   </data>
   <data name="GpsAlert_Hint" xml:space="preserve">
-    <value>Shows while waiting for a GPS signal, when the signal is lost or regained, when telemetry fails, when track recording pauses or resumes, or when a position or speed reading is corrected. To see the alert in the preview, scrub to an event marked in yellow, orange, or gray (pause) on the timeline.</value>
+    <value>Shows while waiting for a GPS signal, when the signal is lost or regained, when telemetry fails, when track recording pauses or resumes, when a position or speed reading is corrected, or when the scooter or thermometer loses its connection or reconnects. To see the alert in the preview, scrub to an event marked in yellow, orange, or gray (pause) on the timeline. Scooter and thermometer events are not marked there.</value>
   </data>
   <data name="GpsAlert_TimingHint" xml:space="preserve">
-    <value>GPS signal loss, telemetry interruptions, and pauses in track recording trigger an alert if they last at least 3 seconds. The message stays visible for the full event. Other messages stay visible for the time set above.</value>
+    <value>GPS signal loss, telemetry interruptions, and pauses in track recording trigger an alert if they last at least 3 seconds. The message stays visible for the full event. Other messages stay visible for the time set above, including a lost scooter or thermometer, which must also be gone for at least 3 seconds.</value>
   </data>
   <data name="GpsAlert_Duration" xml:space="preserve">
     <value>Time on screen (s)</value>
@@ -4314,6 +4323,24 @@ To record your route and sensor data, use the dedicated Telemavix GPS phone app.
   </data>
   <data name="GpsAlert_MessageTelemetryBack" xml:space="preserve">
     <value>Telemetry back</value>
+  </data>
+  <data name="GpsAlert_MessageScooterLost" xml:space="preserve">
+    <value>Scooter lost</value>
+  </data>
+  <data name="GpsAlert_MessageScooterBack" xml:space="preserve">
+    <value>Scooter back</value>
+  </data>
+  <data name="GpsAlert_MessageThermometerLost" xml:space="preserve">
+    <value>Thermometer lost</value>
+  </data>
+  <data name="GpsAlert_MessageThermometerBack" xml:space="preserve">
+    <value>Thermometer back</value>
+  </data>
+  <data name="GpsAlert_ShowScooter" xml:space="preserve">
+    <value>Alert when the scooter's connection is lost or restored</value>
+  </data>
+  <data name="GpsAlert_ShowThermometer" xml:space="preserve">
+    <value>Alert when the thermometer's connection is lost or restored</value>
   </data>
   <data name="GpsAlert_MessagePositionCorrected" xml:space="preserve">
     <value>Position corrected</value>
@@ -4690,6 +4717,12 @@ GPS points: {2} · timer pauses: {3}</value>
   </data>
   <data name="Widget_ScooterBatteryDescription" xml:space="preserve">
     <value>Shows the scooter's battery level. You can enable a battery icon with a lightning bolt while charging and show the scooter's temperature below the battery level. Telemavix GPS reads this data from the connected scooter.</value>
+  </data>
+  <data name="Widget_ScooterSpeed" xml:space="preserve">
+    <value>Scooter speed</value>
+  </data>
+  <data name="Widget_ScooterSpeedDescription" xml:space="preserve">
+    <value>The speed measured by the scooter, in kilometers or miles per hour. It usually reads slightly higher than the GPS speed. Telemavix GPS reads this data from the connected scooter.</value>
   </data>
   <data name="Widget_ScooterRange" xml:space="preserve">
     <value>Scooter range</value>
@@ -5959,7 +5992,7 @@ GPS points: {2} · timer pauses: {3}</value>
     <value>Thermometer (temperature, humidity, battery)</value>
   </data>
   <data name="TrackFile_Sensor_Vehicle" xml:space="preserve">
-    <value>Scooter (battery, voltage, current, range, trip distance, odometer)</value>
+    <value>Scooter (speed, battery, voltage, current, range, trip distance, odometer)</value>
   </data>
   <data name="TrackOnly_NoRoute" xml:space="preserve">
     <value>This file has no GPS positions to display a route. You can attach it to a recording to use the readings it contains.</value>

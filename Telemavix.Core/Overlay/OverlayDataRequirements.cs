@@ -43,7 +43,8 @@ public readonly record struct OverlayAvailability(
 	bool ScooterTrip = false,
 	bool ScooterOdometer = false,
 	bool Humidity = false,
-	bool ThermometerBattery = false)
+	bool ThermometerBattery = false,
+	bool ScooterSpeed = false)
 {
 	public static OverlayAvailability Of(IReadOnlyList<TelemetryFrame> frames, bool containerTime, ICameraFormat? camera)
 	{
@@ -77,7 +78,8 @@ public readonly record struct OverlayAvailability(
 			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.TripKilometers)),
 			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.OdometerKilometers)),
 			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Ambient?.HumidityPercent)),
-			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Ambient?.BatteryPercent)));
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Ambient?.BatteryPercent)),
+			frames.Any(f => BatteryReadings.IsFinite(f.Phone?.Vehicle?.SpeedKmh)));
 	}
 
 	public IReadOnlyList<OverlayElement> Apply(IReadOnlyList<OverlayElement> layout)
@@ -99,12 +101,14 @@ public static class OverlayDataRequirements
 		return type switch
 		{
 			OverlayElementType.DateTimeText or OverlayElementType.UtcTimeText => data.GpsTimestamp || data.ContainerTime,
-			OverlayElementType.Compass or OverlayElementType.MapWidget or OverlayElementType.Distance or OverlayElementType.SpeedGauge
+			OverlayElementType.Compass or OverlayElementType.MapWidget or OverlayElementType.Distance
 				or OverlayElementType.TripProgressBar or OverlayElementType.ProfileChart or OverlayElementType.TripStat => data.GpsFix,
+			// Whichever source it's set to, it shows the one the recording has (OverlayRenderer.ShownSpeedSource).
+			OverlayElementType.SpeedGauge => data.GpsFix || data.ScooterSpeed,
 			// A flight log has no altitude above sea level (see FlightLog: the home record's altitude is the barometer's reference), only the height above take-off.
 			OverlayElementType.Elevation or OverlayElementType.Gradient => data.GpsFix && data.AltitudeAboveSea,
-			// Without a fix anywhere it would only ever say it's searching.
-			OverlayElementType.GpsAlert => data.GpsFix,
+			// Without a fix anywhere it says nothing about the GPS, only about the scooter and the thermometer.
+			OverlayElementType.GpsAlert => data.GpsFix || data.ScooterBattery || data.ScooterSpeed || data.Humidity || data.ThermometerBattery,
 			// The sun dot needs a real position and a real GPS timestamp (TelemetryProcessor leaves Sun at
 			// default otherwise, which would draw a fake sun on the horizon) - the container creation_time
 			// fallback DateTimeText uses isn't good enough here, it's the camera's own unsynced clock.
@@ -135,6 +139,7 @@ public static class OverlayDataRequirements
 			OverlayElementType.CellSignal => data.CellSignal,
 			OverlayElementType.Cadence => data.Cadence,
 			OverlayElementType.ScooterBattery => data.ScooterBattery,
+			OverlayElementType.ScooterSpeed => data.ScooterSpeed,
 			OverlayElementType.ScooterRange => data.ScooterRange,
 			OverlayElementType.ScooterTrip => data.ScooterTrip,
 			OverlayElementType.ScooterOdometer => data.ScooterOdometer,

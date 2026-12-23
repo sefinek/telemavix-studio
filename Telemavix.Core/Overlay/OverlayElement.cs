@@ -78,7 +78,8 @@ public enum OverlayElementType
 	ScooterTrip,
 	ScooterOdometer,
 	Humidity,
-	ThermometerBattery
+	ThermometerBattery,
+	ScooterSpeed
 }
 
 /// <summary>
@@ -156,6 +157,7 @@ public enum OverlayElementType
 [JsonDerivedType(typeof(ScooterOdometerElement), (int)OverlayElementType.ScooterOdometer)]
 [JsonDerivedType(typeof(HumidityElement), (int)OverlayElementType.Humidity)]
 [JsonDerivedType(typeof(ThermometerBatteryElement), (int)OverlayElementType.ThermometerBattery)]
+[JsonDerivedType(typeof(ScooterSpeedElement), (int)OverlayElementType.ScooterSpeed)]
 public abstract record OverlayElement
 {
 	[JsonIgnore] public abstract OverlayElementType Type { get; }
@@ -387,7 +389,7 @@ public sealed record DeviceBatteryElement : ReadingBatteryElement
 	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.DeviceBattery;
 }
 
-/// <summary>The scooter's battery (Telemavix GPS reads it from the scooter): the device battery's widget with the scooter's charge, a bolt while its current runs backward, and the scooter's temperature under the reading.</summary>
+/// <summary>The scooter's battery (Telemavix GPS reads it from the scooter): the device battery's widget with the scooter's charge, a bolt while energy flows into the battery, and the scooter's temperature under the reading.</summary>
 public sealed record ScooterBatteryElement : ReadingBatteryElement
 {
 	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterBattery;
@@ -418,6 +420,14 @@ public sealed record ScooterTripElement : ScooterDistanceElement
 public sealed record ScooterOdometerElement : ScooterDistanceElement
 {
 	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterOdometer;
+}
+
+/// <summary>The speed the scooter measures itself (the one on its display), not the GPS one of the speed gauge.</summary>
+public sealed record ScooterSpeedElement : LabeledStatElement
+{
+	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.ScooterSpeed;
+
+	public UnitSystem Units { get; init; } = UnitSystem.Metric;
 }
 
 /// <summary>The relative humidity of the air, in percent, from the outdoor thermometer beside the phone.</summary>
@@ -679,7 +689,8 @@ public sealed record WatermarkElement : StyledOverlayElement
 
 /// <summary>
 ///     A notice on a panel while the GPS has something to say (OverlayRenderer.GpsAlert.cs): searching for a first fix, the
-///     signal lost and back, a track's recording paused and resumed, a reading the processing corrected - nothing the rest of the time. Centered on X, its top on Y.
+///     signal lost and back, a track's recording paused and resumed, a reading the processing corrected, the scooter or the thermometer disconnected and
+///     connected again - nothing the rest of the time. Centered on X, its top on Y.
 /// </summary>
 public sealed record GpsAlertElement : StyledOverlayElement, IPanelElement
 {
@@ -687,8 +698,12 @@ public sealed record GpsAlertElement : StyledOverlayElement, IPanelElement
 	public string? PanelColor { get; init; }
 	public float PanelOpacity { get; init; } = OverlayRenderer.PanelOpacityDefault;
 	public GpsAlertTexts Texts { get; init; } = new();
-	/// <summary>How long a notice of something that has happened (found, back, resumed, corrected) stays up; a loss or a pause is up for as long as it lasts.</summary>
+	/// <summary>
+	///     How long a notice of something that has happened (found, back, resumed, corrected, a device disconnected) stays up; a GPS loss or a pause is up for as long as it lasts.
+	/// </summary>
 	public double ShowSeconds { get; init; } = OverlayRenderer.GpsShowSecondsDefault;
+	public bool ShowScooter { get; init; } = true;
+	public bool ShowThermometer { get; init; } = true;
 }
 
 /// <summary>What the GPS alert can say, one title and detail line each.</summary>
@@ -704,7 +719,11 @@ public enum GpsAlertMessage
 	Paused,
 	Resumed,
 	TelemetryLost,
-	TelemetryBack
+	TelemetryBack,
+	ScooterLost,
+	ScooterBack,
+	ThermometerLost,
+	ThermometerBack
 }
 
 /// <summary>
@@ -727,6 +746,10 @@ public sealed record GpsAlertTexts
 	public GpsAlertText? Resumed { get; init; }
 	public GpsAlertText? TelemetryLost { get; init; }
 	public GpsAlertText? TelemetryBack { get; init; }
+	public GpsAlertText? ScooterLost { get; init; }
+	public GpsAlertText? ScooterBack { get; init; }
+	public GpsAlertText? ThermometerLost { get; init; }
+	public GpsAlertText? ThermometerBack { get; init; }
 
 	public GpsAlertText? For(GpsAlertMessage message)
 	{
@@ -742,6 +765,10 @@ public sealed record GpsAlertTexts
 			GpsAlertMessage.Resumed => Resumed,
 			GpsAlertMessage.TelemetryLost => TelemetryLost,
 			GpsAlertMessage.TelemetryBack => TelemetryBack,
+			GpsAlertMessage.ScooterLost => ScooterLost,
+			GpsAlertMessage.ScooterBack => ScooterBack,
+			GpsAlertMessage.ThermometerLost => ThermometerLost,
+			GpsAlertMessage.ThermometerBack => ThermometerBack,
 			_ => PositionAndSpeedCorrected
 		};
 	}
@@ -762,6 +789,10 @@ public sealed record GpsAlertTexts
 			GpsAlertMessage.Resumed => this with { Resumed = text },
 			GpsAlertMessage.TelemetryLost => this with { TelemetryLost = text },
 			GpsAlertMessage.TelemetryBack => this with { TelemetryBack = text },
+			GpsAlertMessage.ScooterLost => this with { ScooterLost = text },
+			GpsAlertMessage.ScooterBack => this with { ScooterBack = text },
+			GpsAlertMessage.ThermometerLost => this with { ThermometerLost = text },
+			GpsAlertMessage.ThermometerBack => this with { ThermometerBack = text },
 			_ => this with { PositionAndSpeedCorrected = text }
 		};
 	}
@@ -781,6 +812,13 @@ public enum SpeedGaugeTheme
 	Modern = 3
 }
 
+/// <summary>The numbers are fixed because they're saved in presets.</summary>
+public enum SpeedSource
+{
+	Gps = 0,
+	Scooter = 1
+}
+
 public sealed record SpeedGaugeElement : StyledOverlayElement, IPanelElement
 {
 	[JsonIgnore] public override OverlayElementType Type => OverlayElementType.SpeedGauge;
@@ -795,6 +833,10 @@ public sealed record SpeedGaugeElement : StyledOverlayElement, IPanelElement
 
 	public UnitSystem Units { get; init; } = UnitSystem.Metric;
 	public SpeedGaugeTheme Theme { get; init; } = SpeedGaugeTheme.Default;
+	// A recording without this source shows the other one (OverlayRenderer.ShownSpeedSource).
+	public SpeedSource Source { get; init; } = SpeedSource.Gps;
+	// Off by default: the scooter's display reads higher than the GPS (SpeedHandovers fades the difference out).
+	public bool ScooterWhenGpsLost { get; init; }
 	// The scale's top in the gauge's units; null follows the recording's top speed (OverlayRenderer.GaugeMaxSpeed).
 	public double? MaxSpeed { get; init; }
 	// A multiplier of the scale's numbers (Default and Modern themes - the others have none).

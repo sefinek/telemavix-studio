@@ -533,9 +533,9 @@ public sealed class PreviewPlayer : IDisposable
 	public (double FadeFrom, double End)? RouteIntroSpan => _recording?.Compositor.RouteIntroSpan;
 
 	/// <summary>The scale top a speed gauge gets on its own for the open recording - null with none open.</summary>
-	public double? AutoGaugeMaxSpeed(UnitSystem units)
+	public double? AutoGaugeMaxSpeed(UnitSystem units, SpeedSource source, bool scooterWhenGpsLost)
 	{
-		return _recording?.Compositor.AutoGaugeMaxSpeed(units);
+		return _recording?.Compositor.AutoGaugeMaxSpeed(units, source, scooterWhenGpsLost);
 	}
 
 	/// <summary>

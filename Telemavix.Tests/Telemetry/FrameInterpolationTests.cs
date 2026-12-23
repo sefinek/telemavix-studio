@@ -66,6 +66,16 @@ public sealed class FrameInterpolationTests
 	}
 
 	[TestMethod]
+	public void ALostFixDoesNotPullDownTheLastSpeedBeforeIt()
+	{
+		DerivedFrame[] frames = [Frame(0, 20), Frame(0.1, 20), Frame(0.2, 0, fix: false), Frame(0.3, 0, fix: false)];
+
+		Assert.AreEqual(20, FrameInterpolation.At(frames, 0.05).SpeedKmh, 1e-9);
+		Assert.AreEqual(20, FrameInterpolation.At(frames, 0.14).SpeedKmh, 1e-9);
+		Assert.AreEqual(0, FrameInterpolation.At(frames, 0.16).SpeedKmh, 1e-9);
+	}
+
+	[TestMethod]
 	public void SticksAndSpeed_GoThroughTheFramesAroundAsACurve_NotAsLines()
 	{
 		DerivedFrame[] frames = [Frame(0, 0), Frame(0.1, 0), Frame(0.2, 10), Frame(0.3, 10)];

@@ -76,6 +76,7 @@ public sealed record UnitPreferences(
 			SatellitesElement e => e with { Units = Altitude },
 			ReadingBatteryElement e => e with { Units = Temperature },
 			ScooterDistanceElement e => e with { Units = Distance },
+			ScooterSpeedElement e => e with { Units = Speed },
 			PressureElement e => e with { Units = Temperature },
 			HomeDistanceElement e => e with { Units = Distance },
 			TripProgressBarElement e => e with { Units = Distance },

@@ -74,10 +74,64 @@ public sealed partial class OverlayRenderer
 		return SnapGaugeMaxSpeed(to == UnitSystem.Imperial ? max * KmhToMph : max / KmhToMph);
 	}
 
-	/// <summary>The scale top a gauge without its own MaxSpeed gets: the recording's top speed in `units`, snapped.</summary>
-	public double AutoGaugeMaxSpeed(UnitSystem units)
+	private bool _hasGpsSpeed;
+	// Null without a single reading of the scooter's speed.
+	private double? _observedMaxScooterSpeedKmh, _observedMaxScooterSpeedWithoutGpsKmh;
+	private SpeedHandovers _speedHandovers = new();
+
+	private void ObserveScooterSpeed()
 	{
-		return FitToLabelStep(SnapGaugeMaxSpeed(units == UnitSystem.Imperial ? _observedMaxSpeedKmh * KmhToMph : _observedMaxSpeedKmh));
+		_hasGpsSpeed = _allFrames.Any(f => f.Raw.HasGpsFix);
+		_observedMaxScooterSpeedKmh = _allFrames.Max(ScooterSpeedKmh);
+		_observedMaxScooterSpeedWithoutGpsKmh = _allFrames.Where(f => GpsSpeedKmh(f) is null).Max(ScooterSpeedKmh);
+		_speedHandovers = SpeedHandovers.Find(_allFrames, GpsSpeedKmh, ScooterSpeedKmh);
+	}
+
+	private static double? ScooterSpeedKmh(DerivedFrame frame)
+	{
+		return frame.Raw.Phone?.Vehicle?.SpeedKmh is { } speed && double.IsFinite(speed) ? speed : null;
+	}
+
+	/// <summary>The source a gauge set to `chosen` shows for this recording: the other one when it has nothing from the chosen one.</summary>
+	private SpeedSource ShownSpeedSource(SpeedSource chosen)
+	{
+		if (_observedMaxScooterSpeedKmh is null) return SpeedSource.Gps;
+
+		return _hasGpsSpeed ? chosen : SpeedSource.Scooter;
+	}
+
+	/// <summary>
+	///     Null while the GPS is lost, not a zero, which would read as a stop: without a fix the position is held, so SpeedKmh falls to 0.
+	///     A short loss that GpsInterpolation bridged has a speed, and a paused track is a stop.
+	/// </summary>
+	private static double? GpsSpeedKmh(DerivedFrame frame)
+	{
+		return FrameInterpolation.HasSpeed(frame) ? frame.SpeedKmh : null;
+	}
+
+	/// <summary>Null while the source is lost: the other source's speed stands in only for a lost GPS, and only when the widget asks for it.</summary>
+	private double? GaugeSpeedKmh(DerivedFrame frame, SpeedGaugeElement element)
+	{
+		if (ShownSpeedSource(element.Source) == SpeedSource.Scooter) return ScooterSpeedKmh(frame);
+
+		double? gps = GpsSpeedKmh(frame);
+		if (!element.ScooterWhenGpsLost) return gps;
+
+		return (gps ?? ScooterSpeedKmh(frame)) is { } speed ? Math.Max(0, speed + _speedHandovers.OffsetAt(frame.Raw.SampleTimeSeconds)) : null;
+	}
+
+	private static string GaugeSpeedText(double? displaySpeed)
+	{
+		return displaySpeed is { } speed ? F(speed, "0") : "--";
+	}
+
+	/// <summary>The scale top a gauge without its own MaxSpeed gets: the recording's top speed from what it shows, in `units`, snapped.</summary>
+	public double AutoGaugeMaxSpeed(UnitSystem units, SpeedSource source = SpeedSource.Gps, bool scooterWhenGpsLost = false)
+	{
+		double top = ShownSpeedSource(source) == SpeedSource.Scooter ? _observedMaxScooterSpeedKmh ?? 0
+			: scooterWhenGpsLost ? Math.Max(_observedMaxSpeedKmh, _observedMaxScooterSpeedWithoutGpsKmh ?? 0)
+			: _observedMaxSpeedKmh;
+		return FitToLabelStep(SnapGaugeMaxSpeed(units == UnitSystem.Imperial ? top * KmhToMph : top));
 	}
 
 	/// <summary>
@@ -98,7 +152,7 @@ public sealed partial class OverlayRenderer
 	/// </summary>
 	private double GaugeMaxSpeed(SpeedGaugeElement element)
 	{
-		return element.MaxSpeed is { } fixedMax ? SnapGaugeMaxSpeed(fixedMax) : AutoGaugeMaxSpeed(element.Units);
+		return element.MaxSpeed is { } fixedMax ? SnapGaugeMaxSpeed(fixedMax) : AutoGaugeMaxSpeed(element.Units, element.Source, element.ScooterWhenGpsLost);
 	}
 
 	private void DrawSunWidget(SKCanvas canvas, DerivedFrame frame, SunWidgetElement element)
@@ -216,11 +270,11 @@ public sealed partial class OverlayRenderer
 		return builder.Detach();
 	}
 
-	private void DrawRingSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double speedKmh)
+	private void DrawRingSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double? speedKmh)
 	{
 		bool imperial = element.Units == UnitSystem.Imperial;
-		double displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
-		double fraction = Math.Clamp(displaySpeed / GaugeMaxSpeed(element), 0, 1);
+		double? displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
+		double fraction = Math.Clamp((displaySpeed ?? 0) / GaugeMaxSpeed(element), 0, 1);
 
 		// The outer ring spans the same angles as the colored arc.
 		var outerRect = new SKRect(-RingOuterRadius, -RingOuterRadius, RingOuterRadius, RingOuterRadius);
@@ -235,17 +289,20 @@ public sealed partial class OverlayRenderer
 		var arcRect = new SKRect(-RingArcRadius, -RingArcRadius, RingArcRadius, RingArcRadius);
 		canvas.DrawArc(arcRect, RingArcStartAngle, RingArcSweep, false, _speedRingArcPaint);
 
-		canvas.Save();
-		canvas.RotateDegrees((float)(RingArcStartAngle + RingArcSweep * fraction));
-		canvas.DrawPath(_speedRingNeedle, _whiteFill);
-		canvas.Restore();
+		if (displaySpeed is not null)
+		{
+			canvas.Save();
+			canvas.RotateDegrees((float)(RingArcStartAngle + RingArcSweep * fraction));
+			canvas.DrawPath(_speedRingNeedle, _whiteFill);
+			canvas.Restore();
+		}
 
 		SKFont speedFont = TextFont(element, 133);
 		SKFont speedUnitFont = TextFont(element, 44);
 		SKColor textColor = TextColorOf(element);
 		SKColor outlineColor = OutlineColorOf(element);
 
-		DrawOutlined(canvas, F(displaySpeed, "0"), 0, 106, speedFont, textColor, SKTextAlign.Center,
+		DrawOutlined(canvas, GaugeSpeedText(displaySpeed), 0, 106, speedFont, textColor, SKTextAlign.Center,
 			outlineColor: outlineColor, outlineWidthScale: element.OutlineWidth);
 		DrawOutlined(canvas, imperial ? "MPH" : "KM/H", 32, 156, speedUnitFont, textColor,
 			outlineColor: outlineColor, outlineWidthScale: element.OutlineWidth);
@@ -282,16 +339,16 @@ public sealed partial class OverlayRenderer
 		for (double value = 0; value <= max + 0.001; value += step) yield return value;
 	}
 
-	private void DrawDefaultSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double speedKmh)
+	private void DrawDefaultSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double? speedKmh)
 	{
 		const float radius = OverlayElementBounds.SpeedRadius;
 		const float startAngle = 135f;
 		const float sweep = 270f;
 
 		bool imperial = element.Units == UnitSystem.Imperial;
-		double displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
+		double? displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
 		double max = GaugeMaxSpeed(element);
-		double fraction = Math.Clamp(displaySpeed / max, 0, 1);
+		double fraction = Math.Clamp((displaySpeed ?? 0) / max, 0, 1);
 
 		canvas.DrawCircle(0, 0, radius - 4, PanelFillPaint(element));
 		canvas.DrawCircle(0, 0, radius - 4, _ringStroke3White140);
@@ -318,14 +375,18 @@ public sealed partial class OverlayRenderer
 			canvas.DrawArc(arcRect, startAngle, (float)(sweep * fraction), false, _speedDefaultArcPaint);
 		}
 
-		canvas.Save();
-		canvas.RotateDegrees((float)(startAngle + sweep * fraction));
-		canvas.DrawPath(_speedDefaultNeedle, _whiteFill);
-		canvas.Restore();
+		if (displaySpeed is not null)
+		{
+			canvas.Save();
+			canvas.RotateDegrees((float)(startAngle + sweep * fraction));
+			canvas.DrawPath(_speedDefaultNeedle, _whiteFill);
+			canvas.Restore();
+		}
+
 		canvas.DrawCircle(0, 0, 13, _dotOutlineBlackFill);
 		canvas.DrawCircle(0, 0, 8, _dotFillAccent);
 
-		DrawOutlined(canvas, F(displaySpeed, "0"), 0, 160, TextFont(element, 120), textColor, SKTextAlign.Center,
+		DrawOutlined(canvas, GaugeSpeedText(displaySpeed), 0, 160, TextFont(element, 120), textColor, SKTextAlign.Center,
 			outlineColor: outlineColor, outlineWidthScale: element.OutlineWidth);
 		DrawOutlined(canvas, imperial ? "MPH" : "KM/H", 0, 205, TextFont(element, 36), textColor, SKTextAlign.Center, 0.75f,
 			outlineColor, element.OutlineWidth);
@@ -373,14 +434,14 @@ public sealed partial class OverlayRenderer
 	///     longer and white as the "needle". Only whole segments light, so the value reads like a digital instrument and the
 	///     look doesn't depend on how fast the frames change.
 	/// </summary>
-	private void DrawModernSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double speedKmh)
+	private void DrawModernSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double? speedKmh)
 	{
 		const float radius = OverlayElementBounds.SpeedRadius;
 
 		bool imperial = element.Units == UnitSystem.Imperial;
-		double displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
+		double? displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
 		double max = GaugeMaxSpeed(element);
-		double fraction = Math.Clamp(displaySpeed / max, 0, 1);
+		double fraction = Math.Clamp((displaySpeed ?? 0) / max, 0, 1);
 		int lit = (int)Math.Round(fraction * ModernSegments);
 
 		canvas.DrawCircle(0, 0, radius - 4, PanelFillPaint(element));
@@ -413,13 +474,13 @@ public sealed partial class OverlayRenderer
 				SKTextAlign.Center, 0.85f, outlineColor, element.OutlineWidth);
 		}
 
-		DrawOutlined(canvas, F(displaySpeed, "0"), 0, 44, TextFont(element, 132), textColor, SKTextAlign.Center,
+		DrawOutlined(canvas, GaugeSpeedText(displaySpeed), 0, 44, TextFont(element, 132), textColor, SKTextAlign.Center,
 			outlineColor: outlineColor, outlineWidthScale: element.OutlineWidth);
 		DrawOutlined(canvas, imperial ? "MPH" : "KM/H", 0, 94, TextFont(element, 34), textColor, SKTextAlign.Center, 0.75f,
 			outlineColor, element.OutlineWidth);
 	}
 
-	private void DrawSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double speedKmh)
+	private void DrawSpeedGauge(SKCanvas canvas, SpeedGaugeElement element, double? speedKmh)
 	{
 		switch (element.Theme)
 		{
@@ -438,7 +499,7 @@ public sealed partial class OverlayRenderer
 		float cy = 0;
 
 		bool imperial = element.Units == UnitSystem.Imperial;
-		double displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
+		double? displaySpeed = imperial ? speedKmh * KmhToMph : speedKmh;
 		double maxDisplaySpeed = GaugeMaxSpeed(element);
 
 		float radius = OverlayElementBounds.SpeedRadius;
@@ -454,13 +515,13 @@ public sealed partial class OverlayRenderer
 		canvas.DrawArc(rect, startAngle + sweep * 0.70f, sweep * 0.18f, false, _speedBandOrange);
 		canvas.DrawArc(rect, startAngle + sweep * 0.88f, sweep * 0.12f, false, _speedBandRed);
 
-		double clamped = Math.Clamp(displaySpeed, 0, maxDisplaySpeed);
+		double clamped = Math.Clamp(displaySpeed ?? 0, 0, maxDisplaySpeed);
 		double needleAngleDeg = startAngle + sweep * (clamped / maxDisplaySpeed);
 		double needleRad = AngleMath.DegToRad(needleAngleDeg);
 		float needleX = cx + (float)(Math.Cos(needleRad) * (radius - 34));
 		float needleY = cy + (float)(Math.Sin(needleRad) * (radius - 34));
 
-		canvas.DrawLine(cx, cy, needleX, needleY, _whiteStroke6Round);
+		if (displaySpeed is not null) canvas.DrawLine(cx, cy, needleX, needleY, _whiteStroke6Round);
 
 		canvas.DrawCircle(cx, cy, 9, _dotOutlineBlackFill);
 		canvas.DrawCircle(cx, cy, 6, _dotFillAccent);
@@ -470,7 +531,7 @@ public sealed partial class OverlayRenderer
 		SKColor textColor = TextColorOf(element);
 		SKColor outlineColor = OutlineColorOf(element);
 
-		string speedText = F(displaySpeed, "0");
+		string speedText = GaugeSpeedText(displaySpeed);
 		float textWidth = speedFont.MeasureText(speedText);
 		DrawOutlined(canvas, speedText, cx - textWidth / 2, cy + radius - 90, speedFont, textColor,
 			outlineColor: outlineColor, outlineWidthScale: element.OutlineWidth);

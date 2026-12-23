@@ -1,5 +1,8 @@
+using System.Globalization;
 using Telemavix.Core.Overlay;
 using Telemavix.Core.Telemetry;
+using Telemavix.Core.Telemetry.External;
+using Telemavix.Tracks;
 using static Telemavix.Core.Overlay.OverlayRenderer;
 
 namespace Telemavix.Tests.Overlay;
@@ -229,6 +232,111 @@ public sealed class GpsAlertTests
 		GpsAlertTexts texts = new GpsAlertTexts().With(GpsAlertMessage.Searching, new GpsAlertText(new string('W', 40)));
 
 		Assert.IsTrue(OverlayElementBounds.GpsAlertBox(null, texts).Width > OverlayElementBounds.GpsAlertBox(null, null).Width);
+	}
+
+	[TestMethod]
+	public void TwoWidgetsWithDifferentOptions_KeepTheirAlertsFromFrameToFrame()
+	{
+		List<DerivedFrame> frames = LossAndCorrection();
+		GpsAlertElement first = new() { X = 1920, Y = 400 }, second = first with { Id = "second", ShowScooter = false };
+		using var renderer = new OverlayRenderer(1280, 720, 200, [first, second], frames, 20, false);
+
+		GpsAlerts alerts = renderer.GpsAlertsFor(first), others = renderer.GpsAlertsFor(second);
+
+		Assert.AreNotSame(alerts, others);
+		Assert.AreSame(alerts, renderer.GpsAlertsFor(first));
+		Assert.AreSame(others, renderer.GpsAlertsFor(second));
+
+		renderer.SetFrames(frames, 200, 20);
+		Assert.AreNotSame(alerts, renderer.GpsAlertsFor(first), "other frames have alerts of their own");
+	}
+
+	private static PhoneReading Phone(bool scooter, bool thermometer)
+	{
+		return new PhoneReading(PressureHectopascals: 1000, Vehicle: scooter ? new VehicleTelemetry(SpeedRaw: 100) : null, Ambient: thermometer ? new AmbientTelemetry(TemperatureCelsius: 3) : null);
+	}
+
+	[TestMethod]
+	public void ALostScooter_IsUpForAMoment_AndItsReturnSaysHowLongItWasGone()
+	{
+		List<GpsAlertEvent> events = FindGpsAlerts(Frames(60, f => f with { Phone = Phone(f.SampleTimeSeconds is < 10 or >= 40, true) })).Events;
+
+		CollectionAssert.AreEqual(new[] { GpsNotice.ScooterLost, GpsNotice.ScooterBack }, events.Select(e => e.Notice).ToArray());
+		Assert.AreEqual(10, events[0].Start, 1e-9);
+		Assert.AreEqual(10 + GpsShowSecondsDefault, events[0].End, 1e-9);
+		Assert.AreEqual(40, events[1].Start, 1e-9);
+		Assert.AreEqual(30, events[1].Lasted, 1e-9);
+	}
+
+	[TestMethod]
+	public void ALostDevice_IsNotAnnounced_WhenShort_NeverConnected_OrWithThePhoneItself()
+	{
+		Assert.AreEqual(0, FindGpsAlerts(Frames(20, f => f with { Phone = Phone(f.SampleTimeSeconds is < 10 or >= 12, true) })).Events.Count, "short");
+		Assert.AreEqual(0, FindGpsAlerts(Frames(20, f => f with { Phone = Phone(f.SampleTimeSeconds >= 10, false) })).Events.Count, "connected later, never lost");
+		Assert.AreEqual(0, FindGpsAlerts(Frames(20, f => f with { Phone = f.SampleTimeSeconds is < 5 or >= 15 ? Phone(true, true) : null })).Events.Count, "nothing from the phone at all");
+	}
+
+	[TestMethod]
+	public void TwoDevicesLostAtOnce_TakeTurns_AndEachCanBeTurnedOff()
+	{
+		List<DerivedFrame> frames = Frames(30, f => f with { Phone = Phone(f.SampleTimeSeconds < 10, f.SampleTimeSeconds < 10) });
+
+		List<GpsAlertEvent> events = FindGpsAlerts(frames).Events;
+
+		CollectionAssert.AreEqual(new[] { GpsNotice.ScooterLost, GpsNotice.ThermometerLost }, events.Select(e => e.Notice).ToArray());
+		Assert.AreEqual(events[0].End, events[1].Start, 1e-9);
+		Assert.AreEqual(GpsNotice.ThermometerLost, FindGpsAlerts(frames, scooter: false).Events.Single().Notice);
+		Assert.AreEqual(GpsNotice.ScooterLost, FindGpsAlerts(frames, thermometer: false).Events.Single().Notice);
+	}
+
+	[TestMethod]
+	public void ADeviceBackBeforeItsLossLeftThePanel_TakesItsPlace()
+	{
+		List<GpsAlertEvent> events = FindGpsAlerts(Frames(30, f => f with { Phone = Phone(f.SampleTimeSeconds is < 10 or >= 13.5, false) })).Events;
+
+		Assert.AreEqual(2, events.Count);
+		Assert.AreEqual(13.5, events[0].End, 1e-9);
+		Assert.AreEqual(13.5, events[1].Start, 1e-9);
+	}
+
+	[TestMethod]
+	public void ADeviceLostDuringAGpsLoss_HasItsMoment_ThenTheGpsLossIsBack()
+	{
+		GpsAlerts alerts = FindGpsAlerts(Frames(40, f => f with { HasGpsFix = f.SampleTimeSeconds is < 5 or >= 30, Phone = Phone(f.SampleTimeSeconds < 10, false) }));
+
+		Assert.AreEqual(GpsNotice.Lost, ActiveGpsNotice(alerts, 9)!.Value.Notice);
+		Assert.AreEqual(GpsNotice.ScooterLost, ActiveGpsNotice(alerts, 11)!.Value.Notice);
+		Assert.AreEqual(GpsNotice.Lost, ActiveGpsNotice(alerts, 20)!.Value.Notice);
+		Assert.AreEqual(GpsNotice.Back, ActiveGpsNotice(alerts, 31)!.Value.Notice);
+	}
+
+	[TestMethod]
+	public void WithNoFixAnywhere_OnlyTheDevicesAreAnnounced()
+	{
+		List<DerivedFrame> frames = Frames(30, f => f with { HasGpsFix = false, Phone = Phone(f.SampleTimeSeconds < 10, false) });
+
+		Assert.AreEqual(GpsNotice.ScooterLost, FindGpsAlerts(frames).Events.Single().Notice);
+		Assert.IsTrue(OverlayDataRequirements.IsSupported(OverlayElementType.GpsAlert, new OverlayAvailability(false, false, false, ScooterSpeed: true)));
+	}
+
+	[TestMethod]
+	[DataRow("en")]
+	[DataRow("pl")]
+	public void TheDevicesLines_DoNotWidenThePanel(string language)
+	{
+		CultureInfo before = CultureInfo.CurrentUICulture;
+		try
+		{
+			CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+			(string[] titles, string[] details) = GpsAlertLines(new GpsAlertTexts());
+			const int others = (int)GpsAlertMessage.ScooterLost;
+
+			Assert.AreEqual(OverlayElementBounds.GpsAlertBox(null, titles[..others], details[..others]).Width, OverlayElementBounds.GpsAlertBox(null, titles, details).Width, 0.01f);
+		}
+		finally
+		{
+			CultureInfo.CurrentUICulture = before;
+		}
 	}
 
 	[TestMethod]

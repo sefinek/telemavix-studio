@@ -6,7 +6,7 @@
 2. Updated dependencies.
 3. The [Telemavix GPS](https://play.google.com/store/apps/details?id=com.sefinek.telemavixgps) app is now available on Android!
 4. Migrated the interface to Avalonia's Fluent 2 theme.
-5. Added widgets for scooter readings recorded by Telemavix GPS: battery, range, trip, and odometer.
+5. Added widgets for scooter readings recorded by Telemavix GPS: speed, battery, range, trip, and odometer. The speed gauge can also show the scooter's speed instead of the GPS speed.
 6. Added humidity and thermometer battery widgets for an external thermometer paired with the phone. Its air temperature also feeds the ambient temperature widget.
 7. Added the built-in "Telemavix GPS - Extended layout" preset for rides with a scooter and an external thermometer.
 8. When you attach a track, you can now choose whether position, altitude, temperature, and satellites come from the recording or the file. This replaces the "Keep the camera's own GPS" switch. If both have a reading, the recording is preselected until you choose otherwise, and the app remembers your choice. In the CLI, use `--track-use`.
@@ -17,6 +17,10 @@
 13. Added units and the default output folder to Settings; until now, they could be changed only in the welcome guide.
 14. Fixed unsaved changes in Settings being lost after opening the welcome guide or the performance test, and language, scale, and shadow changes not taking effect after switching the settings preset.
 15. Improved the wording of messages and map terms in both languages, and tidied up the Settings window.
+16. Clicking another widget while a widget's settings are open now switches to its settings, and the settings header shows the full widget name.
+17. The speed gauge now shows "--" instead of 0 while the GPS signal is lost, or passes smoothly to the scooter's speed if you turn that on in the widget's settings.
+18. The alert widget now also reports when the scooter or thermometer loses its connection and when it reconnects. You can turn off either one in the widget's settings.
+19. Fixed a widget's settings staying open after the widget was deleted.
 
 ## 0.7.1
 

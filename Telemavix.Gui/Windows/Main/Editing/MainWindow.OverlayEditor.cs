@@ -39,6 +39,10 @@ public partial class MainWindow
 		new(Strings.GpsAlert_MessageBack, GpsAlertMessage.Back),
 		new(Strings.GpsAlert_MessageTelemetryLost, GpsAlertMessage.TelemetryLost),
 		new(Strings.GpsAlert_MessageTelemetryBack, GpsAlertMessage.TelemetryBack),
+		new(Strings.GpsAlert_MessageScooterLost, GpsAlertMessage.ScooterLost),
+		new(Strings.GpsAlert_MessageScooterBack, GpsAlertMessage.ScooterBack),
+		new(Strings.GpsAlert_MessageThermometerLost, GpsAlertMessage.ThermometerLost),
+		new(Strings.GpsAlert_MessageThermometerBack, GpsAlertMessage.ThermometerBack),
 		new(Strings.GpsAlert_MessagePaused, GpsAlertMessage.Paused),
 		new(Strings.GpsAlert_MessageResumed, GpsAlertMessage.Resumed),
 		new(Strings.GpsAlert_MessagePositionCorrected, GpsAlertMessage.PositionCorrected),
@@ -275,7 +279,7 @@ public partial class MainWindow
 			OverlayElementType.HeartRate => Strings.Editor_UnavailableHeartRate,
 			OverlayElementType.Cadence => Strings.Editor_UnavailableCadence,
 			OverlayElementType.Pressure or OverlayElementType.Light or OverlayElementType.CellSignal => Strings.Editor_UnavailablePhoneSensor,
-			OverlayElementType.ScooterBattery or OverlayElementType.ScooterRange or OverlayElementType.ScooterTrip or OverlayElementType.ScooterOdometer => Strings.Editor_UnavailableScooter,
+			OverlayElementType.ScooterBattery or OverlayElementType.ScooterSpeed or OverlayElementType.ScooterRange or OverlayElementType.ScooterTrip or OverlayElementType.ScooterOdometer => Strings.Editor_UnavailableScooter,
 			OverlayElementType.Humidity or OverlayElementType.ThermometerBattery => Strings.Editor_UnavailableThermometer,
 			OverlayElementType.Height or OverlayElementType.HomeDistance or OverlayElementType.VerticalSpeed or OverlayElementType.DroneBattery
 				or OverlayElementType.FlightAlerts or OverlayElementType.Signal or OverlayElementType.FlightMode or OverlayElementType.RcSticks
@@ -309,6 +313,7 @@ public partial class MainWindow
 			OverlayElementType.Light => LightListItem,
 			OverlayElementType.CellSignal => CellSignalListItem,
 			OverlayElementType.ScooterBattery => ScooterBatteryListItem,
+			OverlayElementType.ScooterSpeed => ScooterSpeedListItem,
 			OverlayElementType.ScooterRange => ScooterRangeListItem,
 			OverlayElementType.ScooterTrip => ScooterTripListItem,
 			OverlayElementType.ScooterOdometer => ScooterOdometerListItem,
@@ -478,11 +483,16 @@ public partial class MainWindow
 			MusicTracks.SelectedIndex = null;
 		}
 
-		if (_selectedElementId == id) return;
+		if (_selectedElementId != id)
+		{
+			_selectedElementId = id;
+			RebuildAddedWidgetsList();
+			RefreshSelectionHighlight();
+		}
 
-		_selectedElementId = id;
-		RebuildAddedWidgetsList();
-		RefreshSelectionHighlight();
+		// Open settings follow the selection, or a change would go to a widget other than the framed one.
+		if (id is not null && _editingElementId is { } editing && editing != id && ActiveElements.FirstOrDefault(e => e.Id == id) is { } element)
+			OpenElementSettings(element);
 	}
 
 	/// <summary>A widget's drawing changes with the frame (a distance growing a digit) - the boxes framing it follow.</summary>
@@ -606,6 +616,7 @@ public partial class MainWindow
 			SatellitesElement e => e with { Units = units },
 			ReadingBatteryElement e => e with { Units = units },
 			ScooterDistanceElement e => e with { Units = units },
+			ScooterSpeedElement e => e with { Units = units },
 			PressureElement e => e with { Units = units },
 			HeightElement e => e with { Units = units },
 			HomeDistanceElement e => e with { Units = units },
@@ -659,7 +670,7 @@ public partial class MainWindow
 		RefreshWidgetList();
 
 		// An image widget draws nothing until a file is picked - straight to where it's picked.
-		if (instance is ImageElement) OpenElementSettings(instance);
+		if (instance is ImageElement || _editingElementId is not null) OpenElementSettings(instance);
 	}
 
 	/// <summary>
@@ -692,7 +703,7 @@ public partial class MainWindow
 		if (elements.RemoveAll(el => el.Id == id) == 0) return;
 
 		if (_selectedElementId == id) _selectedElementId = null;
-		if (_editingElementId == id) _editingElementId = null;
+		if (_editingElementId == id) CloseElementSettings();
 
 		ReplaceActiveElements(elements);
 		ShowLayout();
@@ -757,16 +768,19 @@ public partial class MainWindow
 	{
 		if (!IsTypeSupported(element.Type)) return;
 
-		SelectElement(element.Id);
+		// A field saves on losing focus, into the widget being edited - so before that becomes another one.
+		if (_editingElementId is { } editing && editing != element.Id) FocusManager?.Focus(null);
 		_editingElementId = element.Id;
+		SelectElement(element.Id);
 		PopulateElementSettings(element);
 
 		if (GetSettingsPanel(element.Type) is not { } panel) return;
 
+		bool samePanel = WidgetSettingsColumnScroll.IsVisible && ReferenceEquals(WidgetSettingsPanelHost.Content, panel);
 		if (panel.Parent is Panel oldParent) oldParent.Children.Remove(panel);
 		panel.IsVisible = true;
 		WidgetSettingsPanelHost.Content = panel;
-		WidgetSettingsTitleRun.Text = VisibleWidgetNames().FirstOrDefault(w => w.Element.Id == element.Id).Name ?? GetWidgetLabel(element.Type);
+		WidgetSettingsTitle.Text = VisibleWidgetNames().FirstOrDefault(w => w.Element.Id == element.Id).Name ?? GetWidgetLabel(element.Type);
 
 		CutsColumnScroll.IsVisible = false;
 		UpdateCutsButton();
@@ -775,7 +789,7 @@ public partial class MainWindow
 		SourceColumnScroll.IsVisible = false;
 		UpdateWidgetSettingsLock();
 		WidgetSettingsColumnScroll.IsVisible = true;
-		WidgetSettingsColumnScroll.Offset = default;
+		if (!samePanel) WidgetSettingsColumnScroll.Offset = default;
 	}
 
 	/// <summary>A built-in layout can't be edited, so its widget's settings are shown but dimmed, with the way to a copy that can - instead of controls that take a change and silently drop it.</summary>
@@ -893,6 +907,7 @@ public partial class MainWindow
 			case OverlayElementType.DeviceBattery:
 			case OverlayElementType.ScooterBattery:
 			case OverlayElementType.ThermometerBattery:
+			case OverlayElementType.ScooterSpeed:
 			case OverlayElementType.ScooterRange:
 			case OverlayElementType.ScooterTrip:
 			case OverlayElementType.ScooterOdometer:
@@ -915,12 +930,12 @@ public partial class MainWindow
 				SensorLabelBox.Text = x.Label;
 				SensorLabelBox.PlaceholderText = OverlayRenderer.DefaultLabel(x);
 				SensorUnitsPanel.IsVisible = el is TemperatureElementBase or DeviceDistanceElement or HeightElement or HomeDistanceElement or VerticalSpeedElement or SatellitesElement or PressureElement
-					or ScooterDistanceElement or ReadingBatteryElement { ShowTemperature: true };
+					or ScooterDistanceElement or ScooterSpeedElement or ReadingBatteryElement { ShowTemperature: true };
 				SensorMetricRadio.Content = el switch { TemperatureElementBase or ReadingBatteryElement => "°C", PressureElement => "hPa", _ => Strings.Common_Metric };
 				SensorImperialRadio.Content = el switch { TemperatureElementBase or ReadingBatteryElement => "°F", PressureElement => "inHg", _ => Strings.Common_Imperial };
 				UnitSystem units = el switch
 				{
-					TemperatureElementBase t => t.Units, DeviceDistanceElement d => d.Units, HeightElement h => h.Units, HomeDistanceElement a => a.Units, ScooterDistanceElement s => s.Units,
+					TemperatureElementBase t => t.Units, DeviceDistanceElement d => d.Units, HeightElement h => h.Units, HomeDistanceElement a => a.Units, ScooterDistanceElement s => s.Units, ScooterSpeedElement s => s.Units,
 					VerticalSpeedElement v => v.Units, SatellitesElement g => g.Units, ReadingBatteryElement b => b.Units, PressureElement p => p.Units, _ => UnitSystem.Metric
 				};
 				SetUnitsRadio(SensorMetricRadio, SensorImperialRadio, units);
@@ -986,6 +1001,7 @@ public partial class MainWindow
 					LightElement => Strings.Widget_LightDescription,
 					CellSignalElement => Strings.Widget_CellSignalDescription,
 					ScooterBatteryElement => Strings.Widget_ScooterBatteryDescription,
+					ScooterSpeedElement => Strings.Widget_ScooterSpeedDescription,
 					ScooterRangeElement => Strings.Widget_ScooterRangeDescription,
 					ScooterTripElement => Strings.Widget_ScooterTripDescription,
 					ScooterOdometerElement => Strings.Widget_ScooterOdometerDescription,
@@ -1096,6 +1112,10 @@ public partial class MainWindow
 			{
 				var x = (SpeedGaugeElement)el;
 				SetUnitsRadio(SpeedMetricRadio, SpeedImperialRadio, x.Units);
+				SpeedSourceGpsRadio.IsChecked = x.Source == SpeedSource.Gps;
+				SpeedSourceScooterRadio.IsChecked = x.Source == SpeedSource.Scooter;
+				SpeedScooterWhenGpsLostCheck.IsChecked = x.ScooterWhenGpsLost;
+				SpeedScooterWhenGpsLostCheck.IsVisible = x.Source == SpeedSource.Gps;
 				SpeedThemeDefaultRadio.IsChecked = x.Theme == SpeedGaugeTheme.Default;
 				SpeedThemeLegacyRadio.IsChecked = x.Theme == SpeedGaugeTheme.Legacy;
 				SpeedThemeRingRadio.IsChecked = x.Theme == SpeedGaugeTheme.Ring;
@@ -1104,7 +1124,7 @@ public partial class MainWindow
 				SpeedScaleLabelPanel.IsVisible = x.Theme is SpeedGaugeTheme.Default or SpeedGaugeTheme.Modern;
 				SpeedScaleLabelBox.Value = (decimal)x.ScaleLabelSize;
 				SpeedMaxBox.Value = (decimal?)x.MaxSpeed;
-				UpdateSpeedMaxPlaceholder(x.Units);
+				UpdateSpeedMaxPlaceholder(x);
 				SpeedStyle.Populate(x);
 				SpeedPanelFill.Populate(x);
 				SpeedTiming.Populate(x);
@@ -1231,6 +1251,8 @@ public partial class MainWindow
 				var x = (GpsAlertElement)el;
 				GpsAlertMessageCombo.SelectedItem ??= GpsAlertMessageOptions[0];
 				ShowGpsAlertText(x);
+				GpsAlertScooterCheck.IsChecked = x.ShowScooter;
+				GpsAlertThermometerCheck.IsChecked = x.ShowThermometer;
 				GpsAlertSecondsBox.Value = (decimal)x.ShowSeconds;
 				GpsAlertStyle.Populate(x);
 				GpsAlertPanelFill.Populate(x);

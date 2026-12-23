@@ -2,14 +2,15 @@ using System.Globalization;
 using SkiaSharp;
 using Telemavix.Core.Localization;
 using Telemavix.Core.Telemetry;
+using Telemavix.Core.Telemetry.External;
 
 namespace Telemavix.Core.Overlay;
 
 /// <summary>
 ///     The GPS alert (GpsAlertElement): a panel that says what the GPS is doing while there's something to say - searching for
 ///     a first fix, the signal lost or the camera's telemetry stopped (for how long, the position held), back (after how long), the recording paused and
-///     resumed, or a reading the processing corrected (GpsOutliers) - and fades out after the widget's ShowSeconds. Nothing the rest of the time. The notices come from the
-///     whole set of frames once (GpsAlerts), so a frame draws the same whatever was drawn before it.
+///     resumed, or a reading the processing corrected (GpsOutliers) - and fades out after the widget's ShowSeconds. It also says that the scooter or the thermometer
+///     disconnected and connected again (SensorNotices). Nothing the rest of the time. The notices come from the whole set of frames once (GpsAlerts), so a frame draws the same whatever was drawn before it.
 /// </summary>
 public sealed partial class OverlayRenderer
 {
@@ -38,7 +39,9 @@ public sealed partial class OverlayRenderer
 	private static readonly (float X, float Y)[] GpsTargetTicks = [(0f, -1f), (0f, 1f), (-1f, 0f), (1f, 0f)];
 
 	private readonly SKPaint _gpsAlertPaint = new() { IsAntialias = true };
-	private GpsAlerts? _gpsAlerts;
+	// One set per different options, or two alert widgets would throw out each other's and work it out anew in every frame.
+	private readonly Dictionary<(double ShowSeconds, bool Scooter, bool Thermometer), GpsAlerts> _gpsAlerts = [];
+	private const int GpsAlertSetsKept = 8;
 	private GpsAlertLook? _gpsAlertLook;
 
 	internal enum GpsNotice
@@ -51,7 +54,11 @@ public sealed partial class OverlayRenderer
 		Paused,
 		Resumed,
 		TelemetryLost,
-		TelemetryBack
+		TelemetryBack,
+		ScooterLost,
+		ScooterBack,
+		ThermometerLost,
+		ThermometerBack
 	}
 
 	/// <summary>
@@ -61,7 +68,7 @@ public sealed partial class OverlayRenderer
 	internal readonly record struct GpsAlertEvent(GpsNotice Notice, double Start, double End, double Since, double Lasted, GpsCorrection What);
 
 	/// <summary>The notices in time order, and the stretches they make together (a loss and its "back" run on) - what fades in and out.</summary>
-	internal sealed record GpsAlerts(List<GpsAlertEvent> Events, List<(double Start, double End)> Shown, double ShowSeconds);
+	internal sealed record GpsAlerts(List<GpsAlertEvent> Events, List<(double Start, double End)> Shown);
 
 	/// <summary>The lines (by GpsAlertMessage) and the panel for one font and set of texts - worked out when they change, not every frame.</summary>
 	private sealed record GpsAlertLook(string? Family, GpsAlertTexts Texts, SKRect Box, string[] Titles, string[] Details);
@@ -81,6 +88,10 @@ public sealed partial class OverlayRenderer
 			GpsAlertMessage.Resumed => new GpsAlertText(CoreStrings.Overlay_GpsResumed, CoreStrings.Overlay_GpsResumedDetail),
 			GpsAlertMessage.TelemetryLost => new GpsAlertText(CoreStrings.Overlay_TelemetryLost, CoreStrings.Overlay_GpsLostDetail),
 			GpsAlertMessage.TelemetryBack => new GpsAlertText(CoreStrings.Overlay_TelemetryBack, CoreStrings.Overlay_GpsAfterDetail),
+			GpsAlertMessage.ScooterLost => new GpsAlertText(CoreStrings.Overlay_ScooterLost, CoreStrings.Overlay_SensorLostDetail),
+			GpsAlertMessage.ScooterBack => new GpsAlertText(CoreStrings.Overlay_ScooterBack, CoreStrings.Overlay_SensorBackDetail),
+			GpsAlertMessage.ThermometerLost => new GpsAlertText(CoreStrings.Overlay_ThermometerLost, CoreStrings.Overlay_SensorLostDetail),
+			GpsAlertMessage.ThermometerBack => new GpsAlertText(CoreStrings.Overlay_ThermometerBack, CoreStrings.Overlay_SensorBackDetail),
 			_ => new GpsAlertText(CoreStrings.Overlay_GpsCorrected, CoreStrings.Overlay_GpsPositionAndSpeedDetail)
 		};
 	}
@@ -107,17 +118,26 @@ public sealed partial class OverlayRenderer
 	{
 		return detail.Replace(GpsTimeToken, message switch
 		{
-			GpsAlertMessage.Searching or GpsAlertMessage.Lost or GpsAlertMessage.TelemetryLost or GpsAlertMessage.Paused or GpsAlertMessage.Resumed => "000:00",
+			GpsAlertMessage.Searching or GpsAlertMessage.Lost or GpsAlertMessage.TelemetryLost or GpsAlertMessage.Paused or GpsAlertMessage.Resumed
+				or GpsAlertMessage.ScooterLost or GpsAlertMessage.ScooterBack or GpsAlertMessage.ThermometerLost or GpsAlertMessage.ThermometerBack => "000:00",
 			GpsAlertMessage.Found or GpsAlertMessage.Back or GpsAlertMessage.TelemetryBack => "0000.0",
 			_ => ""
 		}, StringComparison.Ordinal);
 	}
 
+	internal GpsAlerts GpsAlertsFor(GpsAlertElement element)
+	{
+		(double Show, bool Scooter, bool Thermometer) options = (Math.Clamp(element.ShowSeconds, GpsShowSecondsMin, GpsShowSecondsMax), element.ShowScooter, element.ShowThermometer);
+		if (_gpsAlerts.TryGetValue(options, out GpsAlerts? known)) return known;
+
+		if (_gpsAlerts.Count >= GpsAlertSetsKept) _gpsAlerts.Clear();
+		return _gpsAlerts[options] = FindGpsAlerts(_allFrames, options.Show, options.Scooter, options.Thermometer);
+	}
+
 	private void DrawGpsAlert(SKCanvas canvas, DerivedFrame frame, GpsAlertElement element)
 	{
 		double t = frame.Raw.SampleTimeSeconds;
-		double show = Math.Clamp(element.ShowSeconds, GpsShowSecondsMin, GpsShowSecondsMax);
-		if (_gpsAlerts is not { } alerts || alerts.ShowSeconds != show) _gpsAlerts = alerts = FindGpsAlerts(_allFrames, show);
+		GpsAlerts alerts = GpsAlertsFor(element);
 		if (ActiveGpsNotice(alerts, t) is not { } notice) return;
 
 		float alpha = 1f;
@@ -174,18 +194,26 @@ public sealed partial class OverlayRenderer
 			outlineWidthScale: element.OutlineWidth);
 	}
 
-	/// <summary>The notice up at `t`: a loss or a pause while it lasts, otherwise the newest - a correction right after the signal came back is the news.</summary>
-	private static GpsAlertEvent? ActiveGpsNotice(GpsAlerts alerts, double t)
+	/// <summary>
+	///     The notice up at `t`: a loss or a pause while it lasts, otherwise the newest - a correction right after the signal came back is the news.
+	///     A scooter or a thermometer has its moment over a loss still going on, which is back on the panel right after.
+	/// </summary>
+	internal static GpsAlertEvent? ActiveGpsNotice(GpsAlerts alerts, double t)
 	{
-		GpsAlertEvent? best = null;
+		GpsAlertEvent? best = null, lasting = null;
 		foreach (GpsAlertEvent alert in alerts.Events)
 		{
 			if (t < alert.Start || t >= alert.End) continue;
-			if (alert.Notice is GpsNotice.Searching or GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.Paused) return alert;
-			if (best is not { } current || alert.Start >= current.Start) best = alert;
+			if (alert.Notice is GpsNotice.Searching or GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.Paused) lasting ??= alert;
+			else if (best is not { } current || alert.Start >= current.Start) best = alert;
 		}
 
-		return best;
+		return best is { } happened && IsSensorNotice(happened.Notice) ? best : lasting ?? best;
+	}
+
+	private static bool IsSensorNotice(GpsNotice notice)
+	{
+		return notice is GpsNotice.ScooterLost or GpsNotice.ScooterBack or GpsNotice.ThermometerLost or GpsNotice.ThermometerBack;
 	}
 
 	private static GpsAlertMessage MessageOf(GpsAlertEvent notice)
@@ -200,6 +228,10 @@ public sealed partial class OverlayRenderer
 			GpsNotice.Resumed => GpsAlertMessage.Resumed,
 			GpsNotice.TelemetryLost => GpsAlertMessage.TelemetryLost,
 			GpsNotice.TelemetryBack => GpsAlertMessage.TelemetryBack,
+			GpsNotice.ScooterLost => GpsAlertMessage.ScooterLost,
+			GpsNotice.ScooterBack => GpsAlertMessage.ScooterBack,
+			GpsNotice.ThermometerLost => GpsAlertMessage.ThermometerLost,
+			GpsNotice.ThermometerBack => GpsAlertMessage.ThermometerBack,
 			_ => notice.What switch
 			{
 				GpsCorrection.Position => GpsAlertMessage.PositionCorrected,
@@ -214,8 +246,8 @@ public sealed partial class OverlayRenderer
 		return notice switch
 		{
 			GpsNotice.Searching => GpsSearchingColor,
-			GpsNotice.Lost or GpsNotice.TelemetryLost => GpsLostColor,
-			GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack or GpsNotice.Resumed => GpsBackColor,
+			GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.ScooterLost or GpsNotice.ThermometerLost => GpsLostColor,
+			GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack or GpsNotice.Resumed or GpsNotice.ScooterBack or GpsNotice.ThermometerBack => GpsBackColor,
 			GpsNotice.Paused => GpsPausedColor,
 			_ => GpsCorrectedColor
 		};
@@ -226,9 +258,9 @@ public sealed partial class OverlayRenderer
 	{
 		switch (notice.Notice)
 		{
-			case GpsNotice.Searching or GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.Paused:
+			case GpsNotice.Searching or GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.Paused or GpsNotice.ScooterLost or GpsNotice.ThermometerLost:
 				return Clock(recordingSeconds - notice.Since);
-			case GpsNotice.Resumed:
+			case GpsNotice.Resumed or GpsNotice.ScooterBack or GpsNotice.ThermometerBack:
 				return Clock(notice.Lasted);
 			case GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack:
 				return notice.Lasted.ToString("0.0", CultureInfo.InvariantCulture);
@@ -239,7 +271,8 @@ public sealed partial class OverlayRenderer
 
 	private static string Clock(double seconds)
 	{
-		var span = TimeSpan.FromSeconds(Math.Max(0, Math.Floor(seconds)));
+		// Whole seconds between two frames come out as 8.9999, which would read as 8.
+		var span = TimeSpan.FromSeconds(Math.Max(0, Math.Floor(seconds + 0.001)));
 		return $"{(int)span.TotalMinutes}:{span.Seconds:00}";
 	}
 
@@ -265,12 +298,12 @@ public sealed partial class OverlayRenderer
 				_gpsAlertPaint.Style = SKPaintStyle.Fill;
 				canvas.DrawCircle(dot, 4 * unit, _gpsAlertPaint);
 				break;
-			case GpsNotice.Lost or GpsNotice.TelemetryLost:
+			case GpsNotice.Lost or GpsNotice.TelemetryLost or GpsNotice.ScooterLost or GpsNotice.ThermometerLost:
 				_gpsAlertPaint.Style = SKPaintStyle.Fill;
 				canvas.DrawRoundRect(SKRect.Create(center.X - 3.5f * unit, center.Y - 17 * unit, 7 * unit, 22 * unit), 3.5f * unit, 3.5f * unit, _gpsAlertPaint);
 				canvas.DrawCircle(center.X, center.Y + 13 * unit, 4.2f * unit, _gpsAlertPaint);
 				break;
-			case GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack:
+			case GpsNotice.Found or GpsNotice.Back or GpsNotice.TelemetryBack or GpsNotice.ScooterBack or GpsNotice.ThermometerBack:
 				_gpsAlertPaint.Style = SKPaintStyle.Stroke;
 				_gpsAlertPaint.StrokeWidth = 6 * unit;
 				canvas.DrawLine(center.X - 12 * unit, center.Y + 1 * unit, center.X - 3 * unit, center.Y + 10 * unit, _gpsAlertPaint);
@@ -310,11 +343,12 @@ public sealed partial class OverlayRenderer
 	///     Every notice over the frames: each stretch without a fix of at least GpsNoticeMinSeconds (searching before a file's
 	///     first one - the recording's start or after a stop - lost otherwise; a paused timer is no loss) and its end ("back"), each pause just as long
 	///     and its end ("resumed"), and each run of corrected readings - those closer together than a notice stays up are one
-	///     notice. A loss and corrections never run across a gap between files.
+	///     notice. A loss and corrections never run across a gap between files. Frames without a single fix have nothing to say about the GPS.
 	/// </summary>
-	internal static GpsAlerts FindGpsAlerts(IReadOnlyList<DerivedFrame> frames, double showSeconds = GpsShowSecondsDefault)
+	internal static GpsAlerts FindGpsAlerts(IReadOnlyList<DerivedFrame> frames, double showSeconds = GpsShowSecondsDefault, bool scooter = true, bool thermometer = true)
 	{
-		List<GpsAlertEvent> events = [];
+		List<GpsAlertEvent> events = SensorNotices(frames, showSeconds, scooter, thermometer);
+		bool anyFix = frames.Any(f => f.Raw.HasGpsFix);
 		int lossStart = -1, pauseStart = -1, correctedStart = -1, lastCorrected = -1;
 		bool hadFix = false;
 		GpsCorrection what = GpsCorrection.None;
@@ -384,7 +418,7 @@ public sealed partial class OverlayRenderer
 				lastCorrected = -1;
 			}
 
-			if (!raw.HasGpsFix && !raw.TimerPaused && lossStart < 0) lossStart = i;
+			if (anyFix && !raw.HasGpsFix && !raw.TimerPaused && lossStart < 0) lossStart = i;
 			if (raw is { HasGpsFix: false, TimerPaused: true } && pauseStart < 0) pauseStart = i;
 			if (raw.HasGpsFix) hadFix = true;
 			if (raw.GpsCorrected != GpsCorrection.None)
@@ -402,6 +436,77 @@ public sealed partial class OverlayRenderer
 			else shown.Add((alert.Start, alert.End));
 		}
 
-		return new GpsAlerts(events, shown, showSeconds);
+		return new GpsAlerts(events, shown);
+	}
+
+	/// <summary>
+	///     The scooter or the thermometer that had been giving readings and stopped for at least GpsNoticeMinSeconds, and its return. The loss is up for `showSeconds`
+	///     only: a device left behind would otherwise keep the panel up for the rest of the ride. Two devices at once take turns.
+	/// </summary>
+	private static List<GpsAlertEvent> SensorNotices(IReadOnlyList<DerivedFrame> frames, double showSeconds, bool scooter, bool thermometer)
+	{
+		List<GpsAlertEvent> found = [];
+		if (scooter) FindSensorNotices(found, frames, showSeconds, p => p.Vehicle is not null, GpsNotice.ScooterLost, GpsNotice.ScooterBack);
+		if (thermometer) FindSensorNotices(found, frames, showSeconds, p => p.Ambient is not null, GpsNotice.ThermometerLost, GpsNotice.ThermometerBack);
+
+		List<GpsAlertEvent> queued = [];
+		foreach (GpsAlertEvent notice in found.OrderBy(n => n.Start))
+		{
+			double start = notice.Start;
+			if (queued.Count > 0 && queued[^1] is var last && last.End > start)
+			{
+				if (IsScooterNotice(last.Notice) != IsScooterNotice(notice.Notice))
+				{
+					start = last.End;
+				}
+				else if (last.Start < start)
+				{
+					queued[^1] = last with { End = start };
+				}
+				else
+				{
+					start = last.Start;
+					queued.RemoveAt(queued.Count - 1);
+				}
+			}
+
+			queued.Add(notice with { Start = start, End = start + showSeconds });
+		}
+
+		return queued;
+	}
+
+	private static bool IsScooterNotice(GpsNotice notice) => notice is GpsNotice.ScooterLost or GpsNotice.ScooterBack;
+
+	private static void FindSensorNotices(List<GpsAlertEvent> notices, IReadOnlyList<DerivedFrame> frames, double showSeconds, Func<PhoneReading, bool> connected, GpsNotice lost, GpsNotice back)
+	{
+		bool had = false;
+		int lossStart = -1;
+		for (int i = 0; i <= frames.Count; i++)
+		{
+			TelemetryFrame? raw = i < frames.Count ? frames[i].Raw : null;
+			// With nothing from the phone at all (a pause, a gap) there's no telling the device's link was lost.
+			PhoneReading? phone = raw is { TimerPaused: false } ? raw.Phone : null;
+			bool newFile = raw is { StartsAfterGap: true, GapWithinRecording: false }, here = phone is not null && connected(phone);
+
+			if (lossStart >= 0 && (phone is null || here || newFile))
+			{
+				TelemetryFrame first = frames[lossStart].Raw, until = raw ?? frames[^1].Raw;
+				double lasted = until.RecordingTimeSeconds - first.RecordingTimeSeconds;
+				if (lasted >= GpsNoticeMinSeconds)
+				{
+					notices.Add(new GpsAlertEvent(lost, first.SampleTimeSeconds, first.SampleTimeSeconds + showSeconds, first.RecordingTimeSeconds, 0, GpsCorrection.None));
+					if (here && !newFile)
+						notices.Add(new GpsAlertEvent(back, until.SampleTimeSeconds, until.SampleTimeSeconds + showSeconds, 0, lasted, GpsCorrection.None));
+				}
+
+				lossStart = -1;
+				had = false;
+			}
+
+			if (newFile) had = false;
+			if (here) had = true;
+			else if (phone is not null && had && lossStart < 0) lossStart = i;
+		}
 	}
 }

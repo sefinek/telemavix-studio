@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Telemavix.Tracks;
 
 /// <summary>A 3-axis reading in the sensor's own axes (the phone's), not rotated to the world.</summary>
@@ -33,8 +35,8 @@ public sealed record PhoneTelemetry(
 	AmbientTelemetry? Ambient = null);
 
 /// <summary>
-///     What the vehicle the phone rides on reports about itself (a Segway scooter): charge in percent, pack voltage and current (negative while charging),
-///     <see cref="SpeedRaw" /> as the vehicle gives it (its unit is not known for sure), the vehicle's temperature in °C, its ride mode by number, and the voltages
+///     What the vehicle the phone rides on reports about itself (a Segway scooter): charge in percent, pack voltage and current (the battery's view: negative while it is drained, positive while it is charged or takes energy back),
+///     <see cref="SpeedRaw" /> as the vehicle gives it (tenths of km/h, see <see cref="SpeedKmh" />), the vehicle's temperature in °C, its ride mode by number, and the voltages
 ///     of the battery's cell groups, and the distances the vehicle keeps: what it says it can still go, the trip and the odometer, in kilometers.
 /// </summary>
 public sealed record VehicleTelemetry(
@@ -47,7 +49,12 @@ public sealed record VehicleTelemetry(
 	double[]? GroupVoltages = null,
 	double? RangeKilometers = null,
 	double? TripKilometers = null,
-	double? OdometerKilometers = null);
+	double? OdometerKilometers = null)
+{
+	/// <summary>The speed on the vehicle's own display, which reads above the GPS one (about 11% on a ZT3 Pro E).</summary>
+	[JsonIgnore]
+	public double? SpeedKmh => SpeedRaw / 10;
+}
 
 /// <summary>What an outdoor thermometer beside the phone reports (Xiaomi LYWSD03MMC): the air temperature in °C, the relative humidity and the sensor's own battery charge, both in percent.</summary>
 public sealed record AmbientTelemetry(

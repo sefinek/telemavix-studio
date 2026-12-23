@@ -8,7 +8,7 @@ namespace Telemavix.Core.Telemetry;
 public static class FrameInterpolation
 {
 	/// <summary>The longest stretch between two frames that is still carried across; a longer one is a gap in the data.</summary>
-	private const double MaxSpanSeconds = 0.5;
+	internal const double MaxSpanSeconds = 0.5;
 
 	public static DerivedFrame At(IReadOnlyList<DerivedFrame> frames, double seconds)
 	{
@@ -56,13 +56,19 @@ public static class FrameInterpolation
 					Curve(earlier?.Raw.DroneAttitude?.RollDegrees, a0.RollDegrees, a1.RollDegrees, later?.Raw.DroneAttitude?.RollDegrees, fraction),
 					AngleMath.NormalizeDegrees(a0.YawDegrees + Curve(Unwrapped(earlier?.Raw.DroneAttitude?.YawDegrees, a0.YawDegrees), 0,
 						Unwrapped(a1.YawDegrees, a0.YawDegrees) ?? 0, Unwrapped(later?.Raw.DroneAttitude?.YawDegrees, a0.YawDegrees), fraction)))
-				: nearest.Raw.DroneAttitude
+				: nearest.Raw.DroneAttitude,
+			Phone = nearest.Raw.Phone is { Vehicle: { } vehicle } phone
+				? phone with { Vehicle = vehicle with { SpeedRaw = Lerp(before.Raw.Phone?.Vehicle?.SpeedRaw, after.Raw.Phone?.Vehicle?.SpeedRaw, fraction) } }
+				: nearest.Raw.Phone
 		};
 
 		return nearest with
 		{
 			Raw = raw,
-			SpeedKmh = Math.Max(0, Curve(earlier?.SpeedKmh, before.SpeedKmh, after.SpeedKmh, later?.SpeedKmh, fraction)),
+			// Without a fix the position is held and the speed falls to 0, which must not pull down the last speed before the loss.
+			SpeedKmh = HasSpeed(before) == HasSpeed(after)
+				? Math.Max(0, Curve(SpeedLike(before, earlier), before.SpeedKmh, after.SpeedKmh, SpeedLike(after, later), fraction))
+				: nearest.SpeedKmh,
 			HeadingDegrees = AngleMath.LerpDegrees(before.HeadingDegrees, after.HeadingDegrees, fraction),
 			GradientPercent = Lerp(before.GradientPercent, after.GradientPercent, fraction),
 			CumulativeDistanceMeters = Lerp(before.CumulativeDistanceMeters, after.CumulativeDistanceMeters, fraction),
@@ -84,6 +90,18 @@ public static class FrameInterpolation
 	{
 		double span = to.Raw.SampleTimeSeconds - from.Raw.SampleTimeSeconds;
 		return span > 0 && span <= MaxSpanSeconds && !to.Raw.StartsAfterGap && !to.StartsAfterCut;
+	}
+
+	/// <summary>False while the GPS is lost. A paused track has no fix either, but its 0 is a stop.</summary>
+	internal static bool HasSpeed(DerivedFrame frame)
+	{
+		return frame.Raw.HasGpsFix || frame.Raw.GpsSpeedMs is not null || frame.Raw.TimerPaused;
+	}
+
+	/// <summary>The neighbor's speed for the curve, null when only one of the two frames has a speed of its own.</summary>
+	private static double? SpeedLike(DerivedFrame frame, DerivedFrame? neighbor)
+	{
+		return neighbor is not null && HasSpeed(neighbor) == HasSpeed(frame) ? neighbor.SpeedKmh : null;
 	}
 
 	private static double Stick(double? earlier, double before, double after, double? later, double fraction)

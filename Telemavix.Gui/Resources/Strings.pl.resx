@@ -1629,6 +1629,18 @@ W każdej kategorii znajdziesz do trzech momentów ze skrajnymi wartościami. Mo
   <data name="Main_SpeedGauge" xml:space="preserve">
     <value>Prędkościomierz</value>
   </data>
+  <data name="Main_SpeedScooterWhenGpsLost" xml:space="preserve">
+    <value>Gdy utracono sygnał GPS, pokazuj prędkość z hulajnogi</value>
+  </data>
+  <data name="Main_SpeedSourceGps" xml:space="preserve">
+    <value>GPS</value>
+  </data>
+  <data name="Main_SpeedSourceHint" xml:space="preserve">
+    <value>Jeśli nagranie nie ma prędkości z wybranego źródła, prędkościomierz pokazuje prędkość z drugiego źródła.</value>
+  </data>
+  <data name="Main_SpeedSourceScooter" xml:space="preserve">
+    <value>Hulajnoga</value>
+  </data>
   <data name="Main_Statistic" xml:space="preserve">
     <value>Statystyka</value>
   </data>
@@ -1753,9 +1765,6 @@ Jeśli anulujesz, aplikacja zapyta o to ponownie przy następnym uruchomieniu.</
   </data>
   <data name="Main_WidgetSettings" xml:space="preserve">
     <value>Ustawienia widżetu</value>
-  </data>
-  <data name="Main_WidgetSettingsHeader" xml:space="preserve">
-    <value>USTAWIE. WIDŻETU -</value>
   </data>
   <data name="Main_Zoom219" xml:space="preserve">
     <value>Zoom (2-19)</value>
@@ -4271,10 +4280,10 @@ Do zapisu trasy i danych z czujników użyj dedykowanej aplikacji Telemavix GPS 
     <value>Alert</value>
   </data>
   <data name="GpsAlert_Hint" xml:space="preserve">
-    <value>Informuje o wyszukiwaniu, utracie i odzyskaniu sygnału GPS, problemach z telemetrią, wstrzymaniu i wznowieniu zapisu trasy oraz korektach pozycji lub prędkości. Aby zobaczyć alert w podglądzie, przejdź do zdarzenia oznaczonego na osi czasu na żółto, pomarańczowo lub szaro (pauza).</value>
+    <value>Informuje o wyszukiwaniu, utracie i odzyskaniu sygnału GPS, problemach z telemetrią, wstrzymaniu i wznowieniu zapisu trasy, korektach pozycji lub prędkości oraz utracie i odzyskaniu połączenia z hulajnogą lub termometrem. Aby zobaczyć alert w podglądzie, przejdź do zdarzenia oznaczonego na osi czasu na żółto, pomarańczowo lub szaro (pauza). Zdarzenia hulajnogi i termometru nie są tam oznaczone.</value>
   </data>
   <data name="GpsAlert_TimingHint" xml:space="preserve">
-    <value>Alert sygnalizuje utratę sygnału GPS, przerwę w telemetrii lub pauzę w zapisie trasy, jeśli zdarzenie trwa co najmniej 3 sekundy. Komunikat jest widoczny przez cały czas trwania zdarzenia. Pozostałe komunikaty są wyświetlane przez czas ustawiony powyżej.</value>
+    <value>Alert sygnalizuje utratę sygnału GPS, przerwę w telemetrii lub pauzę w zapisie trasy, jeśli zdarzenie trwa co najmniej 3 sekundy. Komunikat jest widoczny przez cały czas trwania zdarzenia. Pozostałe komunikaty są wyświetlane przez czas ustawiony powyżej. Dotyczy to też utraty hulajnogi lub termometru, która również musi trwać co najmniej 3 sekundy.</value>
   </data>
   <data name="GpsAlert_Duration" xml:space="preserve">
     <value>Czas wyświetlania komunikatu (s)</value>
@@ -4314,6 +4323,24 @@ Do zapisu trasy i danych z czujników użyj dedykowanej aplikacji Telemavix GPS 
   </data>
   <data name="GpsAlert_MessageTelemetryBack" xml:space="preserve">
     <value>Powrót telemetrii</value>
+  </data>
+  <data name="GpsAlert_MessageScooterLost" xml:space="preserve">
+    <value>Utrata hulajnogi</value>
+  </data>
+  <data name="GpsAlert_MessageScooterBack" xml:space="preserve">
+    <value>Powrót hulajnogi</value>
+  </data>
+  <data name="GpsAlert_MessageThermometerLost" xml:space="preserve">
+    <value>Utrata termometru</value>
+  </data>
+  <data name="GpsAlert_MessageThermometerBack" xml:space="preserve">
+    <value>Powrót termometru</value>
+  </data>
+  <data name="GpsAlert_ShowScooter" xml:space="preserve">
+    <value>Informuj o utracie i powrocie hulajnogi</value>
+  </data>
+  <data name="GpsAlert_ShowThermometer" xml:space="preserve">
+    <value>Informuj o utracie i powrocie termometru</value>
   </data>
   <data name="GpsAlert_MessagePositionCorrected" xml:space="preserve">
     <value>Poprawiona pozycja</value>
@@ -4690,6 +4717,12 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
   </data>
   <data name="Widget_ScooterBatteryDescription" xml:space="preserve">
     <value>Pokazuje poziom naładowania hulajnogi. Możesz włączyć ikonę baterii, na której podczas ładowania pojawi się błyskawica, oraz dodać temperaturę hulajnogi pod poziomem naładowania. Dane pochodzą z aplikacji Telemavix GPS, która odczytuje je z podłączonej hulajnogi.</value>
+  </data>
+  <data name="Widget_ScooterSpeed" xml:space="preserve">
+    <value>Prędkość hulajnogi</value>
+  </data>
+  <data name="Widget_ScooterSpeedDescription" xml:space="preserve">
+    <value>Prędkość mierzona przez hulajnogę, w kilometrach lub milach na godzinę. Zwykle jest nieco wyższa niż prędkość z GPS. Dane pochodzą z aplikacji Telemavix GPS, która odczytuje je z podłączonej hulajnogi.</value>
   </data>
   <data name="Widget_ScooterRange" xml:space="preserve">
     <value>Zasięg hulajnogi</value>
@@ -5959,7 +5992,7 @@ Punkty GPS: {2} · przerwy w pomiarze czasu: {3}</value>
     <value>Termometr (temperatura, wilgotność, bateria)</value>
   </data>
   <data name="TrackFile_Sensor_Vehicle" xml:space="preserve">
-    <value>Hulajnoga (bateria, napięcie, prąd, zasięg, dystans przejazdu, przebieg)</value>
+    <value>Hulajnoga (prędkość, bateria, napięcie, prąd, zasięg, dystans przejazdu, przebieg)</value>
   </data>
   <data name="TrackOnly_NoRoute" xml:space="preserve">
     <value>W pliku brakuje pozycji GPS potrzebnych do wyświetlenia trasy. Możesz dołączyć plik do nagrania, aby wykorzystać zapisane w nim odczyty.</value>

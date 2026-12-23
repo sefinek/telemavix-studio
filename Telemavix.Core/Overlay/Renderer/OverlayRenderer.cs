@@ -316,10 +316,11 @@ public sealed partial class OverlayRenderer : IDisposable
 	{
 		_allFrames = allFrames;
 		_observedMaxSpeedKmh = observedMaxSpeedKmh;
+		ObserveScooterSpeed();
 		_tripStats = tripStats;
 		_firstReachingSeconds.Clear();
 		_arrivalSeconds.Clear();
-		_gpsAlerts = null;
+		_gpsAlerts.Clear();
 		_flightAlerts = null;
 		TrailSpeedPercentileKmh = trailSpeedPercentileKmh;
 		_trailSpeedScaleKmh = Math.Max(trailSpeedPercentileKmh, 5);
@@ -350,12 +351,13 @@ public sealed partial class OverlayRenderer : IDisposable
 		_allFrames = allFrames;
 		_startAltitude = startAltitude;
 		_observedMaxSpeedKmh = observedMaxSpeedKmh;
+		ObserveScooterSpeed();
 		_totalDistanceMeters = allFrames.Count > 0 ? allFrames[^1].CumulativeDistanceMeters : 0;
 		_totalDurationSeconds = allFrames.Count > 0 ? allFrames[^1].Raw.SampleTimeSeconds - allFrames[0].Raw.SampleTimeSeconds : 0;
 		_tripStats = TripStats.Compute(allFrames);
 		_firstReachingSeconds.Clear();
 		_arrivalSeconds.Clear();
-		_gpsAlerts = null;
+		_gpsAlerts.Clear();
 		_flightAlerts = null;
 		TrailSpeedPercentileKmh = ComputeTrailSpeedPercentile(allFrames);
 		_trailSpeedScaleKmh = Math.Max(TrailSpeedPercentileKmh, 5);
@@ -826,7 +828,7 @@ public sealed partial class OverlayRenderer : IDisposable
 				DrawDistance(canvas, frame, distance);
 				break;
 			case TemperatureElementBase or DeviceDistanceElement or ReadingBatteryElement or WindProcessingElement or ImageLumaElement or HeightElement or HomeDistanceElement
-				or VerticalSpeedElement or SatellitesElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or HumidityElement:
+				or VerticalSpeedElement or SatellitesElement or HeartRateElement or CadenceElement or PressureElement or LightElement or CellSignalElement or ScooterDistanceElement or ScooterSpeedElement or HumidityElement:
 				DrawSensorStat(canvas, frame, (LabeledStatElement)element);
 				break;
 			case DroneBatteryElement droneBattery:
@@ -869,7 +871,7 @@ public sealed partial class OverlayRenderer : IDisposable
 				DrawMapWidget(canvas, frame, map);
 				break;
 			case SpeedGaugeElement speed:
-				DrawSpeedGauge(canvas, speed, frame.SpeedKmh);
+				DrawSpeedGauge(canvas, speed, GaugeSpeedKmh(frame, speed));
 				break;
 			case CameraInfoElement cameraInfo:
 				DrawCameraInfo(canvas, frame, cameraInfo);

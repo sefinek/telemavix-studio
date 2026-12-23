@@ -203,8 +203,8 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 	///     Telemavix GPS with the scooter and the outdoor thermometer the phone is paired with, laid out by what the readings are about instead of who measured them. The left side keeps
 	///     the track's stats and the map; the right edge is one column from the top down to the speed gauge: the phone's status (GPS, mobile signal, battery) as a row, the weather (the air's
 	///     temperature and humidity, the pressure) under it, and the scooter's battery, with its temperature, just above the gauge it goes with. The phone battery's temperature is left out - the
-	///     air's is shown instead - and so are the light, the thermometer's battery, the scooter's range, trip and odometer (the track's own distance says the trip, the others are no live
-	///     reading of the ride), which are off like in the default layout. A widget the ride has no reading for is turned off at render time (OverlayDataRequirements).
+	///     air's is shown instead - and so are the light, the thermometer's battery, the scooter's speed, range, trip and odometer (the gauge and the track's own distance say the speed and the trip, the others are
+	///     no live reading of the ride), which are off like in the default layout. A widget the ride has no reading for is turned off at render time (OverlayDataRequirements).
 	/// </summary>
 	public static OverlayPreset CreateTelemavixGpsExtended(string id, string name)
 	{
@@ -239,7 +239,7 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 					SatellitesElement or CellSignalElement or DeviceBatteryElement => phone[e.Type] with { Id = e.Id },
 					AmbientTemperatureElement or HumidityElement or PressureElement => weather[e.Type] with { Id = e.Id },
 					ScooterBatteryElement => scooter[e.Type] with { Id = e.Id },
-					LightElement or ThermometerBatteryElement or ScooterRangeElement or ScooterTripElement or ScooterOdometerElement => original.Elements.Single(o => o.Id == e.Id),
+					LightElement or ThermometerBatteryElement or ScooterSpeedElement or ScooterRangeElement or ScooterTripElement or ScooterOdometerElement => original.Elements.Single(o => o.Id == e.Id),
 					_ => e
 				})
 			]
@@ -480,6 +480,7 @@ public sealed record OverlayPreset(string Id, string Name, List<OverlayElement> 
 			new HumidityElement { X = 1700, Y = 500, Visible = false },
 			new ThermometerBatteryElement { X = 1650, Y = 800, Visible = false },
 			new ScooterBatteryElement { X = 700, Y = 1400, Visible = false },
+			new ScooterSpeedElement { X = 700, Y = 1250, Visible = false },
 			new ScooterRangeElement { X = 700, Y = 1100, Visible = false },
 			new ScooterTripElement { X = 700, Y = 500, Visible = false },
 			new ScooterOdometerElement { X = 700, Y = 950, Visible = false }

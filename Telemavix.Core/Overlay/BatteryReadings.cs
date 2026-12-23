@@ -26,12 +26,12 @@ internal static class BatteryReadings
 		};
 	}
 
-	/// <summary>The phone says it charges; a scooter's current runs backward while it does (negative while charging); a thermometer has no such thing.</summary>
+	/// <summary>The phone says it charges; a scooter's current is positive while it does, also when braking gives energy back; a thermometer has no such thing.</summary>
 	public static bool IsCharging(ReadingBatteryElement element, TelemetryFrame frame)
 	{
 		return element switch
 		{
-			ScooterBatteryElement => frame.Phone?.Vehicle?.Current is < 0,
+			ScooterBatteryElement => frame.Phone?.Vehicle?.Current is > 0,
 			ThermometerBatteryElement => false,
 			_ => frame.Phone?.IsCharging == true
 		};

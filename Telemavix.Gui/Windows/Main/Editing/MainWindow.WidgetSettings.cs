@@ -296,6 +296,13 @@ public partial class MainWindow
 		UpdateElement(id, el => el is GpsAlertElement a ? a with { ShowSeconds = (double)seconds } : el);
 	}
 
+	private void OnGpsAlertSensorsChanged(object? sender, RoutedEventArgs e)
+	{
+		if (_editingElementId is not { } id) return;
+
+		UpdateElement(id, el => el is GpsAlertElement a ? a with { ShowScooter = GpsAlertScooterCheck.IsChecked == true, ShowThermometer = GpsAlertThermometerCheck.IsChecked == true } : el);
+	}
+
 	private void OnGpsAlertTextChanged(object? sender, RoutedEventArgs e)
 	{
 		if (_suppressOverlayEvents || _editingElementId is not { } id || GpsAlertMessageCombo.SelectedItem is not GpsAlertMessageOption option) return;
@@ -459,13 +466,33 @@ public partial class MainWindow
 		_suppressOverlayEvents = true;
 		SpeedMaxBox.Value = (decimal?)(EditedElement as SpeedGaugeElement)?.MaxSpeed;
 		_suppressOverlayEvents = wasSuppressed;
-		UpdateSpeedMaxPlaceholder(units);
+		UpdateSpeedMaxPlaceholder(EditedElement as SpeedGaugeElement);
+	}
+
+	private void OnSpeedSourceChanged(object? sender, RoutedEventArgs e)
+	{
+		if (_editingElementId is not { } id) return;
+		SpeedSource source = SpeedSourceScooterRadio.IsChecked == true ? SpeedSource.Scooter : SpeedSource.Gps;
+		SpeedScooterWhenGpsLostCheck.IsVisible = source == SpeedSource.Gps;
+		UpdateElement(id, el => el is SpeedGaugeElement s ? s with { Source = source } : el);
+		UpdateSpeedMaxPlaceholder(EditedElement as SpeedGaugeElement);
+	}
+
+	private void OnSpeedScooterWhenGpsLostChanged(object? sender, RoutedEventArgs e)
+	{
+		if (_editingElementId is not { } id) return;
+		UpdateElement(id, el => el is SpeedGaugeElement s ? s with { ScooterWhenGpsLost = SpeedScooterWhenGpsLostCheck.IsChecked == true } : el);
+		UpdateSpeedMaxPlaceholder(EditedElement as SpeedGaugeElement);
 	}
 
 	/// <summary>An empty scale box says what Auto comes to for the open recording, in the gauge's units.</summary>
-	private void UpdateSpeedMaxPlaceholder(UnitSystem units)
+	private void UpdateSpeedMaxPlaceholder(SpeedGaugeElement? gauge)
 	{
-		SpeedMaxBox.PlaceholderText = _previewPlayer.AutoGaugeMaxSpeed(units) is { } auto ? $"{Strings.Main_Auto} ({auto:0})" : Strings.Main_Auto;
+		if (gauge is null) return;
+
+		SpeedMaxBox.PlaceholderText = _previewPlayer.AutoGaugeMaxSpeed(gauge.Units, gauge.Source, gauge.ScooterWhenGpsLost) is { } auto
+			? $"{Strings.Main_Auto} ({auto:0})"
+			: Strings.Main_Auto;
 	}
 
 	private void OnSpeedThemeChanged(object? sender, RoutedEventArgs e)

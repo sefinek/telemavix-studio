@@ -46,13 +46,14 @@ public static class AppUpdates
 		                                                                        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
 	                                                                        ?? typeof(AppUpdates).Assembly.GetName().Version?.ToString() ?? "0.0.0");
 	public static string CurrentVersionLabel { get; } = CurrentVersion.ToNormalizedString();
+	public static string UserAgent { get; } = $"TelemavixStudio/{CurrentVersionLabel} (+https://sefinek.net/projects/telemavix)";
 
 	private static readonly HttpClient Http = CreateHttpClient();
 
 	private static HttpClient CreateHttpClient()
 	{
 		var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-		client.DefaultRequestHeaders.UserAgent.ParseAdd($"TelemavixStudio/{CurrentVersionLabel} (+{RepositoryUrl})");
+		client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
 		client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 		return client;
 	}

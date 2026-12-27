@@ -1,6 +1,4 @@
-﻿
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 
@@ -10,5 +8,4 @@
 		<AssemblyTitle>Telemavix Studio Build</AssemblyTitle>
 		<Description>Builds the Telemavix Studio release packages for every supported OS and architecture.</Description>
 	</PropertyGroup>
-
 </Project>

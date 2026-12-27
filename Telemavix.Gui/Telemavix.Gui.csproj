@@ -1,57 +1,58 @@
 <Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<AssemblyName>Telemavix</AssemblyName>
+		<RootNamespace>Telemavix.Gui</RootNamespace>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<ApplicationIcon>Assets\Telemavix.ico</ApplicationIcon>
+		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
-    <AssemblyName>Telemavix</AssemblyName>
-    <RootNamespace>Telemavix.Gui</RootNamespace>
-    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\Telemavix.ico</ApplicationIcon>
-    <PublishReadyToRun>true</PublishReadyToRun>
+		<AssemblyTitle>Telemavix Studio</AssemblyTitle>
+		<Description>Telemetry HUD overlay renderer for DJI Osmo Action, GoPro and Insta360 footage.</Description>
 
-    <AssemblyTitle>Telemavix Studio</AssemblyTitle>
-    <Description>Telemetry HUD overlay renderer for DJI Osmo Action, GoPro and Insta360 footage.</Description>
-  </PropertyGroup>
+		<PublishReadyToRun>true</PublishReadyToRun>
+	</PropertyGroup>
 
-  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
-    <Compile Remove="Windows\DeveloperWindow.axaml.cs;Windows\Main\MainWindow.Developer.cs" />
-    <AvaloniaXaml Remove="Windows\DeveloperWindow.axaml" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+		<PackageReference Include="Avalonia.Desktop" />
+		<PackageReference Include="Avalonia.Fonts.Inter" />
+		<PackageReference Include="Avalonia.Themes.Fluent2" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Avalonia" />
-    <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="Avalonia.Themes.Fluent2" />
-    <PackageReference Include="Avalonia.Fonts.Inter" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Telemavix.Cameras.Dji\Telemavix.Cameras.Dji.csproj" />
+		<ProjectReference Include="..\Telemavix.Cameras.GoPro\Telemavix.Cameras.GoPro.csproj" />
+		<ProjectReference Include="..\Telemavix.Cameras.Insta360\Telemavix.Cameras.Insta360.csproj" />
+		<ProjectReference Include="..\Telemavix.Core\Telemavix.Core.csproj" />
+		<ProjectReference Include="..\Telemavix.Drones.Dji\Telemavix.Drones.Dji.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Telemavix.Core\Telemavix.Core.csproj" />
-    <ProjectReference Include="..\Telemavix.Cameras.Dji\Telemavix.Cameras.Dji.csproj" />
-    <ProjectReference Include="..\Telemavix.Cameras.GoPro\Telemavix.Cameras.GoPro.csproj" />
-    <ProjectReference Include="..\Telemavix.Drones.Dji\Telemavix.Drones.Dji.csproj" />
-    <ProjectReference Include="..\Telemavix.Cameras.Insta360\Telemavix.Cameras.Insta360.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<None Update="Assets\**\*.webp;Assets\*.png;Assets\*.ico;Assets\Sounds\*.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Update="NLog.config" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Resources\Strings.resx"
-                      LogicalName="Telemavix.Gui.Strings.resources"
-                      StronglyTypedLanguage="C#"
-                      StronglyTypedNamespace="Telemavix.Gui"
-                      StronglyTypedClassName="Strings"
-                      PublicClass="true"
-                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.g.cs" />
-    <EmbeddedResource Update="Resources\Strings.pl.resx" LogicalName="Telemavix.Gui.Strings.pl.resources" />
-    <Compile Include="$(IntermediateOutputPath)Strings.g.cs"
-             Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)Strings.g.cs')" />
-  </ItemGroup>
+	<ItemGroup>
+		<Compile Include="$(IntermediateOutputPath)Strings.g.cs" Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)Strings.g.cs')" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <None Include="NLog.config" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Assets\**\*.webp;Assets\*.png;Assets\*.ico;Assets\Sounds\*.wav"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' != 'Debug'">
+		<AvaloniaXaml Remove="Windows\DeveloperWindow.axaml" />
+		<Compile Remove="Windows\DeveloperWindow.axaml.cs;Windows\Main\MainWindow.Developer.cs" />
+	</ItemGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Update="Resources\Strings.pl.resx" LogicalName="Telemavix.Gui.Strings.pl.resources" />
+		<EmbeddedResource Update="Resources\Strings.resx">
+			<LogicalName>Telemavix.Gui.Strings.resources</LogicalName>
+			<StronglyTypedLanguage>C#</StronglyTypedLanguage>
+			<StronglyTypedNamespace>Telemavix.Gui</StronglyTypedNamespace>
+			<StronglyTypedClassName>Strings</StronglyTypedClassName>
+			<StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+			<PublicClass>true</PublicClass>
+		</EmbeddedResource>
+	</ItemGroup>
 </Project>

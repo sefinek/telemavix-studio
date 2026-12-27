@@ -1,4 +1,4 @@
-# CLAUDE.md
+# Development notes
 
 Telemavix Studio burns a telemetry HUD (speed, heading, tilt, sun, stats) onto footage from DJI Osmo Action, GoPro and Insta360 cameras and DJI drones. By default, the picture is re-encoded once using the source's codec and settings. Reserve claims about lossless copying for stream-copy tools.
 

@@ -1,22 +1,21 @@
 <Project Sdk="MSTest.Sdk/4.5.3">
+	<PropertyGroup>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
-  <PropertyGroup>
-    <AssemblyName>Telemavix.Tests</AssemblyName>
-    <RootNamespace>Telemavix.Tests</RootNamespace>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<AssemblyName>Telemavix.Tests</AssemblyName>
+		<RootNamespace>Telemavix.Tests</RootNamespace>
 
-    <AssemblyTitle>Telemavix Studio Tests</AssemblyTitle>
-    <Description>Unit tests for Telemavix.Core and the camera formats.</Description>
+		<AssemblyTitle>Telemavix Studio Tests</AssemblyTitle>
+		<Description>Unit tests for Telemavix.Core and the camera formats.</Description>
 
-    <MicrosoftTestingExtensionsCodeCoverageVersion>18.12.0</MicrosoftTestingExtensionsCodeCoverageVersion>
-  </PropertyGroup>
+		<MicrosoftTestingExtensionsCodeCoverageVersion>18.12.0</MicrosoftTestingExtensionsCodeCoverageVersion>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Telemavix.Core\Telemavix.Core.csproj" />
-    <ProjectReference Include="..\Telemavix.Cameras.Dji\Telemavix.Cameras.Dji.csproj" />
-    <ProjectReference Include="..\Telemavix.Cameras.GoPro\Telemavix.Cameras.GoPro.csproj" />
-    <ProjectReference Include="..\Telemavix.Drones.Dji\Telemavix.Drones.Dji.csproj" />
-    <ProjectReference Include="..\Telemavix.Cameras.Insta360\Telemavix.Cameras.Insta360.csproj" />
-  </ItemGroup>
-
+	<ItemGroup>
+		<ProjectReference Include="..\Telemavix.Cameras.Dji\Telemavix.Cameras.Dji.csproj" />
+		<ProjectReference Include="..\Telemavix.Cameras.GoPro\Telemavix.Cameras.GoPro.csproj" />
+		<ProjectReference Include="..\Telemavix.Cameras.Insta360\Telemavix.Cameras.Insta360.csproj" />
+		<ProjectReference Include="..\Telemavix.Core\Telemavix.Core.csproj" />
+		<ProjectReference Include="..\Telemavix.Drones.Dji\Telemavix.Drones.Dji.csproj" />
+	</ItemGroup>
 </Project>

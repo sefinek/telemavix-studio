@@ -1,19 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<AssemblyName>Telemavix.Cameras.Insta360</AssemblyName>
+		<RootNamespace>Telemavix.Cameras.Insta360</RootNamespace>
 
-  <PropertyGroup>
-    <AssemblyName>Telemavix.Cameras.Insta360</AssemblyName>
-    <RootNamespace>Telemavix.Cameras.Insta360</RootNamespace>
+		<AssemblyTitle>Telemavix Studio Insta360</AssemblyTitle>
+		<Description>Insta360 support for Telemavix Studio: telemetry from the file's trailer, 360 lens layouts and the accelerometer's axes for leveling.</Description>
+	</PropertyGroup>
 
-    <AssemblyTitle>Telemavix Studio Insta360</AssemblyTitle>
-    <Description>Insta360 support for Telemavix Studio: telemetry from the file's trailer, 360 lens layouts and the accelerometer's axes for leveling.</Description>
-  </PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Telemavix.Core\Telemavix.Core.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="Telemavix.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Telemavix.Core\Telemavix.Core.csproj" />
-  </ItemGroup>
-
+	<ItemGroup>
+		<InternalsVisibleTo Include="Telemavix.Tests" />
+	</ItemGroup>
 </Project>

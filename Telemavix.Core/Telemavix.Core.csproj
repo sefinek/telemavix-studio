@@ -1,64 +1,62 @@
 <Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
-  <PropertyGroup>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<AssemblyName>Telemavix.Core</AssemblyName>
+		<RootNamespace>Telemavix.Core</RootNamespace>
 
-    <AssemblyName>Telemavix.Core</AssemblyName>
-    <RootNamespace>Telemavix.Core</RootNamespace>
+		<AssemblyTitle>Telemavix Studio Core</AssemblyTitle>
+		<Description>Telemetry processing, HUD rendering, 360 reframing and the ffmpeg pipeline - the camera formats plug in (Telemavix.Cameras.*).</Description>
+	</PropertyGroup>
 
-    <AssemblyTitle>Telemavix Studio Core</AssemblyTitle>
-    <Description>Telemetry processing, HUD rendering, 360 reframing and the ffmpeg pipeline - the camera formats plug in (Telemavix.Cameras.*).</Description>
-  </PropertyGroup>
+	<PropertyGroup>
+		<BuildStamp Condition="'$(BUILD_DATE)' != ''">$(BUILD_DATE)</BuildStamp>
+		<!-- A local build is stamped with the day only: a stamp that changes every second would rebuild this project and everything above it on every build. -->
+		<BuildStamp Condition="'$(BuildStamp)' == ''">$([System.DateTime]::UtcNow.ToString('yyyy-MM-ddT00:00:00Z'))</BuildStamp>
+	</PropertyGroup>
 
-  <PropertyGroup>
-    <BuildStamp Condition="'$(BUILD_DATE)' != ''">$(BUILD_DATE)</BuildStamp>
-    <!-- A local build is stamped with the day only: a stamp that changes every second would rebuild this project and everything above it on every build. -->
-    <BuildStamp Condition="'$(BuildStamp)' == ''">$([System.DateTime]::UtcNow.ToString('yyyy-MM-ddT00:00:00Z'))</BuildStamp>
-  </PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="FFmpeg.AutoGen" />
+		<PackageReference Include="NLog" />
+		<PackageReference Include="NuGet.Versioning" />
+		<PackageReference Include="ppy.SDL3-CS" />
+		<PackageReference Include="SkiaSharp" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+		<PackageReference Include="System.Security.Cryptography.ProtectedData" />
+	</ItemGroup>
 
-<ItemGroup>
-    <AssemblyMetadata Include="BuildDate" Value="$(BuildStamp)" />
-  </ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' == 'Release' and '$(TELEMAVIX_BUGSNAG_API_KEY)' != ''">
+		<PackageReference Include="Bugsnag" />
+		<AssemblyMetadata Include="BugSnagApiKey" Value="$(TELEMAVIX_BUGSNAG_API_KEY)" />
+	</ItemGroup>
 
-  <ItemGroup Condition="'$(Configuration)' == 'Release' and '$(TELEMAVIX_BUGSNAG_API_KEY)' != ''">
-    <AssemblyMetadata Include="BugSnagApiKey" Value="$(TELEMAVIX_BUGSNAG_API_KEY)" />
-    <PackageReference Include="Bugsnag" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Telemavix.Tracks\Telemavix.Tracks.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="Telemavix.Tests" />
-    <InternalsVisibleTo Include="Telemavix.Cameras.Dji" />
-    <InternalsVisibleTo Include="Telemavix.Cameras.Insta360" />
-    <InternalsVisibleTo Include="Telemavix.Cameras.GoPro" />
-    <InternalsVisibleTo Include="Telemavix.Drones.Dji" />
-  </ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="Telemavix.Cameras.Dji" />
+		<InternalsVisibleTo Include="Telemavix.Cameras.GoPro" />
+		<InternalsVisibleTo Include="Telemavix.Cameras.Insta360" />
+		<InternalsVisibleTo Include="Telemavix.Drones.Dji" />
+		<InternalsVisibleTo Include="Telemavix.Tests" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Include="Mapping\maptiler-logo.svg" LogicalName="Telemavix.Core.Mapping.maptiler-logo.svg" />
-  </ItemGroup>
+	<ItemGroup>
+		<AssemblyMetadata Include="BuildDate" Value="$(BuildStamp)" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Localization\CoreStrings.resx"
-                      StronglyTypedLanguage="C#"
-                      StronglyTypedNamespace="Telemavix.Core.Localization"
-                      StronglyTypedClassName="CoreStrings"
-                      StronglyTypedFileName="$(IntermediateOutputPath)CoreStrings.g.cs" />
-    <Compile Include="$(IntermediateOutputPath)CoreStrings.g.cs"
-             Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)CoreStrings.g.cs')" />
-  </ItemGroup>
+	<ItemGroup>
+		<Compile Include="$(IntermediateOutputPath)CoreStrings.g.cs" Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)CoreStrings.g.cs')" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Telemavix.Tracks\Telemavix.Tracks.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="FFmpeg.AutoGen" />
-    <PackageReference Include="NLog" />
-    <PackageReference Include="NuGet.Versioning" />
-    <PackageReference Include="ppy.SDL3-CS" />
-    <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
-  </ItemGroup>
-
+	<ItemGroup>
+		<EmbeddedResource Include="Mapping\maptiler-logo.svg" LogicalName="Telemavix.Core.Mapping.maptiler-logo.svg" />
+		<EmbeddedResource Update="Localization\CoreStrings.resx">
+			<StronglyTypedLanguage>C#</StronglyTypedLanguage>
+			<StronglyTypedNamespace>Telemavix.Core.Localization</StronglyTypedNamespace>
+			<StronglyTypedClassName>CoreStrings</StronglyTypedClassName>
+			<StronglyTypedFileName>$(IntermediateOutputPath)CoreStrings.g.cs</StronglyTypedFileName>
+		</EmbeddedResource>
+	</ItemGroup>
 </Project>

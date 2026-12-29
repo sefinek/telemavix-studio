@@ -263,7 +263,7 @@ string PackStore(string architecture, string packageDir)
 	string priConfig = Path.Combine(workDir, "priconfig.xml");
 	string makepri = Path.Combine(sdkTools!, "makepri.exe");
 	Run(makepri, "createconfig", "/cf", priConfig, "/dq", "en-US", "/o");
-	XDocument config = XDocument.Load(priConfig);
+	var config = XDocument.Load(priConfig);
 	config.Descendants("packaging").Remove();
 	config.Save(priConfig);
 	Run(makepri, "new", "/pr", resources, "/cf", priConfig, "/mn", manifest, "/of", Path.Combine(layout, "resources.pri"), "/o");
@@ -400,8 +400,8 @@ static void WriteTarGz(string sourceDir, string archivePath)
 static void AddDirectory(TarWriter tar, string directory, string entryName)
 {
 	const UnixFileMode executable = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-	                                UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
-	                                UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
+		UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
+		UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
 	const UnixFileMode regular = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
 
 	tar.WriteEntry(new PaxTarEntry(TarEntryType.Directory, entryName + "/") { Mode = executable });

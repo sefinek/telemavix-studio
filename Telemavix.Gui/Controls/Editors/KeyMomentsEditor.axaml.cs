@@ -61,7 +61,7 @@ public partial class KeyMomentsEditor : UserControl
 		_units = units;
 		IsEnabled = totalFrames > 0;
 		_hasRidePeaks = frames is { Count: > 0 } && totalFrames > 0 && fps > 0
-		                && new[] { PeakKind.StrongestG, PeakKind.MaxLean }.Any(kind => KeyMoments.FindTop(frames, kind, fps, totalFrames, 1).Count > 0);
+			&& new[] { PeakKind.StrongestG, PeakKind.MaxLean }.Any(kind => KeyMoments.FindTop(frames, kind, fps, totalFrames, 1).Count > 0);
 		MovingOnlyCheck.IsVisible = _hasRidePeaks;
 		RidingFromPanel.IsVisible = _hasRidePeaks && MovingOnlyCheck.IsChecked == true;
 		PeakRows.Children.Clear();

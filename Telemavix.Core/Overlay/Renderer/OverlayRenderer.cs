@@ -929,7 +929,7 @@ public sealed partial class OverlayRenderer : IDisposable
 		string? previousCredit = _mapCreditText;
 		bool previousLogo = _mapCreditLogo;
 		if (element is MapAttributionElement { Id: OverlayPreset.BackdropCreditId } && Backdrop is { } map
-		                                                                            && MapSources.Attribution(map.ProviderId, showLabels: map.ShowLabels, data: map.Data) is { } backdropText)
+		    && MapSources.Attribution(map.ProviderId, showLabels: map.ShowLabels, data: map.Data) is { } backdropText)
 		{
 			_mapCreditText = backdropText;
 			_mapCreditLogo = BackdropNeedsLogo();

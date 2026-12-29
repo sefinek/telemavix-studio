@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Telemavix.Core;
 using Telemavix.Core.Telemetry;
 using Telemavix.Core.Telemetry.External;
@@ -16,7 +17,7 @@ internal static class TrackFileRows
 	public static List<(string Label, string Value)> Of(ExternalTrack track, string? path = null)
 	{
 		CultureInfo culture = CultureInfo.CurrentCulture;
-		ExternalTrackFacts facts = ExternalTrackFacts.Of(track);
+		var facts = ExternalTrackFacts.Of(track);
 		List<(string Label, string Value)> rows = [];
 
 		void Add(string label, string? value)
@@ -122,7 +123,7 @@ internal static class TrackFileRows
 			row.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
 			var name = new TextBlock { Text = label };
 			name.Classes.Add(labelClass);
-			var text = new TextBlock { Text = value, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+			var text = new TextBlock { Text = value, TextWrapping = TextWrapping.Wrap };
 			text.Classes.Add(valueClass);
 			Grid.SetColumn(text, 1);
 			row.Children.Add(name);

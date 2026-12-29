@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Telemavix.Core.Cameras;
 using Telemavix.Core.Localization;
 using Telemavix.Core.Logging;
@@ -14,7 +15,7 @@ namespace Telemavix.Core.Telemetry.External;
 public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = null, TrackSynchronization? Synchronization = null, bool Supplement = false, TrackOverlap? FromTrack = null)
 {
 	/// <summary>The kinds of reading taken from the track file.</summary>
-	[System.Text.Json.Serialization.JsonIgnore]
+	[JsonIgnore]
 	public TrackOverlap Selection => FromTrack ?? (Supplement ? TrackOverlap.None : TrackOverlap.All);
 
 	public void Validate()
@@ -48,7 +49,7 @@ public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = nu
 		}
 
 		TrackAlignment alignment = Propose(frames, fps, recordingStartUtc, track) ??
-		                           throw new InvalidOperationException(string.Format(CoreStrings.ExternalTrack_NoMatch, System.IO.Path.GetFileName(Path)));
+			throw new InvalidOperationException(string.Format(CoreStrings.ExternalTrack_NoMatch, System.IO.Path.GetFileName(Path)));
 		string name = System.IO.Path.GetFileName(Path);
 		switch (alignment.Method)
 		{
@@ -226,7 +227,7 @@ public sealed record ExternalTrackSource(string Path, double? OffsetSeconds = nu
 		ExternalTrack track = loadedTrack ?? ExternalTrackReader.Read(Path);
 		string name = System.IO.Path.GetFileName(Path);
 		AppLogger.Info($"Track {name}: {track.Points.Count} fixes {track.StartUtc:HH:mm:ss}-{track.EndUtc:HH:mm:ss} UTC, " +
-		               $"{track.Pauses.Count} stop(s) of the timer, {(track.Points.Any(p => p.SpeedMs is not null) ? "with" : "without")} speed");
+			$"{track.Pauses.Count} stop(s) of the timer, {(track.Points.Any(p => p.SpeedMs is not null) ? "with" : "without")} speed");
 
 		TrackSynchronization synchronization = Resolve(frames, fps, recordingStartUtc, track);
 		if (frames.Count == 0 || synchronization.At(frames[0].SampleTimeSeconds) > track.EndUtc || synchronization.At(frames[^1].SampleTimeSeconds) < track.StartUtc)

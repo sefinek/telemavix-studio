@@ -134,8 +134,8 @@ internal static class GpsOutliers
 			if (frames[i].GpsSpeedMs is not { } speed) continue;
 
 			bool plausible = accepted is not { } last ||
-			                 Math.Abs(speed - frames[last].GpsSpeedMs!.Value) <=
-			                 MaxAccelerationMs2 * (frames[i].SampleTimeSeconds - frames[last].SampleTimeSeconds) + SpeedNoiseMs;
+				Math.Abs(speed - frames[last].GpsSpeedMs!.Value) <=
+				MaxAccelerationMs2 * (frames[i].SampleTimeSeconds - frames[last].SampleTimeSeconds) + SpeedNoiseMs;
 			if (!plausible)
 			{
 				runStart ??= i;

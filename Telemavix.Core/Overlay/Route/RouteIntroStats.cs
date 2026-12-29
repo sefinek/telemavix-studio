@@ -97,7 +97,7 @@ public sealed record RouteIntroLabels(IReadOnlyDictionary<string, string> Texts)
 	public bool Equals(RouteIntroLabels? other)
 	{
 		return other is not null && Texts.Count == other.Texts.Count &&
-		       Texts.All(t => other.Texts.TryGetValue(t.Key, out string? text) && text == t.Value);
+			Texts.All(t => other.Texts.TryGetValue(t.Key, out string? text) && text == t.Value);
 	}
 
 	public override int GetHashCode()

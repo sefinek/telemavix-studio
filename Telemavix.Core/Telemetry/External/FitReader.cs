@@ -382,7 +382,7 @@ public static class FitReader
 				case TrackFields.Fit.VehicleTemperature when Float(bytes, big) is { } temperature: vehicle = (vehicle ?? new()) with { Temperature = temperature }; break;
 				case TrackFields.Fit.VehicleMode when Float(bytes, big) is { } ridemode: vehicle = (vehicle ?? new()) with { RideMode = ridemode }; break;
 				case TrackFields.Fit.GroupVoltages when bytes.Length == 52:
-					var volts = new double[13];
+					double[] volts = new double[13];
 					int i = 0;
 					for (; i < volts.Length && Float(bytes.Slice(i * 4, 4), big) is { } v; i++) volts[i] = v;
 					if (i == volts.Length) vehicle = (vehicle ?? new()) with { GroupVoltages = volts };

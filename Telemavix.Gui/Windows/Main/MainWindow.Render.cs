@@ -209,7 +209,7 @@ public partial class MainWindow
 		{
 			parts.AddRange([
 				"--cut", $"{cut.StartSeconds.ToString("0.###", CultureInfo.InvariantCulture)}-{cut.EndSeconds.ToString("0.###", CultureInfo.InvariantCulture)}" +
-				         (cut.Transition is { } transition ? $"@{transition.ToArgument()}" : "")
+				(cut.Transition is { } transition ? $"@{transition.ToArgument()}" : "")
 			]);
 		}
 

@@ -75,7 +75,7 @@ public sealed class DroneWidgetTests
 		float both = renderer.MeasureElement(signal, frames[0])!.Value.Height;
 		Assert.AreEqual(both, renderer.MeasureElement(signal with { ShowDownlink = false }, frames[0])!.Value.Height, 1, "the last line stays on the GPS count's baseline, so one line leaves the widget as tall");
 		Assert.IsTrue(renderer.MeasureElement(new SatellitesElement { X = 100, Y = 100 }, frames[0])!.Value.Width
-		              > renderer.MeasureElement(new SatellitesElement { X = 100, Y = 100, ShowBars = false }, frames[0])!.Value.Width);
+			> renderer.MeasureElement(new SatellitesElement { X = 100, Y = 100, ShowBars = false }, frames[0])!.Value.Width);
 	}
 
 	[TestMethod]

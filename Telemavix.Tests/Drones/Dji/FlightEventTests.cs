@@ -353,7 +353,7 @@ public sealed class FlightEventTests
 	public void Decode_TheAppsMessagesAreWarningsUnlessTheirCodeIsTheAppsOwnNotice()
 	{
 		string Hex(string code, string text) => $"08011A{(7 + code.Length + text.Length):X2}0801" + $"12{code.Length:X2}{Convert.ToHexString(Encoding.ASCII.GetBytes(code))}" +
-		                                        $"1A{text.Length:X2}{Convert.ToHexString(Encoding.ASCII.GetBytes(text))}" + "2801";
+			$"1A{text.Length:X2}{Convert.ToHexString(Encoding.ASCII.GetBytes(text))}" + "2801";
 
 		var builder = new FlightLogBuilder(12, Started);
 		builder.Add(Osd, OsdRecord(50, 20, 0, 0, 0, 10, true));

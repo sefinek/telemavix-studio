@@ -50,7 +50,7 @@ public static class GpsInterpolation
 	private static bool IsSamePosition(TelemetryFrame a, TelemetryFrame b)
 	{
 		return Math.Abs(a.Latitude - b.Latitude) < SamePositionEpsilonDegrees &&
-		       Math.Abs(a.Longitude - b.Longitude) < SamePositionEpsilonDegrees;
+			Math.Abs(a.Longitude - b.Longitude) < SamePositionEpsilonDegrees;
 	}
 
 	/// <summary>Fills every frame strictly between two real, distinct fixes (`from`/`to`) with a linear ramp - both endpoints themselves are left untouched.</summary>

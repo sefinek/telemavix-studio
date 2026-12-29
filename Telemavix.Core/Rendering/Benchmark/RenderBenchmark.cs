@@ -92,8 +92,8 @@ public static class RenderBenchmark
 			int recordingSteps = sample is not null ? DecodeRuns * 2 + RenderRuns * 2 : 0;
 			total = 1 + DecodeRuns * 2 + 3 + PipeRuns + (presets.Length + 1) * EncodeRuns + GraphRuns + RenderRuns * 2 + recordingSteps;
 			AppLogger.Info($"Benchmark on the test recording{(sample is not null ? $" and {SampleSeconds} s of {Path.GetFileName(input.RecordingPath)}" : "")}: " +
-			               $"{video.CodecName} {video.Width}x{video.Height} {video.FrameRate} {video.PixFmt}, output {output.CodecName} {output.Width}x{output.Height} " +
-			               $"{output.PixFmt}, {system}, GPUs: {string.Join("; ", system.Gpus)}, {load}");
+				$"{video.CodecName} {video.Width}x{video.Height} {video.FrameRate} {video.PixFmt}, output {output.CodecName} {output.Width}x{output.Height} " +
+				$"{output.PixFmt}, {system}, GPUs: {string.Join("; ", system.Gpus)}, {load}");
 
 			List<DerivedFrame> route = TelemetryProcessor.Process(input.Synthetic.TelemetryFrames!, input.Synthetic.CameraFormat, settings.SmoothGpsMotion,
 				settings.SpeedCorrectionPercent);

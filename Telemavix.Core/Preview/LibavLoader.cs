@@ -63,7 +63,7 @@ public static class LibavLoader
 		if (directory is null && !OperatingSystem.IsLinux())
 		{
 			return string.Format(CoreStrings.Libav_NotFound, AvcodecFileName(), SupportedMajorVersion) +
-			       (OperatingSystem.IsWindows() ? $" (winget install {RequiredTools.Ffmpeg.WingetId})" : "");
+				(OperatingSystem.IsWindows() ? $" (winget install {RequiredTools.Ffmpeg.WingetId})" : "");
 		}
 
 		try

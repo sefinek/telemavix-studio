@@ -487,14 +487,14 @@ public sealed unsafe class LibavVideoSource : IDisposable
 		public static DecoderSession Open(string path, int segmentIndex, double fps, DualFisheye? lenses, PictureOrientation orientation)
 		{
 			LibavStreamDecoder decoder = LibavStreamDecoder.Open(path, AVMediaType.AVMEDIA_TYPE_VIDEO, true)
-			                             ?? throw new InvalidOperationException($"{path} has no video stream.");
+				?? throw new InvalidOperationException($"{path} has no video stream.");
 			LibavStreamDecoder? secondLens = null;
 			try
 			{
 				if (lenses?.Layout == FisheyeLayout.TwoStreams)
 				{
 					secondLens = LibavStreamDecoder.Open(path, AVMediaType.AVMEDIA_TYPE_VIDEO, true, 1)
-					             ?? throw new InvalidOperationException($"{path} has no second lens stream.");
+						?? throw new InvalidOperationException($"{path} has no second lens stream.");
 				}
 
 				return new DecoderSession(decoder, secondLens, lenses, segmentIndex, fps, orientation);

@@ -29,8 +29,8 @@ public sealed class EditSnapshot(
 	public bool SameAs(EditSnapshot other)
 	{
 		return PresetId == other.PresetId && Reframe == other.Reframe && Orientation == other.Orientation &&
-		       Cuts.SequenceEqual(other.Cuts) && Volume.SequenceEqual(other.Volume) && Music.SequenceEqual(other.Music) && Elements.SequenceEqual(other.Elements) &&
-		       (Layers is null ? other.Layers is null : other.Layers is not null && Layers.SequenceEqual(other.Layers));
+			Cuts.SequenceEqual(other.Cuts) && Volume.SequenceEqual(other.Volume) && Music.SequenceEqual(other.Music) && Elements.SequenceEqual(other.Elements) &&
+			(Layers is null ? other.Layers is null : other.Layers is not null && Layers.SequenceEqual(other.Layers));
 	}
 }
 

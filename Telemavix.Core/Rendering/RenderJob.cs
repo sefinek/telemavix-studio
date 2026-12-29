@@ -346,7 +346,7 @@ public static class RenderJob
 		VideoFrame Read(LibavVideoSource.PlaybackStream stream)
 		{
 			return stream.TryReadNextFrame()
-			       ?? throw new InvalidOperationException(stream.Error ?? "The recording ended before the render's last frame.");
+				?? throw new InvalidOperationException(stream.Error ?? "The recording ended before the render's last frame.");
 		}
 
 		for (int p = 0; p < plan.Pieces.Count; p++)
@@ -439,10 +439,10 @@ public static class RenderJob
 		static bool IsMessage(string line)
 		{
 			return !char.IsWhiteSpace(line[0]) &&
-			       !line.StartsWith("frame=", StringComparison.Ordinal) &&
-			       !line.StartsWith("size=", StringComparison.Ordinal) &&
-			       !line.StartsWith("Press [q]", StringComparison.Ordinal) &&
-			       !line.StartsWith("Output #", StringComparison.Ordinal);
+				!line.StartsWith("frame=", StringComparison.Ordinal) &&
+				!line.StartsWith("size=", StringComparison.Ordinal) &&
+				!line.StartsWith("Press [q]", StringComparison.Ordinal) &&
+				!line.StartsWith("Output #", StringComparison.Ordinal);
 		}
 	}
 

@@ -46,7 +46,7 @@ public static class MapTilerLogo
 	private static (SKSize, (SKPath, SKColor)[]) Load()
 	{
 		using Stream stream = typeof(MapTilerLogo).Assembly.GetManifestResourceStream(Resource) ??
-		                      throw new InvalidOperationException($"Missing resource {Resource}");
+			throw new InvalidOperationException($"Missing resource {Resource}");
 		XElement svg = XDocument.Load(stream).Root!;
 
 		static float Number(XElement element, string name, float fallback)

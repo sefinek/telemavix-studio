@@ -230,7 +230,7 @@ public sealed class PreviewPlayer : IDisposable
 
 		PublishStill(recording, first);
 		AppLogger.Info($"Preview open: telemetry {telemetryMs} ms, media sources {sourcesMs} ms, compositor {compositorMs} ms, " +
-		               $"first frame {openingTime.ElapsedMilliseconds - telemetryMs - sourcesMs - compositorMs} ms, total {openingTime.ElapsedMilliseconds} ms");
+			$"first frame {openingTime.ElapsedMilliseconds - telemetryMs - sourcesMs - compositorMs} ms, total {openingTime.ElapsedMilliseconds} ms");
 
 		// Map and route-intro tiles are fetched in the background, not awaited here: a slow or unreachable tile server
 		// would otherwise hold up even the first frame. The widgets draw their placeholder until the tiles land.
@@ -616,7 +616,7 @@ public sealed class PreviewPlayer : IDisposable
 			using var source = new LibavVideoSource(recording.Segments, recording.Fps, recording.Width, recording.Height, null,
 				recording.Reframer is { } reframer ? reframer with { View = _reframe } : null, recording.TrackPlayback, recording.Orientation);
 			VideoFrame frame = source.GetFrame(position, SeekAccuracy.Exact, CancellationToken.None)
-			                   ?? throw new InvalidOperationException("The frame couldn't be decoded.");
+				?? throw new InvalidOperationException("The frame couldn't be decoded.");
 
 			recording.Compositor.DrawOverlayOnto(frame.Bgra, frame.Width, frame.Height, position);
 			return EncodePng(frame.Bgra, frame.Width, frame.Height);
@@ -631,7 +631,7 @@ public sealed class PreviewPlayer : IDisposable
 		{
 			using var pixmap = new SKPixmap(info, pin.AddrOfPinnedObject(), info.RowBytes);
 			using SKData png = pixmap.Encode(SKEncodedImageFormat.Png, 100)
-			                   ?? throw new InvalidOperationException("The frame couldn't be encoded as PNG.");
+				?? throw new InvalidOperationException("The frame couldn't be encoded as PNG.");
 			return png.ToArray();
 		}
 		finally

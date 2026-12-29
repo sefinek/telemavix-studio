@@ -57,9 +57,9 @@ public static class TrackRenderJob
 
 			OverlaySettings settings = options.Settings ?? OverlaySettingsStore.Load();
 			(FileSummary summary, ExternalTrackPlayback playback) = options.Playback is { IsTrackOnly: true } ready && ready.SmoothGpsMotion == settings.SmoothGpsMotion &&
-			                                                        ready.SpeedCorrectionPercent == settings.SpeedCorrectionPercent
-				? TrackOnlyRecording.Create(ready, options.Format)
-				: TrackOnlyRecording.Create(options.Track, settings, options.Format);
+				ready.SpeedCorrectionPercent == settings.SpeedCorrectionPercent
+					? TrackOnlyRecording.Create(ready, options.Format)
+					: TrackOnlyRecording.Create(options.Track, settings, options.Format);
 			IReadOnlyList<DerivedFrame> derived = playback.DerivedFrames;
 			double fps = options.Format.Fps;
 			var plan = RenderPlan.Resolve(null, null, options.CutOuts, null, fps, summary.TotalFrameCount);

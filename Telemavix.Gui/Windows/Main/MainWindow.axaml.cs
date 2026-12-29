@@ -527,7 +527,7 @@ public partial class MainWindow : Window
 		// Export options only matter at render time (RenderJob reads them from settings.json itself) and the Interface
 		// ones apply at startup or live (the time format), so they never reopen the preview.
 		bool needsRestart = Math.Abs(updated.InterfaceScale - before.InterfaceScale) > 0.001 ||
-		                    UiLanguages.Resolve(updated.UiLanguage) != UiLanguages.Resolve(before.UiLanguage);
+			UiLanguages.Resolve(updated.UiLanguage) != UiLanguages.Resolve(before.UiLanguage);
 		SetTimeFormat(PreviewTimeFormats.Parse(updated.PreviewTimeFormat), false);
 		ApplyLayerRows(updated.LayerRowsVisible);
 		ApplySecondScreenSettings(updated);
@@ -540,9 +540,9 @@ public partial class MainWindow : Window
 		// GPS smoothing, the speed correction and the route-intro card are baked in at OpenAsync,
 		// so a change reopens the preview.
 		bool needsPreviewReopen = updated.SmoothGpsMotion != _smoothGpsMotion ||
-		                          Math.Abs(updated.SpeedCorrectionPercent - before.SpeedCorrectionPercent) > 1e-9 ||
-		                          updated.OrientationSource != before.OrientationSource ||
-		                          RouteIntroSettings.From(updated) != RouteIntroSettings.From(before);
+			Math.Abs(updated.SpeedCorrectionPercent - before.SpeedCorrectionPercent) > 1e-9 ||
+			updated.OrientationSource != before.OrientationSource ||
+			RouteIntroSettings.From(updated) != RouteIntroSettings.From(before);
 		_smoothGpsMotion = updated.SmoothGpsMotion;
 
 		if (_summary is { } loaded)

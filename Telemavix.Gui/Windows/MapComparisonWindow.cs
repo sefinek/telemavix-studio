@@ -274,7 +274,7 @@ internal sealed class MapComparisonWindow : Window
 		lat = lon = 0;
 		string[] parts = (text ?? "").Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 		return parts.Length == 2 && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out lat) &&
-		       double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out lon) && lat is >= -85 and <= 85 && lon is >= -180 and <= 180;
+			double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out lon) && lat is >= -85 and <= 85 && lon is >= -180 and <= 180;
 	}
 
 	private void ShowPlace()

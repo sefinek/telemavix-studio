@@ -36,7 +36,7 @@ internal static class DjiGpsFix
 		}
 
 		bool onEarth = double.IsFinite(degrees.lat) && double.IsFinite(degrees.lon)
-		                                            && Math.Abs(degrees.lat) <= 90 && Math.Abs(degrees.lon) <= 180;
+			&& Math.Abs(degrees.lat) <= 90 && Math.Abs(degrees.lon) <= 180;
 		return onEarth && !(degrees.lat == 0 && degrees.lon == 0) ? degrees : null;
 	}
 }

@@ -14,7 +14,7 @@ public sealed class TelemetryOverviewTests
 	[TestMethod]
 	public void Of_NoFrames_HasNothing()
 	{
-		TelemetryOverview overview = TelemetryOverview.Of([]);
+		var overview = TelemetryOverview.Of([]);
 
 		Assert.AreEqual(0, overview.MovingSeconds);
 		Assert.IsNull(overview.MaxHeightMeters);
@@ -30,7 +30,7 @@ public sealed class TelemetryOverviewTests
 			Frame(0, 0, 100, 0), Frame(1, 36, 100, 10), Frame(2, 36, 106, 20), Frame(3, 0, 106, 20), Frame(4, 36, 100, 30)
 		];
 
-		TelemetryOverview overview = TelemetryOverview.Of(frames);
+		var overview = TelemetryOverview.Of(frames);
 
 		Assert.AreEqual(3, overview.MovingSeconds, 1e-9);
 		Assert.AreEqual(36, overview.AverageSpeedKmh, 1e-9);
@@ -54,7 +54,7 @@ public sealed class TelemetryOverviewTests
 			Frame(3, 0, 5, 10, f => Flight(f, 10, 20, -1, 64))
 		];
 
-		TelemetryOverview overview = TelemetryOverview.Of(frames);
+		var overview = TelemetryOverview.Of(frames);
 
 		Assert.AreEqual(120, overview.MaxHeightMeters);
 		Assert.AreEqual(400, overview.MaxHomeDistanceMeters);
@@ -72,7 +72,7 @@ public sealed class TelemetryOverviewTests
 			Frame(0, 10, 100, 0), Frame(1, 10, 100, 3, f => f with { HeartRateBpm = 120 }), Frame(2, 10, 100, 6, f => f with { HeartRateBpm = 160 }), Frame(3, 10, 100, 9)
 		];
 
-		TelemetryOverview overview = TelemetryOverview.Of(frames);
+		var overview = TelemetryOverview.Of(frames);
 
 		Assert.AreEqual(140, overview.AverageHeartRateBpm);
 		Assert.AreEqual(160, overview.MaxHeartRateBpm);

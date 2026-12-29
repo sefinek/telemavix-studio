@@ -179,7 +179,7 @@ public static class SyntheticRecording
 	{
 		int low = 180 + index * 70, high = 260 + index * 90;
 		return $"aevalsrc=0.18*sin(2*PI*({low}+260*t)*t)+0.04*(random(0)-0.5)|0.18*sin(2*PI*({high}+140*t)*t)+0.04*(random(1)-0.5)" +
-		       $":s=48000:d={Invariant(seconds)}";
+			$":s=48000:d={Invariant(seconds)}";
 	}
 
 	private static void DeleteOtherVersions()

@@ -1,3 +1,4 @@
+using Telemavix.Core.Localization;
 using Telemavix.Core.Telemetry;
 
 namespace Telemavix.Core.Overlay;
@@ -42,10 +43,10 @@ internal static class BatteryReadings
 	{
 		return type switch
 		{
-			OverlayElementType.ScooterBattery => Localization.CoreStrings.Overlay_ScooterBattery,
-			OverlayElementType.ThermometerBattery => Localization.CoreStrings.Overlay_ThermometerBattery,
-			OverlayElementType.DroneBattery => Localization.CoreStrings.Overlay_DroneBattery,
-			_ => Localization.CoreStrings.Overlay_DeviceBattery
+			OverlayElementType.ScooterBattery => CoreStrings.Overlay_ScooterBattery,
+			OverlayElementType.ThermometerBattery => CoreStrings.Overlay_ThermometerBattery,
+			OverlayElementType.DroneBattery => CoreStrings.Overlay_DroneBattery,
+			_ => CoreStrings.Overlay_DeviceBattery
 		};
 	}
 

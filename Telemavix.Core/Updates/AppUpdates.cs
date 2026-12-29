@@ -43,8 +43,8 @@ public static class AppUpdates
 
 	// Before Http: static initializers run in declaration order, and the User-Agent reads it.
 	public static NuGetVersion CurrentVersion { get; } = NuGetVersion.Parse(typeof(AppUpdates).Assembly
-		                                                                        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-	                                                                        ?? typeof(AppUpdates).Assembly.GetName().Version?.ToString() ?? "0.0.0");
+			.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+		?? typeof(AppUpdates).Assembly.GetName().Version?.ToString() ?? "0.0.0");
 	public static string CurrentVersionLabel { get; } = CurrentVersion.ToNormalizedString();
 	public static string UserAgent { get; } = $"TelemavixStudio/{CurrentVersionLabel} (+https://sefinek.net/projects/telemavix)";
 
@@ -85,7 +85,7 @@ public static class AppUpdates
 		response.EnsureSuccessStatusCode();
 
 		JsonNode json = JsonNode.Parse(await response.Content.ReadAsStringAsync(timeout.Token))
-		                ?? throw new InvalidDataException("Empty release response.");
+			?? throw new InvalidDataException("Empty release response.");
 		if (includePrereleases)
 		{
 			JsonNode? newest = NewestRelease(json);
@@ -170,8 +170,8 @@ public static class AppUpdates
 	public static bool CanUpdateInPlace(AppRelease release)
 	{
 		return release.Installer is not null && InstalledLocation() is { } location &&
-		       string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(location)),
-			       Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), StringComparison.OrdinalIgnoreCase);
+			string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(location)),
+				Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), StringComparison.OrdinalIgnoreCase);
 	}
 
 	/// <summary>Downloads the release's installer to the temp folder and checks it against its SHA-256; returns its path.</summary>

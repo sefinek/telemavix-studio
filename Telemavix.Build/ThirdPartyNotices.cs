@@ -104,7 +104,7 @@ internal static class ThirdPartyNotices
 
 		foreach (string manifest in manifests)
 		{
-			using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(manifest));
+			using var document = JsonDocument.Parse(File.ReadAllBytes(manifest));
 			foreach (JsonProperty library in document.RootElement.GetProperty("libraries").EnumerateObject())
 			{
 				string type = library.Value.GetProperty("type").GetString()!;

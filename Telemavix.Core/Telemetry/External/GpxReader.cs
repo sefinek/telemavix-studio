@@ -172,9 +172,10 @@ public static class GpxReader
 	private static double[]? ReadGroupVoltages(Dictionary<string, string> readings)
 	{
 		if (!readings.TryGetValue(TrackFields.Gpx.GroupVoltages, out string? text) || text.Split(' ') is not { Length: 13 } parts) return null;
-		var result = new double[13];
+		double[] result = new double[13];
 		for (int i = 0; i < result.Length; i++)
-			if (!double.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out result[i]) || !double.IsFinite(result[i])) return null;
+			if (!double.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out result[i]) || !double.IsFinite(result[i]))
+				return null;
 		return result;
 	}
 
@@ -186,10 +187,10 @@ public static class GpxReader
 	private static PhoneVector? ReadVector(XmlReader reader)
 	{
 		return double.TryParse(reader.GetAttribute("x"), NumberStyles.Float, CultureInfo.InvariantCulture, out double x) &&
-		       double.TryParse(reader.GetAttribute("y"), NumberStyles.Float, CultureInfo.InvariantCulture, out double y) &&
-		       double.TryParse(reader.GetAttribute("z"), NumberStyles.Float, CultureInfo.InvariantCulture, out double z) &&
-		       double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)
-			? new PhoneVector(x, y, z)
-			: null;
+			double.TryParse(reader.GetAttribute("y"), NumberStyles.Float, CultureInfo.InvariantCulture, out double y) &&
+			double.TryParse(reader.GetAttribute("z"), NumberStyles.Float, CultureInfo.InvariantCulture, out double z) &&
+			double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)
+				? new PhoneVector(x, y, z)
+				: null;
 	}
 }

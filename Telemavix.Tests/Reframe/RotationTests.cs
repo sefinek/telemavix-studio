@@ -29,7 +29,7 @@ public sealed class RotationTests
 	{
 		var view = new ReframeView(30, 20, 10);
 		Rotation composed = Rotation.FromView(new ReframeView(30)) * Rotation.FromView(new ReframeView(Pitch: 20)) *
-		                    Rotation.FromView(new ReframeView(Roll: 10));
+			Rotation.FromView(new ReframeView(Roll: 10));
 		var probe = new Direction(0.3, -0.2, 0.9);
 
 		AreClose(composed.Apply(probe), Rotation.FromView(view).Apply(probe));

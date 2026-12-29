@@ -88,6 +88,6 @@ public static class AlphaOverlay
 		long totalFrames)
 	{
 		return Process.Start(ProcessHelper.CreateHiddenWithStdin("ffmpeg", Arguments(outputPath, source, output, format, overwrite, encode, totalFrames)))
-		       ?? throw new InvalidOperationException("Failed to start ffmpeg.");
+			?? throw new InvalidOperationException("Failed to start ffmpeg.");
 	}
 }

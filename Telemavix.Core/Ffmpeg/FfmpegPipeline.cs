@@ -478,13 +478,13 @@ public static class FfmpegPipeline
 			// The pipe already carries the finished picture (a 360 recording's view with the overlay on it) - it's
 			// only turned into YUV with the output's own matrix; the inputs before it are there for the sound.
 			? $"{mainVideo}[{overlayInput}:v]scale=out_color_matrix={overlayMatrix}:out_range={range}:threads=0," +
-			  $"format={(tenBit ? "yuv420p10le" : "yuv420p")},{tags}[v]"
+			$"format={(tenBit ? "yuv420p10le" : "yuv420p")},{tags}[v]"
 			: $"{mainVideo}{main}{tags}[main];" +
-			  $"[{overlayInput}:v]scale=out_color_matrix={overlayMatrix}:out_range={range}:threads=0,format={(tenBit ? "yuva420p10le" : "yuva420p")}[ovl];" +
-			  // shortest=1: the overlay pipe is sized from the container duration, which runs a few ms past the
-			  // last video frame (audio ends later) - without it overlay's default eof_action=repeat padded the
-			  // output with copies of the source's last frame (1 extra frame on a 20 s clip, 3 on a 25 min one).
-			  $"[main][ovl]overlay=format={(tenBit ? "yuv420p10" : "yuv420")}:shortest=1[v]";
+			$"[{overlayInput}:v]scale=out_color_matrix={overlayMatrix}:out_range={range}:threads=0,format={(tenBit ? "yuva420p10le" : "yuva420p")}[ovl];" +
+			// shortest=1: the overlay pipe is sized from the container duration, which runs a few ms past the
+			// last video frame (audio ends later) - without it overlay's default eof_action=repeat padded the
+			// output with copies of the source's last frame (1 extra frame on a 20 s clip, 3 on a 25 min one).
+			$"[main][ovl]overlay=format={(tenBit ? "yuv420p10" : "yuv420")}:shortest=1[v]";
 	}
 
 	/// <summary>
@@ -509,7 +509,7 @@ public static class FfmpegPipeline
 		int fitWidth = Math.Min(output.Width, Math.Max(2, (int)Math.Round(source.Width * fit / 2) * 2));
 		int fitHeight = Math.Min(output.Height, Math.Max(2, (int)Math.Round(source.Height * fit / 2) * 2));
 		return (fitWidth == source.Width && fitHeight == source.Height ? "" : Scale(fitWidth, fitHeight)) + format +
-		       $"pad={output.Width}:{output.Height}:(ow-iw)/2:(oh-ih)/2:black,";
+			$"pad={output.Width}:{output.Height}:(ow-iw)/2:(oh-ih)/2:black,";
 
 		static string Scale(int width, int height)
 		{
@@ -829,7 +829,7 @@ public static class FfmpegPipeline
 		// frame grid, and overlay's shortest=1 then dropped the final frame (measured: 898 of 899) because
 		// it sat just past the overlay pipe's last timestamp. The pipe's are exactly N * den / num.
 		graph.Append($"{joined}concat=n={plan.Pieces.Count}:v=1:a={(hasAudio ? 1 : 0)}[cutv]{(hasAudio ? "[cuta]" : "")};" +
-		             $"[cutv]setpts=N*{den}/{num}/TB,");
+			$"[cutv]setpts=N*{den}/{num}/TB,");
 		return new SourceInputs(input, graph.ToString(), hasAudio ? "[cuta]" : null, startSource!, startLocalFrame, true);
 	}
 

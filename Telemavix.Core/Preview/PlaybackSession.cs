@@ -219,9 +219,9 @@ internal sealed class PlaybackSession
 	{
 		double seconds = _shownFrames > 0 ? Stopwatch.GetElapsedTime(_firstShown).TotalSeconds : 0;
 		return $"Preview playback at {Rate:0.##}x: {_shownFrames} frames shown in {seconds:0.0} s ({_shownFrames / Math.Max(seconds, 1e-9):0.0} a second), " +
-		       $"skipped at the display {_skippedAtDisplay}, dropped late {Volatile.Read(ref _droppedLate)}, " +
-		       $"decoded past to catch up {Volatile.Read(ref _decodedPast)}, shown late by {_lateTotal / Math.Max(_shownFrames, 1) * 1000:0.0} ms " +
-		       $"on average, {_lateMax * 1000:0.0} at most, display {1 / _displayInterval:0} Hz, clock {(_clock.FollowsAudio ? "audio" : "stopwatch")}";
+			$"skipped at the display {_skippedAtDisplay}, dropped late {Volatile.Read(ref _droppedLate)}, " +
+			$"decoded past to catch up {Volatile.Read(ref _decodedPast)}, shown late by {_lateTotal / Math.Max(_shownFrames, 1) * 1000:0.0} ms " +
+			$"on average, {_lateMax * 1000:0.0} at most, display {1 / _displayInterval:0} Hz, clock {(_clock.FollowsAudio ? "audio" : "stopwatch")}";
 	}
 
 	private void MeasureDisplayInterval()

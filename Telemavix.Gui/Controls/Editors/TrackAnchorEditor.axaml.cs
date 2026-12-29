@@ -63,9 +63,9 @@ public partial class TrackAnchorEditor : UserControl
 	public TrackSyncAnchor? TryRead()
 	{
 		return !DataValidationErrors.GetHasErrors(VideoBox) && VideoBox.Value is { } seconds &&
-		       TrackSyncAnchor.TryParse($"{seconds.ToString(CultureInfo.InvariantCulture)}={UtcBox.Text}", out TrackSyncAnchor? anchor)
-			? anchor
-			: null;
+			TrackSyncAnchor.TryParse($"{seconds.ToString(CultureInfo.InvariantCulture)}={UtcBox.Text}", out TrackSyncAnchor? anchor)
+				? anchor
+				: null;
 	}
 
 	private sealed record TrackPointChoice(ExternalTrackPoint Point)

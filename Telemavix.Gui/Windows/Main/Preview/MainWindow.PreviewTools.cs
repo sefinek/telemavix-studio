@@ -1,7 +1,7 @@
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using Telemavix.Core.Mapping;
 using Telemavix.Core;
+using Telemavix.Core.Mapping;
 
 namespace Telemavix.Gui;
 

@@ -48,7 +48,7 @@ public sealed record ExportProfile(string Id, int? Resolution, string? Codec, bo
 	public bool Matches(OverlaySettings settings)
 	{
 		return settings.OutputResolution == Resolution && settings.OutputCodec == Codec && settings.OutputEightBit == EightBit &&
-		       Math.Abs(settings.OutputBitrateMultiplier - BitrateMultiplier) < 0.001;
+			Math.Abs(settings.OutputBitrateMultiplier - BitrateMultiplier) < 0.001;
 	}
 
 	/// <summary>The settings with these options and nothing else changed.</summary>

@@ -59,10 +59,10 @@ public static class SmpteTimecode
 		dropFrame = timecode.Contains(';') || timecode.Contains('.');
 		string[] parts = timecode.Split(':', ';', '.');
 		return parts.Length == 4 &&
-		       int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out hh) &&
-		       int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out mm) &&
-		       int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out ss) &&
-		       int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out ff) &&
-		       hh < 24 && mm < 60 && ss < 60;
+			int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out hh) &&
+			int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out mm) &&
+			int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out ss) &&
+			int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out ff) &&
+			hh < 24 && mm < 60 && ss < 60;
 	}
 }

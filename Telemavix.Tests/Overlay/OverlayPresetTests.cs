@@ -197,7 +197,7 @@ public sealed class OverlayPresetTests
 		OverlayElementType[] phone = [OverlayElementType.Satellites, OverlayElementType.CellSignal, OverlayElementType.DeviceBattery];
 		OverlayElementType[] weather = [OverlayElementType.AmbientTemperature, OverlayElementType.Humidity, OverlayElementType.Pressure];
 		foreach (OverlayElementType type in phone.Concat(weather).Append(OverlayElementType.ScooterBattery)) Assert.IsTrue(Get(type).Visible, type.ToString());
-		OverlayPreset original = OverlayPreset.CreateDefault("d", "d");
+		var original = OverlayPreset.CreateDefault("d", "d");
 		foreach (OverlayElementType type in new[] { OverlayElementType.Light, OverlayElementType.ThermometerBattery, OverlayElementType.ScooterSpeed, OverlayElementType.ScooterRange, OverlayElementType.ScooterTrip, OverlayElementType.ScooterOdometer })
 		{
 			Assert.IsFalse(Get(type).Visible, type + " is off, as in the default layout");

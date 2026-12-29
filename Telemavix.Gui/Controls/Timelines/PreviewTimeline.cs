@@ -1097,7 +1097,7 @@ public sealed class PreviewTimeline : RangeBase, ICustomHitTest
 	private static int Premultiplied(Color color, double alpha)
 	{
 		return (int)((uint)Math.Round(alpha * 255) << 24 | (uint)Math.Round(color.R * alpha) << 16 |
-		             (uint)Math.Round(color.G * alpha) << 8 | (uint)Math.Round(color.B * alpha));
+			(uint)Math.Round(color.G * alpha) << 8 | (uint)Math.Round(color.B * alpha));
 	}
 
 	/// <summary>The cut being resized is drawn where its edge is dragged to; the selected one gets a stronger border.</summary>

@@ -163,7 +163,7 @@ public sealed class RouteMapMosaic : IDisposable
 			? EsriAttribution.SourcesAsync(WebMercator.TileBounds(zoom, minTileX, minTileY, maxTileX, maxTileY), zoom, ct)
 			: Task.FromResult<IReadOnlyList<string>?>(null);
 		Task<IReadOnlyList<string>?> streetsTask = EsriAttribution.ServiceSourcesAsync(urlTemplate, ct);
-		Task<IReadOnlyList<string>?[]> labelSourcesTask = Task.WhenAll(labelLayers.Select(layer => EsriAttribution.ServiceSourcesAsync(layer, ct)));
+		var labelSourcesTask = Task.WhenAll(labelLayers.Select(layer => EsriAttribution.ServiceSourcesAsync(layer, ct)));
 		IReadOnlyList<string>? imagery, streets;
 		string[] labelSources;
 		DateTime? oldestTile = null;

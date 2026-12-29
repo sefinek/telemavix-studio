@@ -131,7 +131,7 @@ public static class MetadataStripper
 		}
 
 		int tagCount = Tags(source["format"]).Keys.Count(k => !AllowedFormatTags.Contains(k)) +
-		               Streams(source).Sum(s => Tags(s).Keys.Count(k => !AllowedStreamTags.Contains(k)));
+			Streams(source).Sum(s => Tags(s).Keys.Count(k => !AllowedStreamTags.Contains(k)));
 		if (tagCount > 0) removed.Add(Plural.Format(CoreStrings.Strip_Tags, tagCount));
 		return removed;
 	}

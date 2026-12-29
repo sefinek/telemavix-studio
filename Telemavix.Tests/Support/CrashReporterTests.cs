@@ -1,10 +1,10 @@
 using System.Text.Json;
+using Telemavix.Core.Overlay;
 #if BUGSNAG
 using Bugsnag;
 using Bugsnag.Payload;
 using Telemavix.Core;
 #endif
-using Telemavix.Core.Overlay;
 
 namespace Telemavix.Tests.Support;
 

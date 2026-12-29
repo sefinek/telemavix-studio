@@ -19,9 +19,9 @@ public static class OrientationTilt
 	public static OrientationSource Effective(IReadOnlyList<TelemetryFrame> frames, ICameraFormat? camera, OrientationSource requested)
 	{
 		return requested == OrientationSource.Quaternion && camera is not null && frames.Count > 0 && camera.Gravity(frames[0]) is not null &&
-		       frames.Any(f => camera.OrientationGravity(f) is not null)
-			? OrientationSource.Quaternion
-			: OrientationSource.Accelerometer;
+			frames.Any(f => camera.OrientationGravity(f) is not null)
+				? OrientationSource.Quaternion
+				: OrientationSource.Accelerometer;
 	}
 
 	/// <summary>

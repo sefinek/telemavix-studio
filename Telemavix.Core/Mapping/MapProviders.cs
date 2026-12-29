@@ -301,7 +301,7 @@ public static class MapProviders
 		new("carto-dark", CoreStrings.Map_CartoDarkName, "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key={api_key}",
 			$"{OsmCredit}, © CARTO\n{OsmCopyright}", CartoTerms, CartoKeyGroup),
 		new("carto-voyager", "CARTO Voyager", "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key={api_key}",
-			$"{OsmCredit}, © CARTO\n{OsmCopyright}", CartoTerms, CartoKeyGroup),
+			$"{OsmCredit}, © CARTO\n{OsmCopyright}", CartoTerms, CartoKeyGroup)
 	];
 
 	private const string OsmCopyrightUrl = "https://www.openstreetmap.org/copyright";

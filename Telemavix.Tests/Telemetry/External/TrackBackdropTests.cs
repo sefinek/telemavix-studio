@@ -55,6 +55,7 @@ public sealed class TrackBackdropTests
 	public void ALossIsCrossedByTheChosenJoin()
 	{
 		List<DerivedFrame> frames = Frames(false, loss: true);
+
 		byte[] Picture(RouteJoin join)
 		{
 			using TrackBackdrop backdrop = Backdrop(new TrackMapSettings(Follow: false, GpsLossJoin: join), frames);

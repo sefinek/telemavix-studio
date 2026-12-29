@@ -67,7 +67,7 @@ public static class TelemetryExtraction
 			{
 				offsetFrames[0] = offsetFrames[0] with { StartsAfterGap = true };
 				AppLogger.Info($"{Path.GetFileName(segment.InputPath)} starts {gap:F1} s after the previous file ended (a stop, not a split) - " +
-				               "speed, distance and the route don't run across it");
+					"speed, distance and the route don't run across it");
 			}
 
 			// After a stop the camera may be somewhere else - the previous file's last fix held into this one's
@@ -118,8 +118,8 @@ public static class TelemetryExtraction
 	{
 		double step = (readings[i].Clock - readings[i - 1].Clock).TotalSeconds;
 		return step is > 0 and <= LongestTickSeconds
-		       && (i < 2 || readings[i - 2].Clock <= readings[i - 1].Clock)
-		       && (i + 1 >= readings.Count || readings[i].Clock <= readings[i + 1].Clock);
+			&& (i < 2 || readings[i - 2].Clock <= readings[i - 1].Clock)
+			&& (i + 1 >= readings.Count || readings[i].Clock <= readings[i + 1].Clock);
 	}
 
 	/// <summary>

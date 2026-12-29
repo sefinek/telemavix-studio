@@ -186,7 +186,7 @@ public sealed class MapSourcesTests
 	public void CacheMaxAge_TermsThatSayNothingAreNotPermission()
 	{
 		var sources = new MapSources();
-		TimeSpan unstated = TimeSpan.FromDays(MapTerms.UnstatedCacheDays);
+		var unstated = TimeSpan.FromDays(MapTerms.UnstatedCacheDays);
 
 		Assert.AreEqual(unstated, sources.CacheMaxAge(MapProviders.OpenTopoMapId));
 		Assert.AreEqual(unstated, sources.CacheMaxAge(MapProviders.GugikId));

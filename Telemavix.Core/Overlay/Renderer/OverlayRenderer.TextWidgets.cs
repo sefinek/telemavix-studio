@@ -25,7 +25,7 @@ public sealed partial class OverlayRenderer
 		// all. The GUI signals this with a warning icon next to the widget (see
 		// MainWindow.UsesTimeFallback) rather than marking it inside the burned-in video text.
 		DateTime? utc = frame.Raw.GpsTimestamp ??
-		                _containerRecordingStartUtc?.AddSeconds(frame.Raw.RecordingTimeSeconds);
+			_containerRecordingStartUtc?.AddSeconds(frame.Raw.RecordingTimeSeconds);
 
 		string dateText;
 		if (utc is not { } resolvedUtc)

@@ -2,10 +2,10 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Telemavix.Core;
 using Telemavix.Core.Overlay;
-using Telemavix.Core.Telemetry;
 using Telemavix.Core.Telemetry.External;
 
 namespace Telemavix.Gui;
@@ -500,7 +500,7 @@ public partial class ExternalTrackWindow : Window
 			if (!inRecording && !inFile) continue;
 
 			var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8 };
-			row.Children.Add(new TextBlock { Text = name, Classes = { "rowTitle" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+			row.Children.Add(new TextBlock { Text = name, Classes = { "rowTitle" }, VerticalAlignment = VerticalAlignment.Center });
 			if (inRecording && inFile)
 			{
 				var fromRecording = new RadioButton { Content = Strings.Track_FromRecording, GroupName = kind.ToString(), MinWidth = 110, IsChecked = !wanted.HasFlag(kind) };
@@ -513,7 +513,7 @@ public partial class ExternalTrackWindow : Window
 			}
 			else
 			{
-				var only = new TextBlock { Text = inFile ? Strings.Track_OnlyInFile : Strings.Track_OnlyInRecording, Classes = { "rowHint" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+				var only = new TextBlock { Text = inFile ? Strings.Track_OnlyInFile : Strings.Track_OnlyInRecording, Classes = { "rowHint" }, VerticalAlignment = VerticalAlignment.Center };
 				Grid.SetColumn(only, 1);
 				Grid.SetColumnSpan(only, 2);
 				row.Children.Add(only);

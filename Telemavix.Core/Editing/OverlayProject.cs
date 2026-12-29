@@ -65,7 +65,7 @@ public sealed record OverlayProject(
 	public static OverlayProject Load(string path)
 	{
 		OverlayProject project = JsonSerializer.Deserialize<OverlayProject>(File.ReadAllText(path))
-		                         ?? throw new InvalidDataException(CoreStrings.Project_Empty);
+			?? throw new InvalidDataException(CoreStrings.Project_Empty);
 		if (project.Format > CurrentFormat)
 			throw new InvalidDataException(CoreStrings.Project_Newer);
 		if (project.InputPaths is null || project.Cuts is null)

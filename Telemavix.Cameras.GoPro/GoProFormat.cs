@@ -51,7 +51,7 @@ public sealed class GoProFormat : ICameraFormat
 		List<GpmfPacket> packets = GoProTrack.Read(path);
 		TelemetryExtractionResult result = GoProTelemetryParser.Parse(packets, source.Video.Fps, source.Video.FrameCount);
 		AppLogger.Info($"GoPro telemetry in {name}: {result.Frames.Count} frames from {packets.Count} GPMF packets, " +
-		               $"{result.Frames.Count(f => f.HasGpsFix)} with a GPS fix");
+			$"{result.Frames.Count(f => f.HasGpsFix)} with a GPS fix");
 		return result;
 	}
 

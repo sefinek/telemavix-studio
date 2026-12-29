@@ -139,7 +139,7 @@ public static class TelemetryProcessor
 			else
 			{
 				smoothedGForce += Ema(current.SampleTimeSeconds - frames[i - 1].SampleTimeSeconds, GForceTimeConstantSeconds) *
-				                  (current.GForce - smoothedGForce);
+					(current.GForce - smoothedGForce);
 			}
 
 			SunPosition sun = current.GpsTimestamp is { } ts

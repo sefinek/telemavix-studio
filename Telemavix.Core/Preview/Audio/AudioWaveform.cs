@@ -142,7 +142,7 @@ public sealed class AudioWaveform : IDisposable
 			if (!ct.IsCancellationRequested)
 			{
 				AppLogger.Info($"Timeline waveform: {_peaks[0].Length / (double)BucketsPerSecond:F0} s of audio in " +
-				               $"{(Environment.TickCount64 - started) / 1000.0:F1} s");
+					$"{(Environment.TickCount64 - started) / 1000.0:F1} s");
 				WaveformCache.Save(_segments, _peaks, _loudest);
 			}
 

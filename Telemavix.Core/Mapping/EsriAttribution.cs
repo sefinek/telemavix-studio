@@ -9,7 +9,8 @@ namespace Telemavix.Core.Mapping;
 ///     What a map's own tiles add to its provider's credit: who Esri's imagery of that area comes from, what Esri's street and label
 ///     services name as their sources, and when GUGiK's imagery was retrieved.
 /// </summary>
-public sealed record MapDataCredit(IReadOnlyList<string>? ImagerySources = null, DateOnly? Retrieved = null,
+public sealed record MapDataCredit(
+	IReadOnlyList<string>? ImagerySources = null, DateOnly? Retrieved = null,
 	IReadOnlyList<string>? StreetSources = null, IReadOnlyList<string>? LabelSources = null)
 {
 	/// <summary>Both maps' sources and the earlier date, for a picture drawn from two mosaics. Null when neither adds anything.</summary>
@@ -57,8 +58,8 @@ public static class EsriAttribution
 	internal static bool Covers(string urlTemplate)
 	{
 		return Uri.TryCreate(urlTemplate, UriKind.Absolute, out Uri? uri) &&
-		       uri.Host == "ibasemaps-api.arcgis.com" &&
-		       uri.AbsolutePath.Contains("/World_Imagery/MapServer/", StringComparison.Ordinal);
+			uri.Host == "ibasemaps-api.arcgis.com" &&
+			uri.AbsolutePath.Contains("/World_Imagery/MapServer/", StringComparison.Ordinal);
 	}
 
 	/// <summary>The sources of the imagery shown in `area` at `zoom`, or null when the list can't be had.</summary>
@@ -82,7 +83,7 @@ public static class EsriAttribution
 	/// <summary>The names in a service's "copyrightText", without Powered by Esri and the closing community line, which Compose writes itself.</summary>
 	internal static IReadOnlyList<string> ParseServiceSources(byte[] json)
 	{
-		using JsonDocument document = JsonDocument.Parse(json);
+		using var document = JsonDocument.Parse(json);
 		if (!document.RootElement.TryGetProperty("copyrightText", out JsonElement text) || text.ValueKind != JsonValueKind.String) return [];
 
 		return
@@ -104,7 +105,7 @@ public static class EsriAttribution
 
 	internal static IReadOnlyList<Contributor> Parse(byte[] json)
 	{
-		using JsonDocument document = JsonDocument.Parse(json);
+		using var document = JsonDocument.Parse(json);
 		return
 		[
 			.. document.RootElement.GetProperty("contributors").EnumerateArray().Select(contributor => new Contributor(
@@ -126,7 +127,7 @@ public static class EsriAttribution
 		bool Reaches(Area a)
 		{
 			return zoom >= a.ZoomMin && zoom <= a.ZoomMax && a.Bounds.MinLat <= area.MaxLat && a.Bounds.MaxLat >= area.MinLat &&
-			       a.Bounds.MinLon <= area.MaxLon && a.Bounds.MaxLon >= area.MinLon;
+				a.Bounds.MinLon <= area.MaxLon && a.Bounds.MaxLon >= area.MinLon;
 		}
 
 		return

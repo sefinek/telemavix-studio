@@ -844,9 +844,9 @@ public sealed class LayerTimeline : Control
 				(timing.OutAnimationDurationSeconds ?? timing.AnimationDurationSeconds).ToString("0.0#", CultureInfo.InvariantCulture)),
 			Zone.End => string.Format(Strings.Timeline_Out, timing.DisappearAtSeconds is { } end ? TimeText.Format(end) : Strings.Timeline_End),
 			_ => string.Format(Strings.Timeline_In, TimeText.Format(timing.AppearAtSeconds ?? 0)) +
-			     (_drag == Zone.Body
-				     ? " · " + string.Format(Strings.Timeline_Out, timing.DisappearAtSeconds is { } end ? TimeText.Format(end) : Strings.Timeline_End)
-				     : "")
+				(_drag == Zone.Body
+					? " · " + string.Format(Strings.Timeline_Out, timing.DisappearAtSeconds is { } end ? TimeText.Format(end) : Strings.Timeline_End)
+					: "")
 		};
 	}
 

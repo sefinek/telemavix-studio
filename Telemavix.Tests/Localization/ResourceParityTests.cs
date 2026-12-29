@@ -11,7 +11,7 @@ public sealed partial class ResourceParityTests
 	{
 		return Directory.EnumerateFiles(RepositoryRoot(), "*.resx", SearchOption.AllDirectories)
 			.Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") &&
-			            !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+				!f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
 			.Where(f => Path.GetFileNameWithoutExtension(f).IndexOf('.') < 0)
 			.Select(f => new object[] { Path.GetRelativePath(RepositoryRoot(), f) });
 	}

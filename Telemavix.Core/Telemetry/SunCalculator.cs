@@ -29,7 +29,7 @@ public static class SunCalculator
 		double latRad = AngleMath.DegToRad(latitude);
 
 		double sinAltitude = Math.Sin(latRad) * Math.Sin(declinationRad)
-		                     + Math.Cos(latRad) * Math.Cos(declinationRad) * Math.Cos(hRad);
+			+ Math.Cos(latRad) * Math.Cos(declinationRad) * Math.Cos(hRad);
 		double altitudeRad = Math.Asin(Math.Clamp(sinAltitude, -1, 1));
 
 		double azimuthDenominator = Math.Cos(latRad) * Math.Cos(altitudeRad);

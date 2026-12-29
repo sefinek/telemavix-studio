@@ -1,3 +1,4 @@
+using Telemavix.Core.Overlay;
 #if BUGSNAG
 using Bugsnag;
 using Bugsnag.Payload;
@@ -5,7 +6,6 @@ using Telemavix.Core.Logging;
 using Telemavix.Core.Updates;
 using Exception = System.Exception;
 #endif
-using Telemavix.Core.Overlay;
 
 namespace Telemavix.Core;
 
@@ -100,8 +100,10 @@ public static class CrashReporter
 		{
 			exception["message"] = AppLogger.Scrub(exception.ErrorMessage);
 			foreach (StackTraceLine line in exception.StackTrace)
+			{
 				if (line.FileName is { } file)
 					line.FileName = AppLogger.Scrub(file);
+			}
 		}
 	}
 #else

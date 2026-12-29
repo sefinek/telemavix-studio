@@ -27,7 +27,7 @@ internal static class ExifToolTelemetry
 			throw new InvalidOperationException($"exiftool exited with an error ({exitCode}): {stderr}");
 
 		JsonArray array = JsonNode.Parse(stdout)?.AsArray()
-		                  ?? throw new InvalidOperationException("Empty exiftool output.");
+			?? throw new InvalidOperationException("Empty exiftool output.");
 
 		if (array.Count == 0)
 			throw new InvalidOperationException($"exiftool returned no data for {inputPath}.");

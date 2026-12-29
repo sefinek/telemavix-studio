@@ -75,7 +75,7 @@ public sealed class ExternalTrackFactsTests
 		using var stream = new MemoryStream();
 		FitWriter.Write(Ride(), stream, Producer);
 
-		ExternalTrackFacts facts = ExternalTrackFacts.Of(FitReader.Read(stream.ToArray()));
+		var facts = ExternalTrackFacts.Of(FitReader.Read(stream.ToArray()));
 
 		Assert.IsTrue(facts.Data.HasFlag(TrackData.Altitude) && facts.Data.HasFlag(TrackData.Speed) && facts.Data.HasFlag(TrackData.Battery));
 		Assert.IsFalse(facts.Data.HasFlag(TrackData.HeartRate));

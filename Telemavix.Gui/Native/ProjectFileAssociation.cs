@@ -31,7 +31,7 @@ internal static partial class ProjectFileAssociation
 		using RegistryKey? extension = Registry.CurrentUser.OpenSubKey(ExtensionKey);
 		using RegistryKey? command = Registry.CurrentUser.OpenSubKey($@"{ProgIdKey}\shell\open\command");
 		return extension?.GetValue(null) as string == ProgId &&
-		       string.Equals(command?.GetValue(null) as string, OpenCommand(exe), StringComparison.OrdinalIgnoreCase);
+			string.Equals(command?.GetValue(null) as string, OpenCommand(exe), StringComparison.OrdinalIgnoreCase);
 	}
 
 	[SupportedOSPlatform("windows")]

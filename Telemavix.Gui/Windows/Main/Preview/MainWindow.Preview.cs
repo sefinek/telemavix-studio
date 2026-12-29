@@ -82,7 +82,7 @@ public partial class MainWindow
 			foreach (PreviewTimeline timeline in Timelines) timeline.Files = files;
 			RefreshLayers();
 			AppLogger.Info($"Preview UI: preparation {preparationMs} ms, player {playerMs} ms, " +
-			               $"editors and timelines {openingTime.ElapsedMilliseconds - preparationMs - playerMs} ms, total {openingTime.ElapsedMilliseconds} ms");
+				$"editors and timelines {openingTime.ElapsedMilliseconds - preparationMs - playerMs} ms, total {openingTime.ElapsedMilliseconds} ms");
 		}
 		catch (Exception ex)
 		{

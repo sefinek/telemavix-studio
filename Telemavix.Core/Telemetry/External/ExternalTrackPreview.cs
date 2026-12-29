@@ -38,7 +38,7 @@ public static class ExternalTrackPreview
 		sync.Validate();
 		if (!track.HasPositions || !double.IsFinite(recordingSeconds) || recordingSeconds <= 0) return false;
 		return (sync.At(0) - track.StartUtc).TotalSeconds > toleranceSeconds ||
-		       (track.EndUtc - sync.At(recordingSeconds)).TotalSeconds > toleranceSeconds;
+			(track.EndUtc - sync.At(recordingSeconds)).TotalSeconds > toleranceSeconds;
 	}
 
 	public static TimeRange? RecordingRange(ExternalTrack track, TrackSynchronization sync, double recordingSeconds)

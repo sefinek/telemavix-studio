@@ -4,7 +4,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using SkiaSharp;
 using Telemavix.Core.Overlay;
 
@@ -359,7 +358,7 @@ public partial class MainWindow
 		// A palette item's child is either the label itself or a Grid holding it (plus e.g. the fallback warning icon).
 		Control? child = GetPaletteItem(type)?.Child;
 		TextBlock? label = child as TextBlock ??
-		                   (child as Panel)?.Children.OfType<TextBlock>().FirstOrDefault(t => t.Classes.Contains("overlayListItemText"));
+			(child as Panel)?.Children.OfType<TextBlock>().FirstOrDefault(t => t.Classes.Contains("overlayListItemText"));
 		return label?.Text ?? type.ToString();
 	}
 
@@ -689,7 +688,7 @@ public partial class MainWindow
 		{
 			MapAttributionElement { Id: OverlayPreset.BackdropCreditId } when _fullTelemetry?.Backdrop is not null => false,
 			MapAttributionElement => ActiveElements.Count(e => e is MapAttributionElement { Id: not OverlayPreset.BackdropCreditId }) > 1
-			                         || !MapCreditTimingLocked(MapSourcesForRoute()),
+				|| !MapCreditTimingLocked(MapSourcesForRoute()),
 			WatermarkElement => ActiveElements.OfType<WatermarkElement>().Count() > 1,
 			_ => true
 		};

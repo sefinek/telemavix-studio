@@ -334,6 +334,6 @@ public partial class MainWindow
 	private void UpdateCutScrim(TimeSpan position)
 	{
 		CutScrim.IsVisible = _previewFrameSize is not null && _outputTimeline is { } timeline &&
-		                     timeline.ToOutputSeconds(position.TotalSeconds) is null;
+			timeline.ToOutputSeconds(position.TotalSeconds) is null;
 	}
 }

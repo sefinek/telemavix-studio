@@ -47,7 +47,7 @@ public partial class MainWindow
 	private void ApplySecondScreenSettings(OverlaySettings settings)
 	{
 		bool moved = _secondScreen is not null && settings.SecondScreenEnabled && SecondScreenTarget(settings) is { } target
-		             && MonitorChoice.KeyOf(target) != _secondScreenKey;
+			&& MonitorChoice.KeyOf(target) != _secondScreenKey;
 		if (_secondScreen is not null && (!settings.SecondScreenEnabled || moved)) CloseSecondScreen();
 		if (_secondScreen is null && settings.SecondScreenEnabled) OpenSecondScreen();
 	}

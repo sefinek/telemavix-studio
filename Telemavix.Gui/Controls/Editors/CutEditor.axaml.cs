@@ -291,7 +291,7 @@ public partial class CutEditor : UserControl
 	private void RefreshOverlapNote()
 	{
 		OverlapNote.IsVisible = _rows.Any(r => Joins(r.From.Text, r.To.Text) &&
-		                                       TransitionKinds[Math.Max(0, r.Kind.SelectedIndex)].Kind is { } k && new CutTransition(k).Overlaps);
+			TransitionKinds[Math.Max(0, r.Kind.SelectedIndex)].Kind is { } k && new CutTransition(k).Overlaps);
 	}
 
 	private void RenumberRows()

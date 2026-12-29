@@ -277,7 +277,7 @@ public partial class SettingsWindow : Window
 	{
 		NvencPresetCombo.SelectedItem = NvencPresetOptions.FirstOrDefault(o => o.Value == settings.NvencPreset) ?? NvencPresetOptions[0];
 		BitrateCombo.SelectedItem = BitrateOptions.FirstOrDefault(o => Math.Abs(o.Value - settings.OutputBitrateMultiplier) < 0.001)
-		                            ?? BitrateOptions[0];
+			?? BitrateOptions[0];
 		OutputResolutionCombo.SelectedItem = OutputResolutionOptions.FirstOrDefault(o => o.Value == settings.OutputResolution) ?? OutputResolutionOptions[0];
 		OutputAspectCombo.SelectedItem = OutputAspectOptions.FirstOrDefault(o => o.Value == settings.OutputAspect) ?? OutputAspectOptions[0];
 		OutputAspectBarsCheck.IsChecked = settings.OutputPadToAspect;
@@ -295,7 +295,7 @@ public partial class SettingsWindow : Window
 		string theme = AppThemes.Normalize(settings.AppTheme);
 		ThemeCombo.SelectedItem = AppThemes.Options.First(o => o.Value == theme);
 		InterfaceScaleCombo.SelectedItem = InterfaceScaleOptions.FirstOrDefault(o => Math.Abs(o.Value - settings.InterfaceScale) < 0.001)
-		                                   ?? InterfaceScaleOptions[1];
+			?? InterfaceScaleOptions[1];
 		LanguageCombo.SelectedItem = LanguageOptions.FirstOrDefault(o => o.Value == settings.UiLanguage) ?? LanguageOptions[0];
 		PreviewTimeFormat timeFormat = PreviewTimeFormats.Parse(settings.PreviewTimeFormat);
 		TimeFormatCombo.SelectedItem = PreviewTimeFormats.Options.First(o => o.Value == timeFormat);
@@ -308,7 +308,7 @@ public partial class SettingsWindow : Window
 		ReopenLastProjectCheck.IsChecked = settings.ReopenLastProject;
 		AutoSaveCombo.SelectedItem = AutoSaveOptions.FirstOrDefault(o => o.Value == settings.AutoSaveMinutes) ?? AutoSaveOptions[0];
 		CacheCleanupCombo.SelectedItem = CacheCleanupOptions.FirstOrDefault(o => o.Value == settings.CacheCleanupDays) ??
-		                                 CacheCleanupOptions.First(o => o.Value == new OverlaySettings().CacheCleanupDays);
+			CacheCleanupOptions.First(o => o.Value == new OverlaySettings().CacheCleanupDays);
 		LoopByDefaultCheck.IsChecked = settings.LoopByDefault;
 		PreviewShadowsCheck.IsChecked = settings.PreviewShadows;
 		DisableShadowsCheck.IsChecked = settings.DisableShadows;
@@ -363,7 +363,7 @@ public partial class SettingsWindow : Window
 	{
 		bool enabled = PreserveCameraMetadataCheck.IsChecked == true;
 		MetadataSerialCheck.IsEnabled = enabled &&
-		                                (MetadataTelemetryCheck.IsChecked == true || MetadataThumbnailsCheck.IsChecked == true);
+			(MetadataTelemetryCheck.IsChecked == true || MetadataThumbnailsCheck.IsChecked == true);
 
 		List<string> kept = [];
 		if (MetadataTelemetryCheck.IsChecked == true) kept.Add(Strings.Settings_KeepTelemetry);

@@ -129,7 +129,7 @@ public partial class MainWindow
 				summary.Video.Width, summary.Video.Height, FormatFps(summary.Video.Fps), summary.Video.BitRate / 1_000_000));
 			AppLogger.Info(
 				string.Format(Strings.Summary_LogColor, $"{summary.Video.ColorPrimaries ?? "?"} / {summary.Video.ColorTransfer ?? "?"} / " +
-				                                        $"{summary.Video.ColorSpace ?? "?"} ({summary.Video.ColorRange ?? "?"})"));
+					$"{summary.Video.ColorSpace ?? "?"} ({summary.Video.ColorRange ?? "?"})"));
 			if (summary.Fisheye is { } lenses)
 			{
 				AppendLog(string.Format(Strings.Summary_Log360, $"{lenses.LensSize}x{lenses.LensSize}",
@@ -140,7 +140,7 @@ public partial class MainWindow
 				FormatHelper.FormatBytes(summary.FileSizeBytes)));
 			AppendLog(summary.Audio is { } audio
 				? string.Format(Strings.Summary_LogAudio, $"{audio.CodecName.ToUpperInvariant()}, {audio.SampleRate / 1000.0:0.###} kHz, " +
-				                                          (audio.Channels == 1 ? Strings.Summary_AudioMono : audio.Channels == 2 ? Strings.Summary_AudioStereo : Plural.Format(Strings.Summary_AudioChannels, audio.Channels)))
+					(audio.Channels == 1 ? Strings.Summary_AudioMono : audio.Channels == 2 ? Strings.Summary_AudioStereo : Plural.Format(Strings.Summary_AudioChannels, audio.Channels)))
 				: Strings.Summary_LogAudioNone);
 
 			AppendLog(string.Format(Strings.Summary_LogCameraModel, summary.CameraModel ?? Strings.Common_Unknown));
@@ -249,7 +249,7 @@ public partial class MainWindow
 			SetPhase(UiPhase.SummaryReady);
 			SetRenderButtons(CanRenderTelemetry);
 			AppLogger.Info($"Recording load: summary {summaryMs} ms, track {trackMs} ms, analysis and controls {analysisMs} ms, " +
-			               $"preview {loadingTime.ElapsedMilliseconds - summaryMs - trackMs - analysisMs} ms, total {loadingTime.ElapsedMilliseconds} ms");
+				$"preview {loadingTime.ElapsedMilliseconds - summaryMs - trackMs - analysisMs} ms, total {loadingTime.ElapsedMilliseconds} ms");
 			ResetHistory();
 			MarkClean();
 
@@ -531,7 +531,7 @@ public partial class MainWindow
 			return rows;
 		}
 
-		TelemetryOverview o = TelemetryOverview.Of(summary.DerivedFrames ?? []);
+		var o = TelemetryOverview.Of(summary.DerivedFrames ?? []);
 		double percent = OverlaySettingsStore.Load().SpeedCorrectionPercent;
 		(string max, string? maxTip) = RecordingSpeeds().PeakKmh is { } measured
 			? ($"{SpeedCalibration.Corrected(measured, percent):0.#} km/h", percent > 0 ? string.Format(Strings.Summary_MaxSpeedCorrectedTip, measured, percent) : Strings.Summary_MaxSpeedTip)

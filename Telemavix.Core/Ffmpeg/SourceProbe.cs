@@ -201,7 +201,7 @@ public static partial class SourceProbe
 	{
 		(int width, int height) = Reframing.OutputSize(fisheye);
 		long lensBitRate = lenses.BitRate +
-		                   (long.TryParse(secondStream?["bit_rate"]?.GetValue<string>(), CultureInfo.InvariantCulture, out long second) ? second : 0);
+			(long.TryParse(secondStream?["bit_rate"]?.GetValue<string>(), CultureInfo.InvariantCulture, out long second) ? second : 0);
 		double lensPixels = fisheye.Layout == FisheyeLayout.TwoStreams ? 2.0 * lenses.Width * lenses.Height : (double)lenses.Width * lenses.Height;
 		return lenses with { Width = width, Height = height, BitRate = (long)Math.Round(lensBitRate * (width * (double)height / lensPixels)) };
 	}
@@ -301,8 +301,8 @@ public static partial class SourceProbe
 	private static string? ResolveTimecode(JsonNode videoStream, JsonArray streams, JsonNode root)
 	{
 		return videoStream["tags"]?["timecode"]?.GetValue<string>()
-		       ?? streams.Select(s => s?["tags"]?["timecode"]?.GetValue<string>()).FirstOrDefault(t => t is not null)
-		       ?? root["format"]?["tags"]?["timecode"]?.GetValue<string>();
+			?? streams.Select(s => s?["tags"]?["timecode"]?.GetValue<string>()).FirstOrDefault(t => t is not null)
+			?? root["format"]?["tags"]?["timecode"]?.GetValue<string>();
 	}
 
 	private static long ResolveVideoBitRate(JsonNode videoStream, JsonNode? audioStream, JsonNode root)
@@ -311,8 +311,8 @@ public static partial class SourceProbe
 		if (videoBitRate is not null) return long.Parse(videoBitRate);
 
 		string formatBitRateStr = root["format"]?["bit_rate"]?.GetValue<string>()
-		                          ?? throw new InvalidOperationException(
-			                          "ffprobe reported no bit_rate for the video stream or the container format.");
+			?? throw new InvalidOperationException(
+				"ffprobe reported no bit_rate for the video stream or the container format.");
 		long formatBitRate = long.Parse(formatBitRateStr);
 
 		// format.bit_rate covers every stream in the container; when the video stream doesn't

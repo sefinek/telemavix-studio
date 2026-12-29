@@ -194,9 +194,9 @@ public static partial class DependencyVersionChecker
 	private static bool IsOlder(string? installed, string? latest)
 	{
 		return installed is not null && latest is not null &&
-		       Version.TryParse(installed, out Version? installedVersion) &&
-		       Version.TryParse(latest, out Version? latestVersion) &&
-		       installedVersion < latestVersion;
+			Version.TryParse(installed, out Version? installedVersion) &&
+			Version.TryParse(latest, out Version? latestVersion) &&
+			installedVersion < latestVersion;
 	}
 
 	private static Task<(int ExitCode, string Stdout, string Stderr)> RunAsync(string command, string[] args, CancellationToken ct)

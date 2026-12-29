@@ -37,48 +37,48 @@ string[] options =
 ];
 string[] flags = ["--no-level", "--no-audio", "--each", "--track-supplement"];
 const string usage = "Usage: Telemavix.Cli <input1> [input2 ...] [-o <output.mp4>] [--frames N] [--from <time>] [--to <time>] [--cut <time>-<time> ...] [--view <yaw>,<pitch>,<roll>[,<fov>]] [--no-level] [--orientation <auto|0|180>] [--no-audio] [--encoder <name>] [--track <file.fit|file.gpx|FlightRecord.txt> [--track-offset <seconds> | --track-anchor <video-time>=<UTC> ...]]\n" +
-                     "                         [--volume <time>:<dB>,...] [--music <file>[;start=..][;in=..][;len=..][;db=..][;fadein=..][;fadeout=..][;duck=..][;loop] ...]\n" +
-                     "                         [--settings-preset <name>] [--layout <name>] [--profile <name>] [--aspect <shape>] [--alpha <prores|vp9>] [--existing <skip|overwrite|number>]\n" +
-                     "  inputs are the camera's own recordings (DJI Osmo Action, GoPro, Insta360 or a DJI drone - which needs its flight log as --track)\n" +
-                     "  <time> is seconds (90, 90.5) or [h:]mm:ss[.fff] (1:30, 1:02:03.25) on the combined timeline of all inputs\n" +
-                     "  --cut removes that part from the video and the telemetry; repeat it for several cuts. Add @fade or @white (optionally =seconds, e.g. 1:00-1:10@fade=1) to fade through black or white where the cut joins the kept parts, or @cross, @wipeleft, @wiperight, @slideleft, @slideright to blend them (the output gets shorter by that length)\n" +
-                     "  --no-audio leaves the sound track out of the output\n" +
-                     "  --volume sets the sound's level over the recording: points of <time>:<dB> joined by straight lines, 'off' for silence (0:off,2:0 fades in)\n" +
-                     "  --music mixes a music file over the sound; times are on the output after cuts. Repeat it for several clips. 'len' is needed with 'loop'\n" +
-                     "  --view <yaw>,<pitch>,<roll>[,<fov>] frames a 360 recording's flat picture, in degrees (default 0,0,0,100),\n" +
-                     "         leveled by the camera's accelerometer unless --no-level\n" +
-                     "  --orientation shows the stored picture as it is (0) or turned by half a turn (180) instead of as the file says (auto); tilt follows it\n" +
-                     "  --encoder picks ffmpeg's video encoder (hevc_nvenc, hevc_amf, hevc_qsv, libx265, or h264_* / libx264 for H.264 output)\n" +
-                     "         instead of the first one that works here; one that doesn't write the output's codec is ignored\n" +
-                     "  --settings-preset, --layout and --profile (an export profile) take a name or id from --list-presets; they apply to this render only\n" +
-                     "  --aspect gives the picture another shape (16:9, 9:16, 4:5, 1:1 or 4:3): cut from the middle, or with @bars (9:16@bars) the whole picture on black bars\n" +
-                     "  --alpha renders the overlay alone on a transparent background (ProRes 4444 .mov or VP9 .webm) instead of the video\n" +
-                     "  --existing says what to do when the output is already there (default: overwrite)\n" +
-                     "  --track puts a FIT or GPX track from another device (a bike computer, a watch) on the telemetry: its position, altitude and\n" +
-                     "         speed. --track-anchor <video-time>=<GPS-UTC> aligns an event, e.g. 18.5=2026-01-01T12:00:00Z. Repeat once to correct clock drift.\n" +
-                     "         Anchors use the combined recording before cuts and work without the camera's date. --track-offset <seconds> instead adds to\n" +
-                     "         the camera's creation time. Without either, motion is used for an approximate alignment that needs visual verification.\n" +
-                     "         Timer pauses and GPS gaps leave position and speed unavailable; they do not shorten the timeline.\n" +
-                     "         --track-supplement keeps the recording's own position, speed and time (a DJI camera fed by Telemavix GPS) and takes from the track\n" +
-                     "         only what the camera lacks: a fix where it lost one, the phone's readings, battery, heart rate, cadence.\n" +
-                     "         --track-use <all|none|position,altitude,temperature,satellites> says which readings come from the track where both it and the recording have them\n" +
-                     "         (the rest stays the recording's, and the track fills only what it lacks): 'all' is the default, 'none' is --track-supplement.\n" +
-                     "       Telemavix.Cli <project.ovproj> [<project2.ovproj> ...] [<recording> ...] [-o <output>] [--profile <name>] [--alpha <prores|vp9>] [--existing <skip|overwrite|number>]\n" +
-                     "  renders saved projects one after another, as the GUI would: recordings, cuts, overlay, sound, music, track and settings preset come from\n" +
-                     "  the project. A failed one doesn't stop the rest. Recordings given beside projects are rendered after them, with the options above\n" +
-                     "  (--existing defaults to skip for projects). -o only when there is one thing to render\n" +
-                     "  --each renders every recording by itself instead of joining them as one (not with --track)\n" +
-                     "       Telemavix.Cli <input1> [input2 ...] --export-telemetry <file.csv|file.gpx> [--telemetry-interval <seconds>]\n" +
-                     "  writes the processed telemetry (speed, heading, slope, distance, tilt, G) of the whole recording instead of rendering\n" +
-                     "       Telemavix.Cli <input1> [input2 ...] --report [--expect-lean <right|left|nose-up|nose-down>]\n" +
-                     "  prints what the telemetry says about itself (GPS fix, accelerometer scale, tilt range); with --expect-lean, for a recording\n" +
-                     "  made leaning the camera that way, checks that roll or pitch has the right sign (exit code 1 when it doesn't)\n" +
-                     "       Telemavix.Cli --list-presets\n" +
-                     "  lists the overlay layouts, settings presets and export profiles the options above take\n" +
-                     "       Telemavix.Cli --encoder-test\n" +
-                     "  tries every video encoder (NVIDIA, AMD, Intel, CPU) the way a render would and prints what ffmpeg says about a failure\n" +
-                     "       Telemavix.Cli --install-dependencies [ffmpeg] [exiftool]\n" +
-                     "  installs the listed tools (default: ffmpeg) through the system's package manager, if they're missing";
+	"                         [--volume <time>:<dB>,...] [--music <file>[;start=..][;in=..][;len=..][;db=..][;fadein=..][;fadeout=..][;duck=..][;loop] ...]\n" +
+	"                         [--settings-preset <name>] [--layout <name>] [--profile <name>] [--aspect <shape>] [--alpha <prores|vp9>] [--existing <skip|overwrite|number>]\n" +
+	"  inputs are the camera's own recordings (DJI Osmo Action, GoPro, Insta360 or a DJI drone - which needs its flight log as --track)\n" +
+	"  <time> is seconds (90, 90.5) or [h:]mm:ss[.fff] (1:30, 1:02:03.25) on the combined timeline of all inputs\n" +
+	"  --cut removes that part from the video and the telemetry; repeat it for several cuts. Add @fade or @white (optionally =seconds, e.g. 1:00-1:10@fade=1) to fade through black or white where the cut joins the kept parts, or @cross, @wipeleft, @wiperight, @slideleft, @slideright to blend them (the output gets shorter by that length)\n" +
+	"  --no-audio leaves the sound track out of the output\n" +
+	"  --volume sets the sound's level over the recording: points of <time>:<dB> joined by straight lines, 'off' for silence (0:off,2:0 fades in)\n" +
+	"  --music mixes a music file over the sound; times are on the output after cuts. Repeat it for several clips. 'len' is needed with 'loop'\n" +
+	"  --view <yaw>,<pitch>,<roll>[,<fov>] frames a 360 recording's flat picture, in degrees (default 0,0,0,100),\n" +
+	"         leveled by the camera's accelerometer unless --no-level\n" +
+	"  --orientation shows the stored picture as it is (0) or turned by half a turn (180) instead of as the file says (auto); tilt follows it\n" +
+	"  --encoder picks ffmpeg's video encoder (hevc_nvenc, hevc_amf, hevc_qsv, libx265, or h264_* / libx264 for H.264 output)\n" +
+	"         instead of the first one that works here; one that doesn't write the output's codec is ignored\n" +
+	"  --settings-preset, --layout and --profile (an export profile) take a name or id from --list-presets; they apply to this render only\n" +
+	"  --aspect gives the picture another shape (16:9, 9:16, 4:5, 1:1 or 4:3): cut from the middle, or with @bars (9:16@bars) the whole picture on black bars\n" +
+	"  --alpha renders the overlay alone on a transparent background (ProRes 4444 .mov or VP9 .webm) instead of the video\n" +
+	"  --existing says what to do when the output is already there (default: overwrite)\n" +
+	"  --track puts a FIT or GPX track from another device (a bike computer, a watch) on the telemetry: its position, altitude and\n" +
+	"         speed. --track-anchor <video-time>=<GPS-UTC> aligns an event, e.g. 18.5=2026-01-01T12:00:00Z. Repeat once to correct clock drift.\n" +
+	"         Anchors use the combined recording before cuts and work without the camera's date. --track-offset <seconds> instead adds to\n" +
+	"         the camera's creation time. Without either, motion is used for an approximate alignment that needs visual verification.\n" +
+	"         Timer pauses and GPS gaps leave position and speed unavailable; they do not shorten the timeline.\n" +
+	"         --track-supplement keeps the recording's own position, speed and time (a DJI camera fed by Telemavix GPS) and takes from the track\n" +
+	"         only what the camera lacks: a fix where it lost one, the phone's readings, battery, heart rate, cadence.\n" +
+	"         --track-use <all|none|position,altitude,temperature,satellites> says which readings come from the track where both it and the recording have them\n" +
+	"         (the rest stays the recording's, and the track fills only what it lacks): 'all' is the default, 'none' is --track-supplement.\n" +
+	"       Telemavix.Cli <project.ovproj> [<project2.ovproj> ...] [<recording> ...] [-o <output>] [--profile <name>] [--alpha <prores|vp9>] [--existing <skip|overwrite|number>]\n" +
+	"  renders saved projects one after another, as the GUI would: recordings, cuts, overlay, sound, music, track and settings preset come from\n" +
+	"  the project. A failed one doesn't stop the rest. Recordings given beside projects are rendered after them, with the options above\n" +
+	"  (--existing defaults to skip for projects). -o only when there is one thing to render\n" +
+	"  --each renders every recording by itself instead of joining them as one (not with --track)\n" +
+	"       Telemavix.Cli <input1> [input2 ...] --export-telemetry <file.csv|file.gpx> [--telemetry-interval <seconds>]\n" +
+	"  writes the processed telemetry (speed, heading, slope, distance, tilt, G) of the whole recording instead of rendering\n" +
+	"       Telemavix.Cli <input1> [input2 ...] --report [--expect-lean <right|left|nose-up|nose-down>]\n" +
+	"  prints what the telemetry says about itself (GPS fix, accelerometer scale, tilt range); with --expect-lean, for a recording\n" +
+	"  made leaning the camera that way, checks that roll or pitch has the right sign (exit code 1 when it doesn't)\n" +
+	"       Telemavix.Cli --list-presets\n" +
+	"  lists the overlay layouts, settings presets and export profiles the options above take\n" +
+	"       Telemavix.Cli --encoder-test\n" +
+	"  tries every video encoder (NVIDIA, AMD, Intel, CPU) the way a render would and prints what ffmpeg says about a failure\n" +
+	"       Telemavix.Cli --install-dependencies [ffmpeg] [exiftool]\n" +
+	"  installs the listed tools (default: ffmpeg) through the system's package manager, if they're missing";
 
 if (args.Length == 0)
 {
@@ -116,7 +116,7 @@ double? rangeEnd = null;
 List<TimeRange> cutOuts = [];
 ReframeView? view = null;
 bool level = true;
-var orientation = PictureOrientation.Auto;
+PictureOrientation orientation = PictureOrientation.Auto;
 string? encoder = null;
 string? trackPath = null;
 double? trackOffset = null;
@@ -215,7 +215,7 @@ for (; i < args.Length; i++)
 			rangeEnd = to;
 			break;
 		case "--cut" when value.Split('@') is [var cutRange, .. var cutExtra] && cutExtra.Length <= 1 && cutRange.Split('-') is [var cutFrom, var cutTo] &&
-		                  TimeText.TryParse(cutFrom, out double cutStart) && TimeText.TryParse(cutTo, out double cutEnd) && cutEnd > cutStart:
+			TimeText.TryParse(cutFrom, out double cutStart) && TimeText.TryParse(cutTo, out double cutEnd) && cutEnd > cutStart:
 			CutTransition? transition = null;
 			if (cutExtra.Length == 1)
 			{
@@ -240,7 +240,7 @@ for (; i < args.Length; i++)
 			trackPath = value;
 			break;
 		case "--track-offset" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedOffset) &&
-		                           double.IsFinite(parsedOffset):
+			double.IsFinite(parsedOffset):
 			trackOffset = parsedOffset;
 			break;
 		case "--track-use" when TryParseTrackUse(value, out TrackOverlap parsedUse):
@@ -284,7 +284,7 @@ for (; i < args.Length; i++)
 			exportTelemetryPath = value;
 			break;
 		case "--telemetry-interval" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedInterval) &&
-		                                 double.IsFinite(parsedInterval) && parsedInterval >= 0:
+			double.IsFinite(parsedInterval) && parsedInterval >= 0:
 			telemetryInterval = parsedInterval;
 			break;
 		case "--expect-lean" when TelemetryReport.ParseLean(value) is { } parsedLean:

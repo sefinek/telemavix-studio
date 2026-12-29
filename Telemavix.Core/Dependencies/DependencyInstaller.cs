@@ -116,7 +116,7 @@ public static class DependencyInstaller
 		(string appPath, string[] appArgs) = AppCommand.Current();
 		string wingetArgs = string.Join(' ', Winget.UpgradeArgs(packageId, version).Select(PowerShellLiteral));
 		string relaunch = $"Start-Process -FilePath {PowerShellLiteral(appPath)}" +
-		                  (appArgs.Length == 0 ? "" : $" -ArgumentList {string.Join(',', appArgs.Select(PowerShellLiteral))}");
+			(appArgs.Length == 0 ? "" : $" -ArgumentList {string.Join(',', appArgs.Select(PowerShellLiteral))}");
 
 		return string.Join('\n',
 			$"$Host.UI.RawUI.WindowTitle = {PowerShellLiteral($"Updating {tool.DisplayName}")}",

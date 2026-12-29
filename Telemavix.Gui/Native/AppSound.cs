@@ -82,12 +82,12 @@ internal static class AppSound
 		Span<byte> header = stackalloc byte[44];
 		stream.ReadExactly(header);
 		if (!header[..4].SequenceEqual("RIFF"u8) || !header[8..16].SequenceEqual("WAVEfmt "u8)
-		                                         || BinaryPrimitives.ReadInt32LittleEndian(header[16..]) != 16
-		                                         || BinaryPrimitives.ReadInt16LittleEndian(header[20..]) != 1
-		                                         || BinaryPrimitives.ReadInt16LittleEndian(header[22..]) != 2
-		                                         || BinaryPrimitives.ReadInt32LittleEndian(header[24..]) != 48000
-		                                         || BinaryPrimitives.ReadInt16LittleEndian(header[34..]) != 16
-		                                         || !header[36..40].SequenceEqual("data"u8))
+		    || BinaryPrimitives.ReadInt32LittleEndian(header[16..]) != 16
+		    || BinaryPrimitives.ReadInt16LittleEndian(header[20..]) != 1
+		    || BinaryPrimitives.ReadInt16LittleEndian(header[22..]) != 2
+		    || BinaryPrimitives.ReadInt32LittleEndian(header[24..]) != 48000
+		    || BinaryPrimitives.ReadInt16LittleEndian(header[34..]) != 16
+		    || !header[36..40].SequenceEqual("data"u8))
 			throw new InvalidDataException($"Invalid UI sound format: {name}");
 
 		int bytes = BinaryPrimitives.ReadInt32LittleEndian(header[40..]);

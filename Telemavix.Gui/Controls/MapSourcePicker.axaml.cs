@@ -234,7 +234,7 @@ public sealed partial class MapSourcePicker : UserControl
 			MapCache.Allowed => (Strings.MapTerms_CacheAllowed, Palette.Success),
 			MapCache.Forbidden => (Strings.MapTerms_CacheForbidden, Palette.Danger),
 			MapCache.Temporary => (Strings.MapTerms_CacheTemporary, Palette.Warning),
-			_ => (Strings.MapTerms_CacheNotStated, (IBrush?)null)
+			_ => (Strings.MapTerms_CacheNotStated, null)
 		};
 		Fact(Strings.MapTerms_Cache, cache, cacheColor);
 		if (terms.Region is { } region) Fact(Strings.MapTerms_Coverage, region.Name);

@@ -45,6 +45,6 @@ internal static class DjiFrozenFix
 	private static bool Repeats(TelemetryFrame first, TelemetryFrame frame)
 	{
 		return first is { HasGpsFix: true, GpsTimestamp: not null } && frame.HasGpsFix && frame.GpsTimestamp == first.GpsTimestamp
-		       && frame.Latitude == first.Latitude && frame.Longitude == first.Longitude;
+			&& frame.Latitude == first.Latitude && frame.Longitude == first.Longitude;
 	}
 }

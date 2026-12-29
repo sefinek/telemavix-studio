@@ -28,7 +28,7 @@ public static class TrackConflicts
 	/// <summary>What the recording's own telemetry holds.</summary>
 	public static TrackOverlap Camera(IReadOnlyList<TelemetryFrame> frames)
 	{
-		var has = TrackOverlap.None;
+		TrackOverlap has = TrackOverlap.None;
 		if (frames.Any(f => f.HasGpsFix && (f.Latitude != 0 || f.Longitude != 0))) has |= TrackOverlap.Position | TrackOverlap.Altitude;
 		if (frames.Any(f => f.AmbientTemperatureCelsius is not null)) has |= TrackOverlap.Temperature;
 		if (frames.Any(f => f.GpsSatellites is not null)) has |= TrackOverlap.Satellites;
@@ -38,7 +38,7 @@ public static class TrackConflicts
 	/// <summary>What the track file holds. A track with no route (a phone's readings without a GPS signal) has no position or altitude.</summary>
 	public static TrackOverlap Track(ExternalTrack track)
 	{
-		var has = TrackOverlap.None;
+		TrackOverlap has = TrackOverlap.None;
 		if (track.HasPositions)
 		{
 			has |= TrackOverlap.Position;

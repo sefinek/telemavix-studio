@@ -46,7 +46,7 @@ public static class OutputVideo
 			? (double)source.Width * source.Height * Math.Pow(Math.Min(width / (double)source.Width, height / (double)source.Height), 2)
 			: (double)width * height;
 		double bitrateScale = pictureArea / ((double)source.Width * source.Height) *
-		                      (codec == "h264" && source.CodecName != "h264" ? H264BitrateFactor : 1);
+			(codec == "h264" && source.CodecName != "h264" ? H264BitrateFactor : 1);
 		return source with
 		{
 			CodecName = codec,

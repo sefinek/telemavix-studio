@@ -47,7 +47,7 @@ public sealed class IconView : Control
 		double size = Math.Min(Bounds.Width, Bounds.Height);
 		double scale = size / GridSize;
 		Matrix transform = Matrix.CreateScale(scale, scale) *
-		                   Matrix.CreateTranslation((Bounds.Width - size) / 2, (Bounds.Height - size) / 2);
+			Matrix.CreateTranslation((Bounds.Width - size) / 2, (Bounds.Height - size) / 2);
 		using (context.PushTransform(transform))
 			context.DrawGeometry(Foreground, null, Data);
 	}

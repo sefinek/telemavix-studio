@@ -44,8 +44,10 @@ public static class MapTileCache
 		_ = Task.Run(async () =>
 		{
 			using var timer = new PeriodicTimer(SweepInterval);
-			do Sweep();
-			while (await timer.WaitForNextTickAsync());
+			do
+			{
+				Sweep();
+			} while (await timer.WaitForNextTickAsync());
 		});
 	}
 
@@ -112,7 +114,7 @@ public static class MapTileCache
 		var folders = new DirectoryInfo(root);
 		if (!folders.Exists) return 0;
 
-		Dictionary<string, string> current = currentTemplates.Distinct().ToDictionary(ServerId, StringComparer.OrdinalIgnoreCase);
+		var current = currentTemplates.Distinct().ToDictionary(ServerId, StringComparer.OrdinalIgnoreCase);
 		int deleted = 0;
 		foreach (DirectoryInfo folder in folders.GetDirectories())
 		{

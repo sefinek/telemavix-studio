@@ -164,7 +164,7 @@ internal static unsafe partial class WindowsGpuLoad
 	private static long Luid(string high, string low)
 	{
 		return (long)(((ulong)uint.Parse(high, NumberStyles.HexNumber, CultureInfo.InvariantCulture) << 32) |
-		              uint.Parse(low, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+			uint.Parse(low, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
 	}
 
 	[GeneratedRegex(@"^pid_(?<pid>\d+)_luid_0x(?<high>[0-9A-Fa-f]+)_0x(?<low>[0-9A-Fa-f]+)_phys_\d+_eng_(?<eng>\d+)_engtype_(?<type>.*)$")]

@@ -293,7 +293,7 @@ public sealed class ExternalTrack
 	private static bool IsPosition(ExternalTrackPoint point)
 	{
 		return double.IsFinite(point.Latitude) && double.IsFinite(point.Longitude) && Math.Abs(point.Latitude) <= 90 && Math.Abs(point.Longitude) <= 180 &&
-		       !(point.Latitude == 0 && point.Longitude == 0);
+			!(point.Latitude == 0 && point.Longitude == 0);
 	}
 
 	/// <summary>
@@ -364,7 +364,7 @@ public sealed class ExternalTrack
 	///     between them (Telemavix GPS writes one for every second its GPS has no signal, so even a drop of a second is known, not guessed from the interval).
 	/// </summary>
 	private bool Connected(ExternalTrackPoint from, ExternalTrackPoint to) => !to.StartsAfterGap && (to.Utc - from.Utc).TotalSeconds <= _lostStepSeconds &&
-	                                                                          !Pauses.Any(p => p.FromUtc < to.Utc && p.ToUtc > from.Utc) && !HasRecordWithoutPosition(from.Utc, to.Utc);
+		!Pauses.Any(p => p.FromUtc < to.Utc && p.ToUtc > from.Utc) && !HasRecordWithoutPosition(from.Utc, to.Utc);
 
 	private bool HasRecordWithoutPosition(DateTime from, DateTime to)
 	{

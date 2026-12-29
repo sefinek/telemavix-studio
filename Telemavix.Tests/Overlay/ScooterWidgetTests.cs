@@ -1,4 +1,6 @@
 using System.Text.Json;
+using SkiaSharp;
+using Telemavix.Core.Localization;
 using Telemavix.Core.Overlay;
 using Telemavix.Core.Telemetry;
 using Telemavix.Core.Telemetry.External;
@@ -67,9 +69,9 @@ public sealed class ScooterWidgetTests
 	[TestMethod]
 	public void TheBatteriesAreTheSameWidgetWithTheirOwnNames()
 	{
-		Assert.AreEqual(OverlayRenderer.DefaultLabel(new DeviceBatteryElement { X = 0, Y = 0 }) , Telemavix.Core.Localization.CoreStrings.Overlay_DeviceBattery);
-		Assert.AreEqual(Telemavix.Core.Localization.CoreStrings.Overlay_ScooterBattery, OverlayRenderer.DefaultLabel(new ScooterBatteryElement { X = 0, Y = 0 }));
-		Assert.AreEqual(Telemavix.Core.Localization.CoreStrings.Overlay_ThermometerBattery, OverlayRenderer.DefaultLabel(new ThermometerBatteryElement { X = 0, Y = 0 }));
+		Assert.AreEqual(OverlayRenderer.DefaultLabel(new DeviceBatteryElement { X = 0, Y = 0 }), CoreStrings.Overlay_DeviceBattery);
+		Assert.AreEqual(CoreStrings.Overlay_ScooterBattery, OverlayRenderer.DefaultLabel(new ScooterBatteryElement { X = 0, Y = 0 }));
+		Assert.AreEqual(CoreStrings.Overlay_ThermometerBattery, OverlayRenderer.DefaultLabel(new ThermometerBatteryElement { X = 0, Y = 0 }));
 
 		foreach (ReadingBatteryElement battery in new ReadingBatteryElement[] { new DeviceBatteryElement { X = 0, Y = 0, Label = "B" }, new ScooterBatteryElement { X = 0, Y = 0, Label = "B" }, new ThermometerBatteryElement { X = 0, Y = 0, Label = "B" } })
 		{
@@ -79,8 +81,8 @@ public sealed class ScooterWidgetTests
 				ScooterBatteryElement s => s with { ShowIcon = true, ColorByCharge = true },
 				_ => ((ThermometerBatteryElement)battery) with { ShowIcon = true, ColorByCharge = true }
 			};
-			var plainBox = OverlayElementBounds.GetBounds(battery.Type, 0, 0, 1, label: battery.Label, element: battery);
-			var iconBox = OverlayElementBounds.GetBounds(battery.Type, 0, 0, 1, label: icon.Label, element: icon);
+			SKRect plainBox = OverlayElementBounds.GetBounds(battery.Type, 0, 0, 1, label: battery.Label, element: battery);
+			SKRect iconBox = OverlayElementBounds.GetBounds(battery.Type, 0, 0, 1, label: icon.Label, element: icon);
 			Assert.IsTrue(iconBox.Width > plainBox.Width, battery.Type.ToString());
 			Assert.IsTrue(OverlayElementBounds.SupportsTextAlign(battery) && OverlayElementBounds.SupportsStatParts(battery), battery.Type.ToString());
 		}
@@ -205,7 +207,8 @@ public sealed class ScooterWidgetTests
 				return frame with { Raw = frame.Raw with { SampleTimeSeconds = i / 10.0, StartsAfterGap = back, GapWithinRecording = back }, StartsAfterCut = back };
 			})
 		];
-		SpeedHandovers handovers = SpeedHandovers.Find(frames, f => f.Raw.HasGpsFix ? f.SpeedKmh : null, f => f.Raw.Phone!.Vehicle!.SpeedKmh);
+		var handovers = SpeedHandovers.Find(frames, f => f.Raw.HasGpsFix ? f.SpeedKmh : null, f => f.Raw.Phone!.Vehicle!.SpeedKmh);
+
 		double At(double seconds)
 		{
 			DerivedFrame frame = FrameInterpolation.At(frames, seconds);

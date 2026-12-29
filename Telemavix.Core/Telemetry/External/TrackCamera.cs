@@ -265,7 +265,8 @@ public static class TrackCamera
 
 			int level = 0;
 			for (int k = 1; k < levels; k++)
-				if (previous[k] < previous[level]) level = k;
+				if (previous[k] < previous[level])
+					level = k;
 
 			double[] path = new double[count];
 			for (int t = count - 1; t >= 0; t--)
@@ -314,7 +315,8 @@ public static class TrackCamera
 
 			for (int i = 0; i < firstValid; i++) values[i] = values[firstValid];
 			for (int i = firstValid + 1; i < values.Length; i++)
-				if (!valid[i]) values[i] = values[i - 1];
+				if (!valid[i])
+					values[i] = values[i - 1];
 		}
 
 		private static double[] Smooth(double[] values, double sigmaSteps)

@@ -54,6 +54,6 @@ public static class RenderDiskSpace
 
 		// "/mnt/data" isn't under "/mnt/d".
 		return path.Length == root.Length || Path.EndsInDirectorySeparator(root) || path[root.Length] == Path.DirectorySeparatorChar ||
-		       path[root.Length] == Path.AltDirectorySeparatorChar;
+			path[root.Length] == Path.AltDirectorySeparatorChar;
 	}
 }

@@ -87,6 +87,7 @@ public sealed class MapKeyCheckTests
 		const string key = "rejected-key-used-by-a-map";
 		MapKeyCheck.Remember(key, MapKeyVerdict.Rejected);
 		var told = new List<string>();
+
 		void Listen(string k)
 		{
 			if (k == key) told.Add(k);

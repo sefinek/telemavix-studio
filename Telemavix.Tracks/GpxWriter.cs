@@ -111,9 +111,9 @@ public static class GpxWriter
 	}
 
 	private static bool HasTelemetry(PhoneTelemetry? p) => p is not null &&
-	                                                       (p.Vehicle is not null || p.Ambient is not null || p.AccuracyMeters is not null || p.BearingDegrees is not null || p.PressureHectopascals is not null || p.BatteryPercent is not null ||
-	                                                        p.BatteryTemperatureCelsius is not null || p.IsCharging is not null || p.AccelerationMetersPerSecondSquared is not null ||
-	                                                        p.AngularVelocityRadiansPerSecond is not null || p.LightLux is not null || p.CellSignalLevel is not null || p.CellSignalDbm is not null);
+		(p.Vehicle is not null || p.Ambient is not null || p.AccuracyMeters is not null || p.BearingDegrees is not null || p.PressureHectopascals is not null || p.BatteryPercent is not null ||
+			p.BatteryTemperatureCelsius is not null || p.IsCharging is not null || p.AccelerationMetersPerSecondSquared is not null ||
+			p.AngularVelocityRadiansPerSecond is not null || p.LightLux is not null || p.CellSignalLevel is not null || p.CellSignalDbm is not null);
 
 	private static void WriteTelemetry(XmlWriter writer, PhoneTelemetry p)
 	{

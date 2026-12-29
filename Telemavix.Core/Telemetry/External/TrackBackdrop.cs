@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using SkiaSharp;
-using Telemavix.Core.Localization;
 using Telemavix.Core.Logging;
 using Telemavix.Core.Mapping;
 using Telemavix.Core.Overlay;
@@ -305,8 +304,10 @@ public sealed class TrackBackdrop : IDisposable
 					SKPoint corner = mosaic.GetPixel(mosaic.Route.MaxLat, mosaic.Route.MinLon), opposite = mosaic.GetPixel(mosaic.Route.MinLat, mosaic.Route.MaxLon);
 					double needed = Math.Max(Math.Abs(opposite.X - corner.X), Math.Abs(opposite.Y - corner.Y) * aspect) * TrackCamera.Plan.FinaleMargin;
 					if (needed > mosaic.View.Width)
+					{
 						wide = await RouteMapMosaic.BuildAsync(points, sources.UrlTemplate(options.ProviderId), Math.Max(RouteMapMosaic.MinZoom, mosaic.Zoom - 1), 0, ct, null, aspect,
 							sources.CacheMaxAge(options.ProviderId), labels, null, 1.25);
+					}
 				}
 
 				return new TrackBackdrop(mosaic, options, format.Width, route, wide);
@@ -518,7 +519,7 @@ public sealed class TrackBackdrop : IDisposable
 		int passed = PassedPoints(trackSeconds);
 		if (passed == 0) return;
 
-		using TrailShape shape = TrailPaths(passed, tip, _options.Follow ? Visible(window, scale, height) : null, 0);
+		using TrailShape shape = TrailPaths(passed, tip, _options.Follow ? Visible(window, scale, height) : null);
 		StrokeTrail(canvas, shape, window, scale, height, TrailPassedAlpha);
 	}
 

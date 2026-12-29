@@ -414,8 +414,8 @@ public partial class ToolsWindow : Window
 	private static string DescribeTags(ColorTagStatus status)
 	{
 		return $"    primaries: {status.ColorPrimaries ?? Strings.Common_Unknown}\n" +
-		       $"    transfer: {status.ColorTransfer ?? Strings.Common_Unknown}\n" +
-		       $"    matrix: {status.ColorSpace ?? Strings.Common_Unknown}\n" +
-		       $"    range: {status.ColorRange ?? Strings.Common_Unknown}";
+			$"    transfer: {status.ColorTransfer ?? Strings.Common_Unknown}\n" +
+			$"    matrix: {status.ColorSpace ?? Strings.Common_Unknown}\n" +
+			$"    range: {status.ColorRange ?? Strings.Common_Unknown}";
 	}
 }

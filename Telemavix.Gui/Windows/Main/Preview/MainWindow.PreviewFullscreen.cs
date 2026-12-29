@@ -165,6 +165,6 @@ public partial class MainWindow
 	private Screen? PreviewMonitor()
 	{
 		return MonitorChoice.Find(Screens.All, OverlaySettingsStore.Load().PreviewMonitor)
-		       ?? Screens.ScreenFromWindow(this) ?? Screens.Primary;
+			?? Screens.ScreenFromWindow(this) ?? Screens.Primary;
 	}
 }

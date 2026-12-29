@@ -234,7 +234,7 @@ internal static class FileSummaryCache
 		if (entry.DerivedExtras is null) return entry.Summary;
 
 		IReadOnlyList<TelemetryFrame> raw = entry.Summary.TelemetryFrames
-		                                    ?? throw new InvalidDataException("Cache entry has DerivedExtras but no TelemetryFrames to pair them with.");
+			?? throw new InvalidDataException("Cache entry has DerivedExtras but no TelemetryFrames to pair them with.");
 		if (raw.Count != entry.DerivedExtras.Count)
 			throw new InvalidDataException("Cache entry's DerivedExtras count doesn't match TelemetryFrames.");
 

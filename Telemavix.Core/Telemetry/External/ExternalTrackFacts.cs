@@ -53,7 +53,7 @@ public sealed record ExternalTrackFacts(
 	public static ExternalTrackFacts Of(ExternalTrack track)
 	{
 		IReadOnlyList<ExternalTrackPoint> points = track.Points;
-		var data = TrackData.None;
+		TrackData data = TrackData.None;
 		if (points.Any(p => p.AltitudeMeters is not null)) data |= TrackData.Altitude;
 		if (points.Any(p => p.SpeedMs is not null)) data |= TrackData.Speed;
 		if (points.Any(p => p.DistanceMeters is not null)) data |= TrackData.Distance;
@@ -63,7 +63,7 @@ public sealed record ExternalTrackFacts(
 		if (points.Any(p => p.Attitude is not null)) data |= TrackData.Attitude;
 		if (track.Batteries.Count > 0) data |= TrackData.Battery;
 
-		var sensors = PhoneSensors.None;
+		PhoneSensors sensors = PhoneSensors.None;
 		List<double> accuracies = [];
 		List<int> satellites = [.. points.Where(p => p.Satellites is not null).Select(p => p.Satellites!.Value)];
 		foreach (PhoneReading reading in track.PhoneReadings)

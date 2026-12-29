@@ -36,8 +36,8 @@ public sealed record ColorTagStatus(
 		// tool needs: a random non-Osmo/non-Rec.709 file either already has correct tags (nothing to
 		// do) or an explicit conflicting one (refused below) - there's no third case to guard against.
 		bool isEligible = (missingPrimaries || IsBt709(video.ColorPrimaries!))
-		                  && (missingTransfer || IsBt709(video.ColorTransfer!))
-		                  && (missingSpace || IsBt709(video.ColorSpace!));
+			&& (missingTransfer || IsBt709(video.ColorTransfer!))
+			&& (missingSpace || IsBt709(video.ColorSpace!));
 
 		return new ColorTagStatus(needsFix && isEligible, isEligible,
 			video.ColorPrimaries, video.ColorTransfer, video.ColorSpace, video.ColorRange);

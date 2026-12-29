@@ -55,9 +55,9 @@ internal static class GoProTelemetryParser
 			while (temperatureSpan + 1 < accel.Spans.Count && accel.Spans[temperatureSpan + 1].StartSeconds <= f / fps) temperatureSpan++;
 			GpmfSpan temperatureBlock = accel.Spans[temperatureSpan];
 			double? temperature = f / fps >= temperatureBlock.StartSeconds - 1 / fps &&
-			                      f / fps < temperatureBlock.StartSeconds + temperatureBlock.Stream.Count * temperatureBlock.StepSeconds
-				? temperatureBlock.Stream.TemperatureCelsius
-				: null;
+				f / fps < temperatureBlock.StartSeconds + temperatureBlock.Stream.Count * temperatureBlock.StepSeconds
+					? temperatureBlock.Stream.TemperatureCelsius
+					: null;
 			double[] g = new double[3];
 			for (int channel = 0; channel < 3; channel++)
 				g[channels[channel].Axis] = channels[channel].Sign * accelerations[f * accel.Axes + channel] / StandardGravity;

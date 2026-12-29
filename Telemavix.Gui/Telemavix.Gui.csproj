@@ -36,7 +36,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="$(IntermediateOutputPath)Strings.g.cs" Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)Strings.g.cs')" />
+		<Compile Include="$(IntermediateOutputPath)Strings.g.cs" Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)Strings.g.cs')" Visible="false" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(Configuration)' != 'Debug'">

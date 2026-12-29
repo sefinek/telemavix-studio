@@ -47,7 +47,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="$(IntermediateOutputPath)CoreStrings.g.cs" Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)CoreStrings.g.cs')" />
+		<Compile Include="$(IntermediateOutputPath)CoreStrings.g.cs" Condition="'$(DesignTimeBuild)' == 'true' and Exists('$(IntermediateOutputPath)CoreStrings.g.cs')" Visible="false" />
 	</ItemGroup>
 
 	<ItemGroup>

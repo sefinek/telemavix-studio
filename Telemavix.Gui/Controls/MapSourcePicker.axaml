@@ -6,7 +6,7 @@
 	<StackPanel Spacing="8">
 		<TextBlock Text="{x:Static local:Strings.MapSource_TileProvider}" Classes="infoLabel" Margin="0" />
 		<ComboBox Name="ProviderCombo" HorizontalAlignment="Stretch" SelectionChanged="OnProviderChanged" />
-		<Button Content="{x:Static local:Strings.MapCompare_Button}" HorizontalAlignment="Center" Click="OnCompareClick" />
+		<Button Name="CompareButton" Content="{x:Static local:Strings.MapCompare_Button}" HorizontalAlignment="Center" Click="OnCompareClick" />
 		<TextBlock Name="AutoHint" Classes="hint" TextWrapping="Wrap" IsVisible="False" />
 		<ToggleSwitch Name="EsriLabelsSwitch" IsVisible="False" IsCheckedChanged="OnEsriLabelsChanged"
 		              OnContent="" OffContent="" Content="{x:Static local:Strings.MapSource_ShowEsriLabels}" />

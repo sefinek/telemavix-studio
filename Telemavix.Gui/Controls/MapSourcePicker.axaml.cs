@@ -20,28 +20,34 @@ namespace Telemavix.Gui;
 /// </summary>
 public sealed partial class MapSourcePicker : UserControl
 {
-	// What the two automatic picks resolve to, so neither is offered in the list. A map that already has one chosen (an older
-	// preset) still shows it, see Load.
-	internal static readonly HashSet<string> EsriDuplicates = [MapProviders.EsriImageryId, MapProviders.EsriStreetsId];
+	// What the two automatic picks resolve to, then styles too close to another one or of little use under a route. A map that
+	// already has one chosen (an older preset) still shows it, see Load.
+	internal static readonly HashSet<string> NotOffered =
+	[
+		MapProviders.EsriImageryId, MapProviders.EsriStreetsId, "thunderforest-landscape", "thunderforest-atlas", "thunderforest-transport-dark",
+		"thunderforest-spinal-map", "thunderforest-pioneer", "thunderforest-mobile-atlas", "thunderforest-neighbourhood"
+	];
 
 	internal static readonly HashSet<string> SatelliteIds =
 		[MapProviders.EsriImageryId, MapProviders.MapTilerSatelliteId, "maptiler-hybrid", MapProviders.GugikId];
 
 	/// <summary>
-	///     The list top to bottom: the two automatic picks, each saying which map it is (and that it still needs Esri's key),
+	///     The list top to bottom: OpenFreeMap, which needs no key (its dark map is the default), Esri's two automatic picks, each saying which map it is (and that it still needs Esri's key),
 	///     then the others under their headings, the custom server last. `own` is a provider the
-	///     map already has chosen that the list no longer offers (an Esri one), kept so the box still shows it.
+	///     map already has chosen that the list no longer offers (NotOffered), kept so the box still shows it.
 	/// </summary>
 	private static List<object> BuildItems(MapSources sources, string? own)
 	{
 		string withoutKey = sources.ApiKey(MapProviders.EsriKeyGroup) is null ? Strings.MapSource_WithoutKey : "";
 		List<object> items =
 		[
+			new ProviderOption(MapProviders.OpenFreeMapDarkId, string.Format(Strings.MapSource_Default, MapProviders.Get(MapProviders.OpenFreeMapDarkId).Name)),
+			new ProviderOption(MapProviders.OpenFreeMapId, MapProviders.Get(MapProviders.OpenFreeMapId).Name),
 			new ProviderOption(MapProviders.AutoSatelliteId, string.Format(Strings.MapSource_AutoSatellite, "Esri World Imagery" + withoutKey)),
 			new ProviderOption(MapProviders.StreetsAutoId, string.Format(Strings.MapSource_AutoStreets, "Esri Navigation" + withoutKey))
 		];
 
-		MapProvider[] others = [.. MapProviders.BuiltIn.Where(p => !EsriDuplicates.Contains(p.Id) || p.Id == own)];
+		MapProvider[] others = [.. MapProviders.BuiltIn.Where(p => p.Id is not (MapProviders.OpenFreeMapId or MapProviders.OpenFreeMapDarkId) && (!NotOffered.Contains(p.Id) || p.Id == own))];
 		AddGroup(Strings.MapSource_GroupSatellite, others.Where(p => SatelliteIds.Contains(p.Id)));
 		AddGroup(Strings.MapSource_GroupStreets, others.Where(p => !SatelliteIds.Contains(p.Id)));
 		items.Add(Header(Strings.MapSource_GroupOther));
@@ -66,6 +72,20 @@ public sealed partial class MapSourcePicker : UserControl
 
 	public bool IsRouteIntro { get; set; }
 
+	/// <summary>
+	///     Where the terms go when not in the picker itself: a wide place, so the facts stand side by side and only the map's
+	///     description stays under the list (the welcome window). Set before Load.
+	/// </summary>
+	public Panel? TermsPanel
+	{
+		get;
+		set
+		{
+			field = value;
+			CompareButton.HorizontalAlignment = value is null ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+		}
+	}
+
 	public MapSourcePicker()
 	{
 		InitializeComponent();
@@ -84,7 +104,7 @@ public sealed partial class MapSourcePicker : UserControl
 		_loading = true;
 		_perMapLabels = perMapLabels;
 		_showLabels = showLabels;
-		string shown = providerId ?? settings.DefaultMapProvider ?? MapProviders.AutoSatelliteId;
+		string shown = providerId ?? settings.DefaultMapProvider ?? MapProviders.DefaultId;
 		ShowItems(settings, shown);
 		CustomUrlBox.Text = settings.CustomMapUrlTemplate;
 		CustomAttributionBox.Text = settings.CustomMapAttribution;
@@ -96,7 +116,7 @@ public sealed partial class MapSourcePicker : UserControl
 
 	private void ShowItems(OverlaySettings settings, string selectedId)
 	{
-		List<object> items = BuildItems(CurrentSources(settings), EsriDuplicates.Contains(selectedId) ? selectedId : null);
+		List<object> items = BuildItems(CurrentSources(settings), NotOffered.Contains(selectedId) ? selectedId : null);
 		ProviderCombo.ItemsSource = items;
 		ProviderCombo.SelectedItem = items.OfType<ProviderOption>().FirstOrDefault(o => o.Id == selectedId) ?? items.OfType<ProviderOption>().First();
 	}
@@ -171,6 +191,9 @@ public sealed partial class MapSourcePicker : UserControl
 	/// </summary>
 	private void ShowStatus(MapSources sources, bool best, bool custom)
 	{
+		bool wide = TermsPanel is not null;
+		Panel host = TermsPanel ?? StatusPanel;
+		host.Children.Clear();
 		StatusPanel.Children.Clear();
 		if (custom)
 		{
@@ -189,12 +212,14 @@ public sealed partial class MapSourcePicker : UserControl
 			MapUse.Conditional => (Palette.Warning, Icons.Exclamation, Strings.MapTerms_VideoConditional),
 			_ => (Palette.TextMuted, Icons.Info, Strings.MapTerms_VideoNotStated)
 		};
-		var headline = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 8 };
-		headline.Children.Add(new IconView
+		var headline = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = wide ? 12 : 8 };
+		var verdictIcon = new IconView { Data = icon, Foreground = color, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center };
+		headline.Children.Add(wide ? new Border { Classes = { "iconBadge" }, Child = verdictIcon } : verdictIcon);
+		var verdictText = new TextBlock
 		{
-			Data = icon, Foreground = color, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center
-		});
-		var verdictText = new TextBlock { Text = verdict, Foreground = color, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+			Text = verdict, Foreground = wide && terms.Video == MapUse.NotStated ? Palette.TextPrimary : color, FontWeight = FontWeight.SemiBold,
+			TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center
+		};
 		Grid.SetColumn(verdictText, 1);
 		headline.Children.Add(verdictText);
 		TextBlock termsLink = Link(Strings.MapTerms_ReadTerms, terms.TermsUrl);
@@ -202,21 +227,36 @@ public sealed partial class MapSourcePicker : UserControl
 		Grid.SetColumn(termsLink, 2);
 		headline.Children.Add(termsLink);
 
-		var panel = new StackPanel { Spacing = 8 };
+		var panel = new StackPanel { Spacing = wide ? 14 : 8 };
 		panel.Children.Add(headline);
 
-		var facts = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12, RowSpacing = 3 };
+		Grid facts = wide
+			? new Grid { RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 24, RowSpacing = 2 }
+			: new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12, RowSpacing = 3 };
 
 		void Fact(string label, string value, IBrush? color = null)
 		{
-			int row = facts.RowDefinitions.Count;
-			facts.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 			var name = new TextBlock { Text = label, Classes = { "hint" } };
 			var text = new TextBlock { Text = value, TextWrapping = TextWrapping.Wrap };
 			if (color is not null) text.Foreground = color;
-			Grid.SetRow(name, row);
-			Grid.SetRow(text, row);
-			Grid.SetColumn(text, 1);
+			if (wide)
+			{
+				int column = facts.ColumnDefinitions.Count;
+				facts.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+				text.FontWeight = FontWeight.SemiBold;
+				Grid.SetColumn(name, column);
+				Grid.SetColumn(text, column);
+				Grid.SetRow(text, 1);
+			}
+			else
+			{
+				int row = facts.RowDefinitions.Count;
+				facts.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+				Grid.SetRow(name, row);
+				Grid.SetRow(text, row);
+				Grid.SetColumn(text, 1);
+			}
+
 			facts.Children.Add(name);
 			facts.Children.Add(text);
 		}
@@ -244,21 +284,26 @@ public sealed partial class MapSourcePicker : UserControl
 		foreach (MapCreditLink link in MapProviders.CreditLinks(provider)) credits.Children.Add(Link(link.Label, link.Url));
 		panel.Children.Add(credits);
 
+		StackPanel about = wide ? new StackPanel { Spacing = 8 } : panel;
+
 		bool needsKey = best && sources.MissesApiKey(SelectedId);
 		string? detail = best
 			? needsKey ? Strings.MapSource_BestNoKey : string.Format(Strings.MapSource_BestUses, provider.Name)
 			: terms.Note;
-		if (detail is not null) panel.Children.Add(Hint(detail));
+		if (detail is not null) about.Children.Add(Hint(detail));
 		panel.Children.Add(Hint(CacheInfo(terms)));
 		if (terms.Credit == MapCreditRule.Briefly) panel.Children.Add(Hint(Strings.MapTerms_CreditBrieflyInfo));
 		if (terms.ShareAlike) panel.Children.Add(Hint(Strings.ExportNotice_ShareAlike));
 
-		if (needsKey) panel.Children.Add(Link(Strings.MapSource_GetEsriKey, MapProviders.KeyPages[MapProviders.EsriKeyGroup]));
-		panel.Children.Add(Hint(Strings.MapTerms_Disclaimer));
+		if (needsKey) about.Children.Add(Link(Strings.MapSource_GetEsriKey, MapProviders.KeyPages[MapProviders.EsriKeyGroup]));
+		TextBlock disclaimer = Hint(Strings.MapTerms_Disclaimer);
+		if (wide) disclaimer.Classes.Add("caption");
+		panel.Children.Add(disclaimer);
 
-		var card = new Border { Padding = new Thickness(12, 10), Child = panel };
+		var card = new Border { Padding = wide ? new Thickness(16) : new Thickness(12, 10), Child = panel };
 		card.Classes.Add("card");
-		StatusPanel.Children.Add(card);
+		host.Children.Add(card);
+		if (wide) StatusPanel.Children.Add(about);
 	}
 
 	/// <summary>Why the facts say what they say about the disk: the rule of the terms and what the app does because of it, with the days it keeps tiles for.</summary>

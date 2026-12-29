@@ -66,15 +66,15 @@ public sealed class ExportMapsTests
 
 		IReadOnlyList<ExportMap> maps = ExportMaps.Used(layout, new OverlaySettings(ShowRouteIntro: false));
 
-		CollectionAssert.AreEqual(new[] { MapProviders.GugikId, MapProviders.EsriImageryId }, maps.Select(m => m.ProviderId).ToArray());
+		CollectionAssert.AreEqual(new[] { MapProviders.GugikId, MapProviders.DefaultId }, maps.Select(m => m.ProviderId).ToArray());
 	}
 
 	[TestMethod]
-	public void EsriKey_ResolvesTheDefaultToTheKeyedService()
+	public void SatellitePick_IsEsrisKeyedService()
 	{
 		var settings = new OverlaySettings(ShowRouteIntro: false) { MapApiKeys = new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "key" } };
 
-		ExportMap map = ExportMaps.Used([new MapWidgetElement { X = 0, Y = 0, Visible = true }], settings).Single();
+		ExportMap map = ExportMaps.Used([new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.AutoSatelliteId }], settings).Single();
 
 		Assert.AreEqual(MapProviders.EsriImageryId, map.ProviderId);
 	}
@@ -94,7 +94,7 @@ public sealed class ExportMapsTests
 	{
 		var settings = new OverlaySettings(ShowRouteIntro: true) { RouteIntroMapProvider = MapProviders.MapTilerSatelliteId };
 
-		Assert.AreEqual(MapProviders.EsriImageryId, ExportMaps.Used(null, settings, true).Single().ProviderId);
+		Assert.AreEqual(MapProviders.DefaultId, ExportMaps.Used(null, settings, true).Single().ProviderId);
 	}
 
 	[TestMethod]
@@ -112,9 +112,34 @@ public sealed class ExportMapsTests
 
 		IReadOnlyList<string> notices = ExportMaps.Notices(ExportMaps.Used(layout, settings));
 
-		Assert.HasCount(3, notices);
+		Assert.HasCount(4, notices);
 		Assert.Contains(MapProviders.Get(MapProviders.OpenTopoMapId).Terms.TermsUrl, notices[0]);
 		Assert.Contains(MapProviders.Get("carto-dark").Terms.TermsUrl, notices[1]);
+	}
+
+	[TestMethod]
+	[DataRow("carto-dark", true, true)]
+	[DataRow("carto-dark", false, false)]
+	[DataRow("thunderforest-cycle", true, true)]
+	[DataRow(MapProviders.EsriStreetsId, true, true)]
+	[DataRow(MapProviders.EsriImageryId, true, false)]
+	[DataRow(MapProviders.OpenTopoMapId, false, true)]
+	[DataRow(MapProviders.GugikId, false, false)]
+	public void OsmDescription_IsAskedForOnlyWithADrawnMapOfItsData(string providerId, bool key, bool asked)
+	{
+		var settings = new OverlaySettings(ShowRouteIntro: false)
+		{
+			MapApiKeys = key
+				? new Dictionary<string, string> { [MapProviders.CartoKeyGroup] = "c", [MapProviders.ThunderforestKeyGroup] = "t", [MapProviders.EsriKeyGroup] = "e" }
+				: null,
+			ThunderforestBulkPlan = true
+		};
+		IReadOnlyList<ExportMap> maps = ExportMaps.Used([new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = providerId }], settings);
+
+		string? description = ExportMaps.OsmDescription(maps);
+
+		Assert.AreEqual(asked, description is not null);
+		if (asked) Assert.Contains("openstreetmap.org/copyright", description!);
 	}
 
 	[TestMethod]
@@ -136,14 +161,14 @@ public sealed class ExportMapsTests
 	{
 		OverlayElement[] layout =
 		[
-			new MapWidgetElement { X = 0, Y = 0, Visible = true },
+			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.AutoSatelliteId },
 			new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.GugikId }
 		];
 
 		IReadOnlyList<OverlayElement> drawn = ExportMaps.Drawable(layout, new MapSources());
 
 		Assert.AreEqual(MapProviders.GugikId, ((MapWidgetElement)drawn.Single()).MapProviderId);
-		Assert.AreEqual(new MapSources().SetupProblem(null), ExportMaps.Notices(ExportMaps.Used(layout, new OverlaySettings(ShowRouteIntro: false))).Single());
+		Assert.AreEqual(new MapSources().SetupProblem(MapProviders.AutoSatelliteId), ExportMaps.Notices(ExportMaps.Used(layout, new OverlaySettings(ShowRouteIntro: false))).Single());
 	}
 
 	[TestMethod]

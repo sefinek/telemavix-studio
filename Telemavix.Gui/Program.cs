@@ -26,6 +26,8 @@ internal class Program
 		// Held while the app runs - the installer's AppMutex, so an update waits for the app to close.
 		using var appMutex = new Mutex(false, AppUpdates.MutexName);
 		OverlaySettings settings = OverlaySettingsStore.Load();
+		// Before anything that touches MapProviders: its names and notes are read once and stay in the language of that moment.
+		UiLanguages.Apply(settings.UiLanguage);
 		if (!SmokeTest.Enabled)
 		{
 			CrashReporter.Start(settings, "GUI");
@@ -36,7 +38,6 @@ internal class Program
 		_ = MapKeyCheck.EnsureAsync(settings.MapApiKeys);
 		StartupKeys.Capture();
 		AppLogger.Verbose = settings.DebugMode || StartupKeys.ShiftHeld;
-		UiLanguages.Apply(settings.UiLanguage);
 		CameraFormats.Register(new DjiDroneMetaFormat(), new DjiOsmoFormat(), new GoProFormat(), new Insta360Format(), new DjiDroneFormat());
 		ExternalTrackReader.Register(new DjiFlightLogFormat());
 		UiScale.Initialize();

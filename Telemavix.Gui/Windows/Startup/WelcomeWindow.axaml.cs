@@ -2,7 +2,6 @@ using System.Security;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -38,16 +37,14 @@ public partial class WelcomeWindow : Window
 	private readonly Control[] _arts;
 	private readonly Border[] _dots;
 	private readonly bool _offerOpenRecording;
-	// Warsaw's Old Town and Castle Square, a few tiles shown near their own size: the satellite a level further out so
-	// whole blocks show, the streets a level closer so their names read as in the widget.
+	// Warsaw's Old Town and Castle Square, a few tiles shown near their own size, so the street names read as in the widget.
 	private static readonly (double Lat, double Lon)[] MapPreviewArea = [(52.2477, 21.0103), (52.2491, 21.0157)];
-	private const int SatellitePreviewZoom = 16;
-	private const int StreetsPreviewZoom = 17;
+	private const int MapPreviewZoom = 16;
 	// How many times wider than MapPreviewArea a style's picture frames the place: the zoom only sets the sharpness, this sets how far away it looks.
 	private const double SatellitePreviewArea = 2.5;
-	private const double StreetsPreviewArea = 1.6;
-	private readonly Dictionary<string, string>? _mapApiKeys;
-	private readonly string? _defaultMapProvider;
+	private const double StreetsPreviewArea = 2;
+	private bool _mapPickerLoaded;
+	private string? _pickedMap;
 	private string? _mapPreviewKey;
 	private int _step;
 	private bool _hardwareChecked;
@@ -71,11 +68,12 @@ public partial class WelcomeWindow : Window
 		SpeedEditor.Load(settings.SpeedCorrectionPercent, recordingCruisingSpeedKmh);
 		SmoothGpsCheck.IsChecked = settings.SmoothGpsMotion;
 		OutputFolderBox.Text = settings.DefaultOutputFolder;
-		EsriKeyBox.Text = new MapSources(settings.MapApiKeys).StoredApiKey(MapProviders.EsriKeyGroup);
-		ShowMapKeyStatus();
-		_mapApiKeys = settings.MapApiKeys;
-		_defaultMapProvider = settings.DefaultMapProvider;
-		ShowMapStyle();
+		MapPicker.SelectionChanged += id =>
+		{
+			_pickedMap = id;
+			ShowMapPreview();
+		};
+		MapPicker.SharedChanged += ShowMapPreview;
 		ShowUnits(settings.MeasurementUnits ?? UnitPreferences.ForCurrentRegion());
 		UnitsSuggestionHint.IsVisible = settings.MeasurementUnits is null;
 
@@ -110,40 +108,12 @@ public partial class WelcomeWindow : Window
 
 	/// <summary>
 	///     The active preset's Map widget's own provider (MapWidgetElement.MapProviderId), null when it follows the default
-	///     style. Its own provider leaves both styles unticked, saying which it is; ticking one gives the widget back to it.
+	///     map. The map step starts from it; picking another one there gives the widget back to the default.
 	/// </summary>
-	public string? MapWidgetProvider
-	{
-		get;
-		init
-		{
-			field = value;
-			ShowMapStyle();
-		}
-	}
+	public string? MapWidgetProvider { get; init; }
 
-	/// <summary>Gives every Map widget of the active preset back to the default style - a style was ticked here.</summary>
+	/// <summary>Gives every Map widget of the active preset back to the default map - one was picked here.</summary>
 	public Action? ClearMapWidgetProvider { get; init; }
-
-	private bool MapWidgetHasOwnProvider =>
-		MapWidgetProvider is { } own && own is not (MapProviders.AutoSatelliteId or MapProviders.StreetsAutoId);
-
-	/// <summary>The style the Map widget really follows: its own best-available pick, else the default; none when it has its own provider.</summary>
-	private void ShowMapStyle()
-	{
-		string style = MapWidgetProvider is { } picked && picked is MapProviders.AutoSatelliteId or MapProviders.StreetsAutoId
-			? picked
-			: _defaultMapProvider ?? MapProviders.AutoSatelliteId;
-		bool own = MapWidgetHasOwnProvider;
-		SatelliteChoice.IsChecked = !own && style == MapProviders.AutoSatelliteId;
-		StreetsChoice.IsChecked = !own && style == MapProviders.StreetsAutoId;
-		MapOwnProviderHint.IsVisible = own;
-		if (own)
-		{
-			string name = MapProviders.BuiltIn.FirstOrDefault(p => p.Id == MapWidgetProvider)?.Name ?? Strings.MapSource_Custom;
-			MapOwnProviderHint.Text = string.Format(Strings.Welcome_MapOwnProvider, name);
-		}
-	}
 
 	private void ShowUnits(UnitPreferences units)
 	{
@@ -223,7 +193,7 @@ public partial class WelcomeWindow : Window
 		StepScrollViewer.Offset = default;
 		StepLabel.Text = string.Format(Strings.Welcome_StepOf, step + 1, _steps.Length);
 		if (_steps[step] == HardwareStep && !_hardwareChecked) ShowHardware();
-		if (_steps[step] == MapStep) ShowMapPreviews();
+		if (_steps[step] == MapStep) ShowMapStep();
 		if (_steps[step] == PreferencesStep) _ = UpdateOutputDiskSpaceAsync();
 		if (IsLastStep) ShowSummary();
 
@@ -248,11 +218,14 @@ public partial class WelcomeWindow : Window
 		bool typing = FocusManager?.GetFocusedElement() is TextBox;
 		switch (e.Key)
 		{
-			case Key.Escape:
+			case Key.Escape when !e.Handled:
 				Close();
 				break;
 			case Key.Enter when typing && _steps[_step] == SpeedStep:
 				SpeedEditor.ApplyCalculation();
+				break;
+			case Key.Enter when typing && _steps[_step] == MapStep:
+				NextButton.Focus();
 				break;
 			case Key.Enter when !typing && !e.Handled:
 				GoForward();
@@ -579,88 +552,53 @@ public partial class WelcomeWindow : Window
 		if (OpenBenchmark is not null) await OpenBenchmark(this);
 	}
 
-	private void OnGetKeyPressed(object? sender, PointerPressedEventArgs e)
+	private void ShowMapStep()
 	{
-		FlyoutBase.ShowAttachedFlyout(ArcGisLink);
-	}
+		if (!_mapPickerLoaded)
+		{
+			_mapPickerLoaded = true;
+			MapPicker.TermsPanel = MapTermsPanel;
+			MapPicker.Load(MapWidgetProvider, OverlaySettingsStore.Load());
+		}
 
-	private void OnMapPreviewPressed(object? sender, PointerPressedEventArgs e)
-	{
-		bool streets = (sender as Control)?.Tag as string == "Streets";
-		SatelliteChoice.IsChecked = !streets;
-		StreetsChoice.IsChecked = streets;
-	}
-
-	private void OnEsriKeyTextChanged(object? sender, TextChangedEventArgs e)
-	{
-		ShowMapKeyStatus();
-	}
-
-	private void ShowMapKeyStatus()
-	{
-		bool rejected = MapKeyCheck.IsRejected(MapProviders.EsriKeyGroup, EsriKeyBox.Text);
-		bool hasKey = !string.IsNullOrWhiteSpace(EsriKeyBox.Text) && !rejected;
-		MapRuleText.Text = rejected ? Strings.MapSource_KeyRejected : hasKey ? Strings.Welcome_MapRuleWithKey : Strings.Welcome_MapRuleWithoutKey;
-		MapRuleIcon.Data = hasKey ? Icons.Check : Icons.Warning;
-		MapRuleIcon.Foreground = hasKey ? Palette.Success : Palette.Warning;
-	}
-
-	private void OnEsriKeyLostFocus(object? sender, RoutedEventArgs e)
-	{
-		ShowMapPreviews();
+		ShowMapPreview();
 	}
 
 	/// <summary>
-	///     Both styles as they'd look with the key in the box (or without one), fetched like a render's map. Again only when the
-	///     key changed or a fetch failed; a slower, older fetch is dropped.
+	///     The chosen map, fetched like a render's. Again only when the map or what it is fetched with changed, or a fetch failed;
+	///     a slower, older fetch is dropped. The picker has saved its keys by now, so the settings have them.
 	/// </summary>
-	private async void ShowMapPreviews()
+	private async void ShowMapPreview()
 	{
-		string key = EsriKeyBox.Text?.Trim() ?? "";
-		bool showLabels = OverlaySettingsStore.Load().ShowEsriMapLabels;
-		string previewKey = key + "|" + showLabels;
+		var sources = MapSources.From(OverlaySettingsStore.Load());
+		string? provider = _pickedMap ?? MapWidgetProvider;
+		string url = sources.UrlTemplate(provider);
+		string? labels = sources.LabelsUrlTemplate(provider), problem = sources.SetupProblem(provider);
+		string previewKey = string.Join('|', sources.Resolve(provider), url, labels, problem);
 		if (previewKey == _mapPreviewKey) return;
+
 		_mapPreviewKey = previewKey;
-
-		if (key.Length > 0)
+		MapPreviewImage.Source = null;
+		MapPreviewCredit.IsVisible = false;
+		if (problem is not null)
 		{
-			MapKeyVerdict verdict = await MapKeyCheck.CheckEsriAsync(key);
-			if (previewKey != _mapPreviewKey) return;
-			ShowMapKeyStatus();
-			if (verdict == MapKeyVerdict.Rejected) await MapKeyNotice.ShowAsync(this, key);
+			bool noKey = sources.KeyGroupOf(provider) is { } group && sources.StoredApiKey(group) is null;
+			MapPreviewStatus.Text = noKey ? Strings.Welcome_MapPreviewNeedsKey : problem;
+			return;
 		}
 
-		Dictionary<string, string> keys = _mapApiKeys is { } existing ? new Dictionary<string, string>(existing) : [];
-		if (key.Length == 0) keys.Remove(MapProviders.EsriKeyGroup);
-		else keys[MapProviders.EsriKeyGroup] = key;
-		var sources = new MapSources(keys, ShowEsriLabels: showLabels);
+		MapPreviewStatus.Text = Strings.Welcome_MapPreviewLoading;
+		bool satellite = MapSourcePicker.SatelliteIds.Contains(sources.Resolve(provider));
+		Bitmap? preview = await MapPreview.RenderAsync(ScaledPreviewArea(satellite ? SatellitePreviewArea : StreetsPreviewArea), url,
+			MapPreviewZoom, sources.CacheMaxAge(provider), labels);
+		if (previewKey != _mapPreviewKey) return;
 
-		bool[] shown = await Task.WhenAll(
-			ShowMapPreviewAsync(SatellitePreview, SatellitePreviewStatus, SatellitePreviewCredit, sources, MapProviders.AutoSatelliteId, SatellitePreviewZoom, SatellitePreviewArea, previewKey),
-			ShowMapPreviewAsync(StreetsPreview, StreetsPreviewStatus, StreetsPreviewCredit, sources, MapProviders.StreetsAutoId, StreetsPreviewZoom, StreetsPreviewArea, previewKey));
+		MapPreviewImage.Source = preview;
+		MapPreviewCredit.Text = sources.Attribution(provider);
+		MapPreviewCredit.IsVisible = preview is not null;
+		MapPreviewStatus.Text = preview is not null ? "" : Strings.Welcome_MapPreviewFailed;
 		// Coming back to the step tries a failed one again.
-		if (previewKey == _mapPreviewKey && !shown.All(ok => ok)) _mapPreviewKey = null;
-	}
-
-	private async Task<bool> ShowMapPreviewAsync(Image image, TextBlock status, TextBlock credit, MapSources sources, string providerId, int zoom, double areaScale, string key)
-	{
-		image.Source = null;
-		credit.IsVisible = false;
-		if (sources.MissesApiKey(providerId))
-		{
-			status.Text = MapKeyCheck.IsRejected(MapProviders.EsriKeyGroup, EsriKeyBox.Text) ? Strings.Welcome_MapPreviewKeyRejected : Strings.Welcome_MapPreviewNeedsKey;
-			return true;
-		}
-
-		status.Text = Strings.Welcome_MapPreviewLoading;
-		Bitmap? preview = await MapPreviewAsync(sources.UrlTemplate(providerId), zoom, sources.CacheMaxAge(providerId), sources.LabelsUrlTemplate(providerId), areaScale);
-		if (key != _mapPreviewKey) return true;
-
-		image.Source = preview;
-		credit.Text = sources.Attribution(providerId);
-		credit.IsVisible = preview is not null;
-		status.Text = preview is not null ? "" : Strings.Welcome_MapPreviewFailedKey;
-		return preview is not null;
+		if (preview is null) _mapPreviewKey = null;
 	}
 
 	private static (double Lat, double Lon)[] ScaledPreviewArea(double scale)
@@ -670,23 +608,16 @@ public partial class WelcomeWindow : Window
 		return [(lat - halfLat, lon - halfLon), (lat + halfLat, lon + halfLon)];
 	}
 
-	private static Task<Bitmap?> MapPreviewAsync(string urlTemplate, int zoom, TimeSpan? cacheMaxAge, string? labelsUrlTemplate, double areaScale)
-	{
-		return MapPreview.RenderAsync(ScaledPreviewArea(areaScale), urlTemplate, zoom, cacheMaxAge, labelsUrlTemplate);
-	}
-
 	private void ShowSummary()
 	{
 		double correction = SpeedEditor.Percent;
+		var maps = MapSources.From(OverlaySettingsStore.Load());
+		string? map = _pickedMap ?? MapWidgetProvider;
 		List<(string Label, string Value)> rows =
 		[
 			(Strings.Welcome_SummarySpeedCorrection, correction > 0 ? $"+{correction:0.0}%" : Strings.Main_None),
 			(Strings.Welcome_SummaryGpsSmoothing, SmoothGpsCheck.IsChecked == true ? Strings.Common_On : Strings.Main_Off),
-			(Strings.Welcome_MapTitle, string.Format(Strings.Welcome_SummaryMapValue,
-				StreetsChoice.IsChecked == true ? Strings.Welcome_MapStreets
-				: SatelliteChoice.IsChecked == true ? Strings.Welcome_MapSatellite
-				: Strings.Welcome_SummaryMapOwn,
-				string.IsNullOrWhiteSpace(EsriKeyBox.Text) ? Strings.Welcome_SummaryMapNoKey : Strings.Welcome_SummaryMapEsriKey)),
+			(Strings.Welcome_MapTitle, maps.NameOf(map) + (maps.MissesApiKey(map) ? Strings.MapSource_WithoutKey : "")),
 			(Strings.Common_Units, UnitsSummary(ChosenUnits())),
 			(Strings.Welcome_SummaryOutputFolder,
 				string.IsNullOrWhiteSpace(OutputFolderBox.Text) ? Strings.Welcome_NextToTheSourceFile : OutputFolderBox.Text)
@@ -760,19 +691,11 @@ public partial class WelcomeWindow : Window
 	private void Save()
 	{
 		OverlaySettings settings = OverlaySettingsStore.Load();
-		Dictionary<string, string> keys = settings.MapApiKeys is { } existing ? new Dictionary<string, string>(existing) : [];
-		string esriKey = EsriKeyBox.Text?.Trim() ?? "";
-		if (esriKey.Length == 0) keys.Remove(MapProviders.EsriKeyGroup);
-		else keys[MapProviders.EsriKeyGroup] = esriKey;
-
 		UnitPreferences units = ChosenUnits();
 		OverlaySettingsStore.Save(settings with
 		{
 			MeasurementUnits = units,
-			MapApiKeys = keys.Count == 0 ? null : keys,
-			DefaultMapProvider = StreetsChoice.IsChecked == true ? MapProviders.StreetsAutoId
-			: SatelliteChoice.IsChecked == true ? null
-			: settings.DefaultMapProvider,
+			DefaultMapProvider = _pickedMap is null ? settings.DefaultMapProvider : _pickedMap == MapProviders.DefaultId ? null : _pickedMap,
 			SpeedCorrectionPercent = SpeedEditor.Percent,
 			SmoothGpsMotion = SmoothGpsCheck.IsChecked == true,
 			DefaultOutputFolder = string.IsNullOrWhiteSpace(OutputFolderBox.Text) ? null : OutputFolderBox.Text,
@@ -780,7 +703,7 @@ public partial class WelcomeWindow : Window
 		});
 
 		ApplyProjectAssociation();
-		if (MapWidgetHasOwnProvider && (SatelliteChoice.IsChecked == true || StreetsChoice.IsChecked == true)) ClearMapWidgetProvider?.Invoke();
+		if (_pickedMap is not null && MapWidgetProvider is not null) ClearMapWidgetProvider?.Invoke();
 		Close();
 	}
 

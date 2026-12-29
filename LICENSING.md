@@ -26,6 +26,11 @@ Before publishing, make sure you have the rights to the footage, music, and logo
 in your video, and that your map provider and plan allow video publication. Keep
 the required map credits when you edit the footage or composite an overlay.
 
+If a map with OpenStreetMap data is a major part of the video, the credit on the
+map isn't enough: also include `openstreetmap.org/copyright` in the video
+description or end credits.
+[OpenStreetMap attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)
+
 - **MapTiler Cloud** allows videos for online channels with up to 100,000
   subscribers, subject to the plan and the service's tile download limits. Larger
   channels, television and cinema need a separate agreement, and the free plan is
@@ -48,7 +53,7 @@ the required map credits when you edit the footage or composite an overlay.
   allow keys from ArcGIS Online accounts here. Using these maps, you have to follow
   the agreement. The
   agreement allows their use within your application and in an unalterable static
-  form, and does not mention videos. Get Esri's written confirmation before you
+  form, forbids redistributing them to third parties, and does not mention videos. Get Esri's written confirmation before you
   publish one. A custom source on Esri's keyless public servers can be previewed,
   but Telemavix blocks video and still frame exports that include it.
   [ArcGIS Location Platform agreement](https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf)
@@ -56,6 +61,11 @@ the required map credits when you edit the footage or composite an overlay.
   documentary purposes. Its terms say nothing about videos and forbid bulk tile
   downloads. Get CARTO's permission before you publish a video with its maps.
   [CARTO basemap terms](https://carto.com/legal/basemap-terms/)
+
+- **OpenFreeMap** is free without a key, for commercial use too, and allows saving
+  an area in advance. Its terms don't mention videos. Keep the credit to
+  OpenMapTiles and OpenStreetMap.
+  [OpenFreeMap terms](https://openfreemap.org/tos/)
 
 The export notice and render log flag sources whose terms need checking. If a
 required key is missing, Telemavix leaves that map out of the video. A failed
@@ -67,12 +77,16 @@ tile download can leave a "Map unavailable" message in the video.
 | --- | --- |
 | Esri and Stadia Maps | Tiles are never saved. |
 | MapTiler | Tiles are reused for up to 7 days, less if the server's headers say so. |
-| CARTO, Geoportal (GUGiK), and OpenTopoMap | Tiles are reused for up to 7 days. |
+| CARTO, Geoportal (GUGiK), OpenFreeMap, and OpenTopoMap | Tiles are reused for up to 7 days. |
 | Thunderforest and custom servers Telemavix does not recognize | Tiles have no automatic expiration. |
 
 Custom URLs on recognized hosts follow that host's rule. Telemavix skips
-`tile.openstreetmap.org` because it prohibits prefetching route tiles.
-[OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
+`tile.openstreetmap.org` and CyclOSM, whose policy prohibits prefetching route
+tiles. As a precaution, it also skips the other maps on OpenStreetMap France's
+servers (`*.openstreetmap.fr`, such as Humanitarian), which allow only moderate
+traffic.
+[OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/),
+[OpenStreetMap France usage policy](https://www.openstreetmap.fr/usage/)
 
 Telemavix removes expired tiles while it runs. CARTO allows up to 30 days of
 local caching and requires deletion when you stop using its service. If you

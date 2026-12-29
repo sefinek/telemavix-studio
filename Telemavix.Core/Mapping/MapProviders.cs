@@ -121,11 +121,13 @@ public readonly record struct MapBounds(double South, double West, double North,
 public sealed record MapProvider(string Id, string Name, string UrlTemplate, string Attribution, MapTerms Terms, string? KeyGroup = null)
 {
 	public bool NeedsApiKey => KeyGroup is not null;
+
+	public bool ShowsOsmData => Attribution.Contains("OpenStreetMap", StringComparison.Ordinal) || Attribution.Contains("osm.org", StringComparison.Ordinal);
 }
 
 /// <summary>
 ///     The one list of tile servers every map-based widget (the Map widget, the route overview start card) picks from.
-///     "satellite" (the default) isn't a server of its own: it's Esri's keyed imagery (MapSources.Resolve). "custom" is a hand-entered URL kept once in OverlaySettings (CustomMapUrlTemplate) - see
+///     The default is OpenFreeMap's dark map, which needs no key. "satellite" isn't a server of its own: it's Esri's keyed imagery (MapSources.Resolve). "custom" is a hand-entered URL kept once in OverlaySettings (CustomMapUrlTemplate) - see
 ///     MapSources. Sharpest imagery first, then maps, and last what its terms rule out for a film. Left out on purpose: tile.openstreetmap.org (its policy forbids
 ///     fetching tiles the user isn't viewing - a render's mosaic is that) and Stadia Maps (its tiles in "film, television
 ///     or other medium" need a commercial license).
@@ -133,10 +135,12 @@ public sealed record MapProvider(string Id, string Name, string UrlTemplate, str
 public static class MapProviders
 {
 	public const string AutoSatelliteId = "satellite";
-	public const string DefaultId = AutoSatelliteId;
 	public const string CustomId = "custom";
 	public const string GugikId = "gugik";
 	public const string OpenTopoMapId = "opentopomap";
+	public const string OpenFreeMapId = "openfreemap";
+	public const string OpenFreeMapDarkId = "openfreemap-dark";
+	public const string DefaultId = OpenFreeMapDarkId;
 	public const string EsriImageryId = "esri-imagery";
 	public const string StreetsAutoId = "streets";
 	public const string EsriStreetsId = "esri-streets";
@@ -168,6 +172,11 @@ public static class MapProviders
 	// "deutlich sichtbar"; the server is for apps as long as mass downloads don't overload it. Nothing on caching or prefetching.
 	private static readonly MapTerms OpenTopoMapTerms = new(MapUse.Allowed, MapUse.Conditional, MapCreditRule.WhileMapVisible,
 		"https://opentopomap.org/about", Note: CoreStrings.Map_NoteSharedServer, ShareAlike: true);
+
+	// Free for any app, commercial too, without a key. A user may save an area in downloads of up to 3000 tiles and 50 MB, 4 requests at once
+	// (OpenFreeMap); a script may not collect tiles. Nothing on video or on how long tiles may be kept. OpenMapTiles and OpenStreetMap must be credited.
+	private static readonly MapTerms OpenFreeMapTerms = new(MapUse.Allowed, MapUse.NotStated, MapCreditRule.WhileMapVisible,
+		"https://openfreemap.org/tos/", Note: CoreStrings.Map_NoteOpenFreeMap);
 
 	// Videos "for usage in internet channels (YouTube, Vimeo, etc.) with a maximum 100,000 subscribers"; the free plan "is
 	// limited to non-commercial use"; the credit "is required to be shown on screen while the map is displayed"; only a
@@ -215,6 +224,8 @@ public static class MapProviders
 	private static readonly MapTerms OsmServerTerms = new(MapUse.NotStated, MapUse.NotStated, MapCreditRule.WhileMapVisible,
 		"https://operations.osmfoundation.org/policies/tiles", MapCache.Temporary, 7, NoPrefetch: true);
 
+	private static readonly MapTerms OsmFranceTerms = OsmServerTerms with { TermsUrl = "https://www.openstreetmap.fr/usage/" };
+
 	// Stadia Maps (terms effective 2026-11-09, §8): a local cache may not keep data longer than the HTTP caching headers say,
 	// or 7 days without them. The app follows those headers for MapTiler only (CacheByHeaders), so it stores nothing of Stadia's. A film is fine only when strictly
 	// non-commercial or under a commercial license.
@@ -240,7 +251,9 @@ public static class MapProviders
 		if (Is("tile.thunderforest.com")) return ThunderforestTerms;
 		if (Is("mapy.geoportal.gov.pl")) return GugikTerms;
 		if (Is("tile.opentopomap.org")) return OpenTopoMapTerms;
+		if (Is("tiles.openfreemap.org")) return OpenFreeMapTerms;
 		if (Is("tile.openstreetmap.org")) return OsmServerTerms;
+		if (Is("openstreetmap.fr")) return OsmFranceTerms;
 		return Is("stadiamaps.com") ? StadiaTerms : null;
 	}
 
@@ -268,11 +281,15 @@ public static class MapProviders
 		new(EsriStreetsId, CoreStrings.Map_EsriStreetsName,
 			"https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/navigation/static/tile/{hz}/{hy}/{hx}?token={api_key}",
 			"Powered by Esri | Esri, TomTom, Garmin, FAO, NOAA, USGS,\n© OpenStreetMap contributors, and the GIS User Community", EsriTerms, EsriKeyGroup),
+		new(OpenFreeMapId, CoreStrings.Map_OpenFreeMapLightName, OpenFreeMap.LightTemplate, $"OpenFreeMap © OpenMapTiles {OsmCredit}\n{OsmCopyright}", OpenFreeMapTerms),
+		new(OpenFreeMapDarkId, CoreStrings.Map_OpenFreeMapDarkName, OpenFreeMap.DarkTemplate, $"OpenFreeMap © OpenMapTiles {OsmCredit}\n{OsmCopyright}", OpenFreeMapTerms),
 		new(MapTilerStreetsId, "MapTiler Streets", "https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key={api_key}",
 			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
-		new("maptiler-topo", "MapTiler Topo", "https://api.maptiler.com/maps/topo-v2/256/{z}/{x}/{y}.png?key={api_key}",
+		new("maptiler-topo", "MapTiler Topo", "https://api.maptiler.com/maps/topo-v4/256/{z}/{x}/{y}.png?key={api_key}",
 			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
-		new("maptiler-outdoor", "MapTiler Outdoor", "https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key={api_key}",
+		new("maptiler-topo-dark", CoreStrings.Map_MapTilerTopoDarkName, "https://api.maptiler.com/maps/topo-v4-dark/256/{z}/{x}/{y}.png?key={api_key}",
+			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
+		new("maptiler-outdoor", "MapTiler Outdoor", "https://api.maptiler.com/maps/outdoor-v4/256/{z}/{x}/{y}.png?key={api_key}",
 			$"© MapTiler {OsmCredit}\n{OsmCopyright}", MapTilerTerms, MapTilerKeyGroup),
 		new(OpenTopoMapId, "OpenTopoMap", "https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
 			$"Map data: {OsmCredit}, SRTM\nMap style: © OpenTopoMap (CC-BY-SA) | {OsmCopyright}", OpenTopoMapTerms),
@@ -318,6 +335,7 @@ public static class MapProviders
 			EsriKeyGroup => [new("Powered by Esri", "https://www.esri.com"), osm],
 			_ => provider.Id switch
 			{
+				OpenFreeMapId or OpenFreeMapDarkId => [new("OpenFreeMap", "https://openfreemap.org"), new("© OpenMapTiles", "https://openmaptiles.org"), osm],
 				OpenTopoMapId => [new("© OpenTopoMap", "https://opentopomap.org/about"), osm],
 				GugikId => [new("© GUGiK", provider.Terms.TermsUrl)],
 				_ => []
@@ -326,12 +344,12 @@ public static class MapProviders
 	}
 
 	/// <summary>
-	///     The built-in provider with this id - Esri's imagery (the default, which covers the world) for null, the auto id or
-	///     an id this version doesn't know (a removed one: "esri", "osm", "eox-2016"). Not the custom one.
+	///     The built-in provider with this id - the default for null or an id this version doesn't know (a removed one: "esri",
+	///     "osm", "eox-2016"). Not the custom one, nor the automatic picks (MapSources.Resolve).
 	/// </summary>
 	public static MapProvider Get(string? id)
 	{
-		return BuiltIn.FirstOrDefault(p => p.Id == id) ?? BuiltIn.First(p => p.Id == EsriImageryId);
+		return BuiltIn.FirstOrDefault(p => p.Id == id) ?? BuiltIn.First(p => p.Id == DefaultId);
 	}
 }
 
@@ -366,18 +384,20 @@ public sealed record MapSources(
 	}
 
 	/// <summary>
-	///     The provider a map really uses. No choice (null) is the default style (DefaultProviderId, satellite unless the
-	///     first-run window said streets). The two automatic picks are Esri's keyed services; without a key (SetupProblem)
+	///     The provider a map really uses. No choice (null) is the default map (DefaultProviderId, picked in the first-run
+	///     window, else MapProviders.DefaultId), and so is an id this version doesn't know. The two automatic picks are Esri's keyed services; without a key (SetupProblem)
 	///     nothing is fetched - never Esri's public server, whose terms rule out a film. Any other id as it is.
 	/// </summary>
 	public string Resolve(string? providerId)
 	{
-		providerId ??= DefaultProviderId ?? MapProviders.AutoSatelliteId;
-		if (providerId == MapProviders.CustomId) return providerId;
-		if (providerId != MapProviders.AutoSatelliteId && providerId != MapProviders.StreetsAutoId && MapProviders.BuiltIn.Any(p => p.Id == providerId))
-			return providerId;
-
-		return providerId == MapProviders.StreetsAutoId ? MapProviders.EsriStreetsId : MapProviders.EsriImageryId;
+		return (providerId ?? DefaultProviderId) switch
+		{
+			MapProviders.CustomId => MapProviders.CustomId,
+			MapProviders.AutoSatelliteId => MapProviders.EsriImageryId,
+			MapProviders.StreetsAutoId => MapProviders.EsriStreetsId,
+			{ } id when MapProviders.BuiltIn.Any(p => p.Id == id) => id,
+			_ => MapProviders.DefaultId
+		};
 	}
 
 	/// <summary>The key group a provider's URL takes a key from, or null when it needs none.</summary>

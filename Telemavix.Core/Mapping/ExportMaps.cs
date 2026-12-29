@@ -64,9 +64,9 @@ public static class ExportMaps
 
 	/// <summary>
 	///     What a render's log says about its maps, so the command line and the queue say what the GUI's rights notice does: why a map
-	///     is left out, or that its use in a film needs a look; nothing for a map allowed without conditions.
+	///     is left out, or that its use in a film needs a look; nothing for a map allowed without conditions. Last, OsmDescription.
 	/// </summary>
-	public static IReadOnlyList<string> Notices(IEnumerable<ExportMap> maps)
+	public static IReadOnlyList<string> Notices(IReadOnlyList<ExportMap> maps)
 	{
 		List<string> notices = [];
 		foreach (ExportMap map in maps)
@@ -77,7 +77,18 @@ public static class ExportMaps
 			else if (map.Terms!.Video != MapUse.Allowed) notices.Add(string.Format(CoreStrings.Map_ExportCheckTerms, map.Name, map.Terms.TermsUrl));
 		}
 
+		if (OsmDescription(maps) is { } description) notices.Add(description);
 		return notices;
+	}
+
+	/// <summary>
+	///     What OpenStreetMap's attribution guidelines ask of a film besides the credit on the map: its address in the description or
+	///     the end credits. Null when no map drawn is known to show its data.
+	/// </summary>
+	public static string? OsmDescription(IEnumerable<ExportMap> maps)
+	{
+		string names = string.Join(", ", maps.Where(m => m is { Problem: null, Provider.ShowsOsmData: true }).Select(m => m.Name));
+		return names.Length == 0 ? null : string.Format(CoreStrings.Map_ExportOsmDescription, names);
 	}
 
 	public static IReadOnlyList<ExportMap> Merge(IEnumerable<IReadOnlyList<ExportMap>> lists)

@@ -1,15 +1,15 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using SkiaSharp;
 using Telemavix.Core.Updates;
 
 namespace Telemavix.Gui;
 
 public partial class WelcomeWindow
 {
-	private const string ConnectionHost = "server.arcgisonline.com";
+	private static readonly Uri ConnectionUrl = new(RemoteAccess.Endpoint);
 	private static readonly HttpClient ConnectionHttp = CreateConnectionHttp();
 	private readonly CancellationTokenSource _connectionLifetime = new();
 	private bool _checkingConnection;
@@ -40,7 +40,7 @@ public partial class WelcomeWindow
 		try
 		{
 			Task<bool> dns = CheckDnsAsync(timeout.Token);
-			Task<bool> https = CheckMapHttpsAsync(timeout.Token);
+			Task<bool> https = CheckHttpsAsync(timeout.Token);
 			await Task.WhenAll(dns, https);
 			if (_connectionLifetime.IsCancellationRequested) return;
 
@@ -63,7 +63,7 @@ public partial class WelcomeWindow
 	{
 		try
 		{
-			IPAddress[] addresses = await Dns.GetHostAddressesAsync(ConnectionHost, ct);
+			IPAddress[] addresses = await Dns.GetHostAddressesAsync(ConnectionUrl.Host, ct);
 			bool ok = addresses.Length > 0;
 			if (!_connectionLifetime.IsCancellationRequested)
 				SetConnectionStatus(ConnectionDnsStatus, ok ? Strings.Welcome_CheckOk : Strings.Welcome_ConnectionDnsFailed, ok);
@@ -77,12 +77,11 @@ public partial class WelcomeWindow
 		}
 	}
 
-	private async Task<bool> CheckMapHttpsAsync(CancellationToken ct)
+	private async Task<bool> CheckHttpsAsync(CancellationToken ct)
 	{
 		try
 		{
-			using HttpResponseMessage response = await ConnectionHttp.GetAsync(
-				$"https://{ConnectionHost}/ArcGIS/rest/services/World_Imagery/MapServer/tile/0/0/0", HttpCompletionOption.ResponseHeadersRead, ct);
+			using HttpResponseMessage response = await ConnectionHttp.GetAsync(ConnectionUrl, HttpCompletionOption.ResponseHeadersRead, ct);
 			if (!response.IsSuccessStatusCode)
 			{
 				if (!_connectionLifetime.IsCancellationRequested)
@@ -96,17 +95,17 @@ public partial class WelcomeWindow
 			int read;
 			while ((read = await stream.ReadAsync(buffer, ct)) > 0)
 			{
-				if (data.Length + read > 256 * 1024) return InvalidMapResponse();
+				if (data.Length + read > 256 * 1024) return InvalidResponse();
 				data.Write(buffer, 0, read);
 			}
 
-			using var imageData = SKData.CreateCopy(data.ToArray());
-			using var codec = SKCodec.Create(imageData);
-			if (codec is null || codec.Info.Width != 256 || codec.Info.Height != 256) return InvalidMapResponse();
-			using var bitmap = new SKBitmap(codec.Info);
-			if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) != SKCodecResult.Success) return InvalidMapResponse();
+			using JsonDocument _ = JsonDocument.Parse(data.ToArray());
 			if (!_connectionLifetime.IsCancellationRequested) SetConnectionStatus(ConnectionHttpsStatus, Strings.Welcome_CheckOk, true);
 			return true;
+		}
+		catch (JsonException)
+		{
+			return InvalidResponse();
 		}
 		catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
 		{
@@ -121,7 +120,7 @@ public partial class WelcomeWindow
 		}
 	}
 
-	private bool InvalidMapResponse()
+	private bool InvalidResponse()
 	{
 		if (!_connectionLifetime.IsCancellationRequested)
 			SetConnectionStatus(ConnectionHttpsStatus, Strings.Welcome_ConnectionInvalidResponse, false);

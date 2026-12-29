@@ -46,6 +46,7 @@ internal sealed class ExportRightsWindow : Window
 		var mapRows = new List<Control>();
 		if (maps.Count == 0) mapRows.Add(Hint(Strings.ExportNotice_NoMaps));
 		foreach (ExportMap map in maps) mapRows.Add(MapCard(map));
+		if (ExportMaps.OsmDescription(maps) is { } osmDescription) mapRows.Add(Row(null, osmDescription));
 		bool forbidden = ExportMaps.Blocked(maps).Count > 0;
 		if (forbidden) mapRows.Add(Row(false, refuseForbidden ? Strings.ExportNotice_Refused : Strings.ExportNotice_RefusedInQueue));
 		body.Children.Add(Card(Strings.ExportNotice_MapsHeader, [.. mapRows]));

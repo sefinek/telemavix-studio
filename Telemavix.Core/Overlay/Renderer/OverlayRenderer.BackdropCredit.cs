@@ -12,7 +12,7 @@ public sealed partial class OverlayRenderer
 
 	private bool BackdropNeedsLogo()
 	{
-		return Backdrop is { } map && MapSources.TermsOf(map.ProviderId) is { MapTilerLogo: true };
+		return Backdrop is { } map && NeedsMapTilerLogo(map.ProviderId);
 	}
 
 	/// <summary>

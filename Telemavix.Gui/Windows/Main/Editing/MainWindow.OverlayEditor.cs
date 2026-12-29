@@ -565,6 +565,12 @@ public partial class MainWindow
 
 	private SKRect GetElementBounds(OverlayElement element, float x, float y, float scale)
 	{
+		SKRect bounds = GetPlacedBounds(element, x, y, scale);
+		return element is MapAttributionElement ? OverlayElementBounds.FitIntoFrame(bounds, _summary!.Video.Width, _summary.Video.Height) : bounds;
+	}
+
+	private SKRect GetPlacedBounds(OverlayElement element, float x, float y, float scale)
+	{
 		if (_previewPlayer.MeasureElement(element, _previewPosition) is { } drawn)
 			return new SKRect(x + drawn.Left * scale, y + drawn.Top * scale, x + drawn.Right * scale, y + drawn.Bottom * scale);
 

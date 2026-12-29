@@ -616,9 +616,10 @@ Cancel asks again on the next start.</value></data>
 	<data name="MapSource_KeyPage" xml:space="preserve"><value>Create a key on {0}'s site</value></data>
 	<data name="MapSource_KeyFor" xml:space="preserve"><value>{0} API key</value></data>
 	<data name="MapSource_AutoDescription" xml:space="preserve"><value>Esri World Imagery satellite photos.</value></data>
-	<data name="MapSource_AutoSatellite" xml:space="preserve"><value>Satellite (default: {0})</value></data>
+	<data name="MapSource_Default" xml:space="preserve"><value>{0} - default</value></data>
+	<data name="MapSource_AutoSatellite" xml:space="preserve"><value>Satellite ({0})</value></data>
 	<data name="MapSource_AutoStreetsDescription" xml:space="preserve"><value>An Esri map with street and place names, similar to Google Maps.</value></data>
-	<data name="MapSource_AutoStreets" xml:space="preserve"><value>Streets (default: {0})</value></data>
+	<data name="MapSource_AutoStreets" xml:space="preserve"><value>Streets ({0})</value></data>
 	<data name="MapSource_Custom" xml:space="preserve"><value>Custom...</value></data>
 	<data name="MapSource_CustomCredit" xml:space="preserve"><value>Custom server's credit</value></data>
 	<data name="MapSource_CustomCreditBriefly" xml:space="preserve"><value>This server's terms allow showing the credit only for a while</value></data>
@@ -1254,11 +1255,6 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
 	<data name="Welcome_OutputFolderHint" xml:space="preserve"><value>Where finished videos are saved. Empty means next to the source recording.</value></data>
 	<data name="Welcome_ProjectAssociationHint" xml:space="preserve"><value>Double-click an .ovproj file to open the recording project with its saved overlay settings, cuts, key moments, etc.</value></data>
 	<data name="Welcome_RenderingAndFiles" xml:space="preserve"><value>Rendering and files</value></data>
-	<data name="Welcome_SummaryMapNoKey" xml:space="preserve"><value>Add an API key to use the Esri map</value></data>
-	<data name="Welcome_SummaryMapEsriKey" xml:space="preserve"><value>Esri with your key</value></data>
-	<data name="Welcome_MapKeyLabel" xml:space="preserve"><value>Esri API key</value></data>
-	<data name="Welcome_MapKeyHint" xml:space="preserve"><value>Create a free ArcGIS Location Platform account and a key with access to Basemaps and Static Basemap Tiles. You can also do it later, in the widget settings.</value></data>
-	<data name="Welcome_MapGetKey" xml:space="preserve"><value>How do I get a free key?</value></data>
 	<data name="EsriKeyGuide_Guide" xml:space="preserve"><value>Esri's guide</value></data>
 	<data name="EsriKeyGuide_OpenArcGis" xml:space="preserve"><value>Open ArcGIS Location Platform</value></data>
 	<data name="EsriKeyGuide_Expiry" xml:space="preserve"><value>The key is valid for up to one year. When it expires, generate a new one in the same place. Esri requires a key from ArcGIS Location Platform. ArcGIS Online keys are not intended for this use.</value></data>
@@ -1272,21 +1268,11 @@ Note: Telemavix Studio is provided free of charge. If someone asks you to pay fo
 8. Give it a name, e.g. Telemavix Studio - Next.
 9. Leave key generation enabled, click Next and copy the key right away - it's shown only once. Paste it here.</value></data>
 	<data name="EsriKeyGuide_Title" xml:space="preserve"><value>How to get a free Esri key</value></data>
-	<data name="Welcome_MapLead" xml:space="preserve"><value>Pick how the Map widget looks - you can change it later in its settings.</value></data>
+	<data name="Welcome_MapLead" xml:space="preserve"><value>Pick the map the Map widget shows. If it needs an API key, paste it below. You can change it all later in the widget settings.</value></data>
 	<data name="Welcome_MapTitle" xml:space="preserve"><value>Map</value></data>
-	<data name="Welcome_SummaryMapOwn" xml:space="preserve"><value>the widget's own map</value></data>
-	<data name="Welcome_MapOwnProvider" xml:space="preserve"><value>The Map widget currently uses {0}. Select one of the styles above to change the map.</value></data>
-	<data name="Welcome_SummaryMapValue" xml:space="preserve"><value>{0}, {1}</value></data>
-	<data name="Welcome_MapRuleWithoutKey" xml:space="preserve"><value>Without a key Esri maps are not downloaded. You can add a key later or choose another source in the widget settings.</value></data>
-	<data name="Welcome_MapRuleWithKey" xml:space="preserve"><value>An API key gives you access to Esri maps. The app automatically adds the required source credit. Check Esri's terms before publishing a video with the map.</value></data>
 	<data name="Welcome_MapPreviewFailed" xml:space="preserve"><value>Couldn't load the preview - check the connection or the key.</value></data>
-	<data name="Welcome_MapPreviewKeyRejected" xml:space="preserve"><value>Esri rejected this key. Check that it hasn&apos;t expired and that it has access to basemaps.</value></data>
-	<data name="Welcome_MapPreviewNeedsKey" xml:space="preserve"><value>Paste an Esri API key to see a preview.</value></data>
+	<data name="Welcome_MapPreviewNeedsKey" xml:space="preserve"><value>Paste an API key to see a preview.</value></data>
 	<data name="Welcome_MapPreviewLoading" xml:space="preserve"><value>Loading the preview...</value></data>
-	<data name="Welcome_MapStreetsHint" xml:space="preserve"><value>Street map with place names</value></data>
-	<data name="Welcome_MapStreets" xml:space="preserve"><value>Streets</value></data>
-	<data name="Welcome_MapSatelliteHint" xml:space="preserve"><value>Satellite imagery - Esri World Imagery</value></data>
-	<data name="Welcome_MapSatellite" xml:space="preserve"><value>Satellite</value></data>
 	<data name="Welcome_Required" xml:space="preserve"><value>Required</value></data>
 	<data name="Welcome_Retry" xml:space="preserve"><value>Retry</value></data>
 	<data name="Welcome_RunBenchmark" xml:space="preserve"><value>Performance test</value></data>
@@ -1927,7 +1913,6 @@ GPS points: {2} · timer pauses: {3}</value></data>
 	<data name="Welcome_UnitsTemperature" xml:space="preserve"><value>Temperature</value></data>
 	<data name="Welcome_UnitsNote" xml:space="preserve"><value>Applies to the built-in layouts and new widgets. Your own layouts keep their units.</value></data>
 	<data name="Settings_RouteIntroUnitsHint" xml:space="preserve"><value>Same as in new widgets. You can change them in the Interface tab.</value></data>
-	<data name="Welcome_MapPreviewFailedKey" xml:space="preserve"><value>Couldn&apos;t load the preview. Check the connection, the API key and the tile limit in ArcGIS Location Platform.</value></data>
 	<data name="MapSource_WithoutKey" xml:space="preserve"><value>, needs a key</value></data>
 	<data name="MapSource_GroupSatellite" xml:space="preserve"><value>Satellite</value></data>
 	<data name="MapSource_GroupStreets" xml:space="preserve"><value>Streets and terrain</value></data>

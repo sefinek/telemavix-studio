@@ -45,7 +45,7 @@ public sealed class EsriAttributionTests
 	{
 		var sources = new MapSources(new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "k" }, ShowEsriLabels: false);
 
-		Assert.Contains("Town", sources.Attribution(null, data: new MapDataCredit(["Town"]))!);
+		Assert.Contains("Town", sources.Attribution(MapProviders.AutoSatelliteId, data: new MapDataCredit(["Town"]))!);
 		Assert.EndsWith("data retrieved 2026-12-04", sources.Attribution(MapProviders.GugikId, data: new MapDataCredit(Retrieved: new DateOnly(2026, 12, 4)))!);
 		Assert.DoesNotContain("retrieved", sources.Attribution(MapProviders.GugikId)!);
 		Assert.DoesNotContain("retrieved", sources.Attribution("carto-dark", data: new MapDataCredit(Retrieved: new DateOnly(2026, 12, 4)))!);
@@ -54,7 +54,7 @@ public sealed class EsriAttributionTests
 	[TestMethod]
 	public void OnlyWorldImageryTilesAskForTheList()
 	{
-		Assert.IsTrue(EsriAttribution.Covers(new MapSources(new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "k" }).UrlTemplate(null)));
+		Assert.IsTrue(EsriAttribution.Covers(new MapSources(new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "k" }).UrlTemplate(MapProviders.AutoSatelliteId)));
 		Assert.IsFalse(EsriAttribution.Covers(MapTileCache.RetiredTemplates[0]), "not built in any more");
 		Assert.IsFalse(EsriAttribution.Covers(MapProviders.Get(MapProviders.EsriStreetsId).UrlTemplate));
 		Assert.IsFalse(EsriAttribution.Covers("https://tiles.example.com/World_Imagery/MapServer/tile/{z}/{y}/{x}"));

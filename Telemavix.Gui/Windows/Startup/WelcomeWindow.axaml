@@ -362,72 +362,20 @@
 								<TextBlock Text="{x:Static local:Strings.Welcome_MapTitle}" Classes="stepTitle" />
 								<TextBlock Classes="lead" Text="{x:Static local:Strings.Welcome_MapLead}" />
 							</StackPanel>
-							<Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,2,0,8">
-								<StackPanel Grid.Column="0" Spacing="4">
-									<RadioButton Name="SatelliteChoice" GroupName="mapStyle" HorizontalAlignment="Center">
-										<TextBlock Text="{x:Static local:Strings.Welcome_MapSatellite}" Classes="rowTitle" />
-									</RadioButton>
-									<Border CornerRadius="6" ClipToBounds="True" Height="96" Background="{StaticResource SurfaceSunkenBrush}" Cursor="Hand"
-									        Tag="Satellite" PointerPressed="OnMapPreviewPressed">
+							<Grid ColumnDefinitions="*,*" ColumnSpacing="24">
+								<local:MapSourcePicker Name="MapPicker" />
+								<StackPanel Grid.Column="1" Spacing="6">
+									<Border CornerRadius="6" ClipToBounds="True" Height="240" Background="{StaticResource SurfaceSunkenBrush}">
 										<Panel>
-											<TextBlock Name="SatellitePreviewStatus" Classes="rowText" TextAlignment="Center" Margin="8"
+											<TextBlock Name="MapPreviewStatus" Classes="rowText" TextAlignment="Center" Margin="16"
 											           HorizontalAlignment="Center" VerticalAlignment="Center" />
-											<Image Name="SatellitePreview" Stretch="UniformToFill" />
+											<Image Name="MapPreviewImage" Stretch="UniformToFill" />
 										</Panel>
 									</Border>
-									<TextBlock Classes="rowText" Text="{x:Static local:Strings.Welcome_MapSatelliteHint}" />
-									<TextBlock Name="SatellitePreviewCredit" Classes="rowText caption" IsVisible="False" />
-								</StackPanel>
-								<StackPanel Grid.Column="1" Spacing="4">
-									<RadioButton Name="StreetsChoice" GroupName="mapStyle" HorizontalAlignment="Center">
-										<TextBlock Text="{x:Static local:Strings.Welcome_MapStreets}" Classes="rowTitle" />
-									</RadioButton>
-									<Border CornerRadius="6" ClipToBounds="True" Height="96" Background="{StaticResource SurfaceSunkenBrush}" Cursor="Hand"
-									        Tag="Streets" PointerPressed="OnMapPreviewPressed">
-										<Panel>
-											<TextBlock Name="StreetsPreviewStatus" Classes="rowText" TextAlignment="Center" Margin="8"
-											           HorizontalAlignment="Center" VerticalAlignment="Center" />
-											<Image Name="StreetsPreview" Stretch="UniformToFill" />
-										</Panel>
-									</Border>
-									<TextBlock Classes="rowText" Text="{x:Static local:Strings.Welcome_MapStreetsHint}" />
-									<TextBlock Name="StreetsPreviewCredit" Classes="rowText caption" IsVisible="False" />
+									<TextBlock Name="MapPreviewCredit" Classes="rowText caption" IsVisible="False" />
 								</StackPanel>
 							</Grid>
-							<TextBlock Name="MapOwnProviderHint" Classes="rowText" IsVisible="False" Margin="0,-4,0,0" />
-							<Border Classes="card">
-								<StackPanel>
-									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-										<Border Classes="iconBadge">
-											<local:IconView Data="{StaticResource IconInfo}" Classes="noticeIcon" />
-										</Border>
-										<StackPanel Grid.Column="1" Classes="rowDetails">
-											<TextBlock Text="{x:Static local:Strings.Welcome_MapKeyLabel}" Classes="rowTitle" />
-											<TextBlock Text="{x:Static local:Strings.Welcome_MapRuleWithKey}" Classes="rowText" />
-										</StackPanel>
-									</Grid>
-									<StackPanel Spacing="8">
-										<TextBox Name="EsriKeyBox" PasswordChar="•" PlaceholderText="{x:Static local:Strings.MapSource_PasteYourApiKey}"
-										         TextChanged="OnEsriKeyTextChanged" LostFocus="OnEsriKeyLostFocus" />
-										<TextBlock Name="ArcGisLink" Classes="link" HorizontalAlignment="Center" TextAlignment="Center"
-										           Text="{x:Static local:Strings.Welcome_MapGetKey}" PointerPressed="OnGetKeyPressed">
-											<FlyoutBase.AttachedFlyout>
-												<Flyout Placement="TopEdgeAlignedRight" FlyoutPresenterClasses="guide">
-													<local:EsriKeyGuide />
-												</Flyout>
-											</FlyoutBase.AttachedFlyout>
-										</TextBlock>
-										<TextBlock Classes="rowText" Text="{x:Static local:Strings.Welcome_MapKeyHint}" />
-									</StackPanel>
-									<Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-										<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-											<local:IconView Name="MapRuleIcon" Data="{StaticResource IconWarning}" Width="20" Height="20" VerticalAlignment="Top" Margin="0,2,0,0"
-											                Foreground="{StaticResource WarningBrush}" />
-											<TextBlock Name="MapRuleText" Grid.Column="1" Text="{x:Static local:Strings.Welcome_MapRuleWithoutKey}" Classes="rowText" />
-										</Grid>
-									</Border>
-								</StackPanel>
-							</Border>
+							<StackPanel Name="MapTermsPanel" />
 						</StackPanel>
 
 						<StackPanel Name="UnitsStep" Classes="step" Opacity="0">

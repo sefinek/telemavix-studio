@@ -41,7 +41,7 @@ internal static class MapPreview
 		const float height = 20, margin = 6;
 		using var surface = SKSurface.Create(new SKImageInfo(map.Width, map.Height));
 		surface.Canvas.DrawImage(map, 0, 0, SKSamplingOptions.Default);
-		MapTilerLogo.Draw(surface.Canvas, margin, map.Height - height - margin, height);
+		MapTilerLogo.Draw(surface.Canvas, map.Width - MapTilerLogo.WidthFor(height) - margin, map.Height - height - margin, height);
 		return surface.Snapshot();
 	}
 }

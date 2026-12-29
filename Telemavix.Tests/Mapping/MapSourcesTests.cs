@@ -39,7 +39,8 @@ public sealed class MapSourcesTests
 		Assert.IsNotNull(empty.SetupProblem(MapProviders.CustomId), "custom without a URL");
 		Assert.IsNull(new MapSources(CustomUrlTemplate: "https://tiles.example.com/{z}/{x}/{y}.png").SetupProblem(MapProviders.CustomId));
 		Assert.IsNotNull(empty.SetupProblem("thunderforest-cycle"), "a key missing");
-		Assert.IsNotNull(empty.SetupProblem(MapProviders.AutoSatelliteId), "the default needs Esri's key");
+		Assert.IsNotNull(empty.SetupProblem(MapProviders.AutoSatelliteId), "the satellite needs Esri's key");
+		Assert.IsNull(empty.SetupProblem(null), "the default needs none");
 		Assert.IsNull(empty.SetupProblem(MapProviders.OpenTopoMapId));
 	}
 
@@ -59,17 +60,16 @@ public sealed class MapSourcesTests
 	}
 
 	[TestMethod]
-	public void TheDefault_WithoutKeys_StaysEsrisKeyedService_AndFetchesNothing()
+	public void Satellite_WithoutKeys_StaysEsrisKeyedService_AndFetchesNothing()
 	{
 		foreach (MapBounds bounds in new[] { InPoland, InGermany, AcrossTheBorder })
 			Assert.AreEqual(MapProviders.EsriImageryId, new MapSources(RouteBounds: bounds).Resolve(MapProviders.AutoSatelliteId));
-		Assert.AreEqual(MapProviders.EsriImageryId, new MapSources().Resolve(null), "no route known yet");
-		Assert.IsNotNull(new MapSources().SetupProblem(null), "never Esri's public server instead");
-		Assert.IsNull(new MapSources().LabelsUrlTemplate(null));
+		Assert.IsNotNull(new MapSources().SetupProblem(MapProviders.AutoSatelliteId), "never Esri's public server instead");
+		Assert.IsNull(new MapSources().LabelsUrlTemplate(MapProviders.AutoSatelliteId));
 	}
 
 	[TestMethod]
-	public void TheDefault_IsEsri_KeyedWithItsKey()
+	public void Satellite_IsEsri_KeyedWithItsKey()
 	{
 		var mapTiler = new MapSources(new Dictionary<string, string> { [MapProviders.MapTilerKeyGroup] = "mt" }, RouteBounds: InPoland);
 		MapSources both = mapTiler with { ApiKeys = new Dictionary<string, string> { [MapProviders.MapTilerKeyGroup] = "mt", [MapProviders.EsriKeyGroup] = "e" } };
@@ -92,9 +92,14 @@ public sealed class MapSourcesTests
 	}
 
 	[TestMethod]
-	public void NoChoice_IsTheDefaultStyle()
+	public void NoChoice_IsTheDefaultMap_WhateverKeysThereAre()
 	{
-		Assert.AreEqual(MapProviders.EsriImageryId, new MapSources().Resolve(null));
+		var esri = new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "e" };
+
+		Assert.AreEqual(MapProviders.OpenFreeMapDarkId, new MapSources().Resolve(null));
+		Assert.AreEqual(MapProviders.OpenFreeMapDarkId, new MapSources(esri).Resolve(null));
+		Assert.AreEqual("opentopomap", new MapSources(DefaultProviderId: "opentopomap").Resolve(null));
+		Assert.AreEqual(MapProviders.CustomId, new MapSources(DefaultProviderId: MapProviders.CustomId).Resolve(null));
 		Assert.AreEqual(MapProviders.EsriStreetsId, new MapSources(DefaultProviderId: MapProviders.StreetsAutoId).Resolve(null));
 		Assert.AreEqual(MapProviders.EsriImageryId, new MapSources(DefaultProviderId: MapProviders.StreetsAutoId).Resolve(MapProviders.AutoSatelliteId),
 			"a picked style stays");
@@ -105,12 +110,12 @@ public sealed class MapSourcesTests
 	{
 		var sources = new MapSources(RouteBounds: InPoland);
 
-		Assert.AreEqual(MapProviders.EsriImageryId, sources.Resolve("esri"));
-		Assert.AreEqual(MapProviders.EsriImageryId, sources.Resolve("osm"));
-		Assert.AreEqual(MapProviders.EsriImageryId, MapProviders.Get("gone").Id);
+		Assert.AreEqual(MapProviders.DefaultId, sources.Resolve("esri"));
+		Assert.AreEqual(MapProviders.DefaultId, sources.Resolve("osm"));
+		Assert.AreEqual(MapProviders.DefaultId, MapProviders.Get("gone").Id);
 		Assert.AreEqual("opentopomap", sources.Resolve("opentopomap"));
-		Assert.AreEqual(MapProviders.EsriImageryId, sources.Resolve("esri-public"));
-		Assert.AreEqual(MapProviders.EsriImageryId, sources.Resolve("esri-streets-public"));
+		Assert.AreEqual(MapProviders.DefaultId, sources.Resolve("esri-public"));
+		Assert.AreEqual(MapProviders.DefaultId, sources.Resolve("esri-streets-public"));
 	}
 
 	[TestMethod]
@@ -131,7 +136,7 @@ public sealed class MapSourcesTests
 		Assert.IsNull(new MapSources().Attribution(MapProviders.CustomId));
 		Assert.AreEqual("my credit", new MapSources(CustomAttribution: " my credit ").Attribution(MapProviders.CustomId));
 		Assert.Contains("© OpenStreetMap contributors, © CARTO\nopenstreetmap.org/copyright", new MapSources().Attribution("carto-positron")!);
-		Assert.Contains("Earthstar Geographics", new MapSources(RouteBounds: InPoland).Attribution(null)!);
+		Assert.Contains("Earthstar Geographics", new MapSources(RouteBounds: InPoland).Attribution(MapProviders.AutoSatelliteId)!);
 	}
 
 	[TestMethod]
@@ -164,6 +169,7 @@ public sealed class MapSourcesTests
 	[DataRow("https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png", 7.0)]
 	[DataRow("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", 0.0)]
 	[DataRow("https://tile.openstreetmap.org/{z}/{x}/{y}.png", 7.0)]
+	[DataRow("https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", 7.0)]
 	[DataRow("https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}.png", 0.0)]
 	[DataRow("https://tiles.arcgis.com/tiles/mine/arcgis/rest/services/own/MapServer/tile/{z}/{y}/{x}", null)]
 	[DataRow("https://notbasemaps.cartocdn.com.example.com/{z}/{x}/{y}.png", null)]
@@ -176,10 +182,13 @@ public sealed class MapSourcesTests
 	}
 
 	[TestMethod]
-	public void OpenStreetMapsServer_IsNeverFetchedFrom_AsARoutesMapIsAPrefetch()
+	[DataRow("https://tile.openstreetmap.org/{z}/{x}/{y}.png", true)]
+	[DataRow("https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", true)]
+	[DataRow("https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", true)]
+	[DataRow("https://tiles.example.com/{z}/{x}/{y}.png", false)]
+	public void OpenStreetMapsServers_AreNeverFetchedFrom_AsARoutesMapIsAPrefetch(string url, bool refused)
 	{
-		Assert.IsNotNull(new MapSources(CustomUrlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png").SetupProblem(MapProviders.CustomId));
-		Assert.IsNull(new MapSources(CustomUrlTemplate: "https://tiles.example.com/{z}/{x}/{y}.png").SetupProblem(MapProviders.CustomId));
+		Assert.AreEqual(refused, new MapSources(CustomUrlTemplate: url).SetupProblem(MapProviders.CustomId) is not null);
 	}
 
 	[TestMethod]
@@ -212,14 +221,15 @@ public sealed class MapSourcesTests
 		Assert.IsNotNull(labels);
 		Assert.Contains("/arcgis/imagery/labels/static/tile/{hz}/{hy}/{hx}?token=e%20%261", labels);
 		Assert.AreEqual(labels, sources.LabelsUrlTemplate(MapProviders.EsriImageryId));
-		Assert.IsNull(sources.LabelsUrlTemplate(null, true));
-		Assert.AreEqual(labels, (sources with { ShowRouteIntroEsriLabels = true, ShowEsriLabels = false }).LabelsUrlTemplate(null, true));
+		Assert.IsNull(sources.LabelsUrlTemplate(MapProviders.AutoSatelliteId, true));
+		Assert.IsNull(sources.LabelsUrlTemplate(null), "the default map has its own names");
+		Assert.AreEqual(labels, (sources with { ShowRouteIntroEsriLabels = true, ShowEsriLabels = false }).LabelsUrlTemplate(MapProviders.AutoSatelliteId, true));
 		Assert.IsNull(sources.LabelsUrlTemplate(MapProviders.StreetsAutoId));
 		Assert.IsNull(sources.LabelsUrlTemplate(MapProviders.MapTilerSatelliteId));
 		Assert.IsNull(sources.LabelsUrlTemplate(MapProviders.CustomId));
-		Assert.IsNull((sources with { ShowEsriLabels = false }).LabelsUrlTemplate(null));
-		Assert.IsNull(sources.LabelsUrlTemplate(null, showLabels: false));
-		Assert.AreEqual(labels, (sources with { ShowEsriLabels = false }).LabelsUrlTemplate(null, showLabels: true));
+		Assert.IsNull((sources with { ShowEsriLabels = false }).LabelsUrlTemplate(MapProviders.AutoSatelliteId));
+		Assert.IsNull(sources.LabelsUrlTemplate(MapProviders.AutoSatelliteId, showLabels: false));
+		Assert.AreEqual(labels, (sources with { ShowEsriLabels = false }).LabelsUrlTemplate(MapProviders.AutoSatelliteId, showLabels: true));
 		Assert.IsNull(sources.LabelsUrlTemplate(MapProviders.MapTilerSatelliteId, showLabels: true));
 		Assert.IsNull(new MapSources().LabelsUrlTemplate(MapProviders.EsriImageryId), "a keyed provider never requests labels without its key");
 	}
@@ -228,8 +238,8 @@ public sealed class MapSourcesTests
 	public void EsriLabels_IncludeOnlyTheVisibleLayersInTheCredit()
 	{
 		var sources = new MapSources(new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "e" });
-		string? hybrid = sources.Attribution(null);
-		string? imagery = (sources with { ShowEsriLabels = false }).Attribution(null);
+		string? hybrid = sources.Attribution(MapProviders.AutoSatelliteId);
+		string? imagery = (sources with { ShowEsriLabels = false }).Attribution(MapProviders.AutoSatelliteId);
 
 		Assert.IsNotNull(hybrid);
 		Assert.IsNotNull(imagery);
@@ -238,8 +248,8 @@ public sealed class MapSourcesTests
 		Assert.Contains("© OpenStreetMap contributors", hybrid);
 		Assert.Contains("Earthstar Geographics", imagery);
 		Assert.DoesNotContain("TomTom", imagery!);
-		Assert.DoesNotContain("TomTom", sources.Attribution(null, true)!);
-		Assert.Contains("TomTom", (sources with { ShowRouteIntroEsriLabels = true }).Attribution(null, true)!);
+		Assert.DoesNotContain("TomTom", sources.Attribution(MapProviders.AutoSatelliteId, true)!);
+		Assert.Contains("TomTom", (sources with { ShowRouteIntroEsriLabels = true }).Attribution(MapProviders.AutoSatelliteId, true)!);
 	}
 
 	[TestMethod]
@@ -262,9 +272,9 @@ public sealed class MapSourcesTests
 	public async Task EsriLabels_ChangingEachSwitchInvalidatesOnlyItsOwnPreparedMap()
 	{
 		var sources = new MapSources(new Dictionary<string, string> { [MapProviders.EsriKeyGroup] = "e" });
-		OverlayElement[] layout = [new MapWidgetElement { X = 0, Y = 0, Visible = true }];
+		OverlayElement[] layout = [new MapWidgetElement { X = 0, Y = 0, Visible = true, MapProviderId = MapProviders.AutoSatelliteId }];
 		using var renderer = new OverlayRenderer(1280, 720, 0, layout, [], mapSources: sources,
-			routeIntro: RouteIntroSettings.From(new OverlaySettings()));
+			routeIntro: RouteIntroSettings.From(new OverlaySettings(RouteIntroMapProvider: MapProviders.AutoSatelliteId)));
 
 		await renderer.BuildMapMosaicAsync(ct: TestContext.CancellationToken);
 		await renderer.BuildRouteIntroMosaicAsync(ct: TestContext.CancellationToken);

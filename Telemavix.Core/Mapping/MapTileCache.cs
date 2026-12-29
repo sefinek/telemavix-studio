@@ -83,7 +83,9 @@ public static class MapTileCache
 			else if (group == MapSources.CustomKeyGroup) templates.Add(template.Replace("{api_key}", ""));
 		}
 
-		foreach (MapProvider provider in MapProviders.BuiltIn) Add(provider.UrlTemplate, provider.KeyGroup);
+		foreach (MapProvider provider in MapProviders.BuiltIn.Where(p => p.UrlTemplate is not (OpenFreeMap.LightTemplate or OpenFreeMap.DarkTemplate)))
+			Add(provider.UrlTemplate, provider.KeyGroup);
+		templates.Add(OpenFreeMap.TileTemplate);
 		templates.AddRange(RetiredTemplates);
 		Add(MapProviders.EsriImageryLabelsUrl, MapProviders.EsriKeyGroup);
 		if (!string.IsNullOrWhiteSpace(sources.CustomUrlTemplate)) Add(sources.CustomUrlTemplate.Trim(), MapSources.CustomKeyGroup);

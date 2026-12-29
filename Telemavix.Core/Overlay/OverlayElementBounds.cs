@@ -23,6 +23,8 @@ public static class OverlayElementBounds
 	public const float SpeedRadius = 260f;
 	public const float TiltRadius = 95f;
 	public const float MapRadius = 260f;
+	// Any taller, MapTiler's logo in the corner of the map's square would reach into its disc.
+	public const float MapLogoHeight = 34f;
 	// Half the ring stroked round Map and Compass, which reaches past their radius.
 	public const float RingHalfStroke = 1.5f;
 	public const float GMeterRadius = 110f;
@@ -149,6 +151,17 @@ public static class OverlayElementBounds
 	public static (float X, float Y) ToReference(float x, float y, int width, int height)
 	{
 		return (x * ReferenceWidth / width, y * ReferenceHeight / height);
+	}
+
+	/// <summary>A box in video pixels moved, and made smaller only when it is bigger than the frame, to lie inside it - where a map credit placed past an edge is drawn.</summary>
+	public static SKRect FitIntoFrame(SKRect box, int width, int height)
+	{
+		if (box.IsEmpty || (box.Left >= 0 && box.Top >= 0 && box.Right <= width && box.Bottom <= height)) return box;
+
+		float shrink = Math.Min(1f, Math.Min(width / box.Width, height / box.Height));
+		float fittedWidth = box.Width * shrink, fittedHeight = box.Height * shrink;
+		return SKRect.Create(Math.Clamp(box.Left, 0, Math.Max(0, width - fittedWidth)), Math.Clamp(box.Top, 0, Math.Max(0, height - fittedHeight)),
+			fittedWidth, fittedHeight);
 	}
 
 	/// <summary>
@@ -340,7 +353,7 @@ public static class OverlayElementBounds
 
 	/// <summary>Mirrors OverlayRenderer.DrawCredit: the credit's lines going up from the baseline at y=0, the last one on it.</summary>
 	/// <summary>A credit's lines from its anchor to the right, or (`fromTheRight`) each ending on the anchor, the way the lines of a credit anchored at the frame's right corner are drawn.</summary>
-	private static SKRect MeasureCredit(string text, string? family, bool fromTheRight = false)
+	internal static SKRect MeasureCredit(string text, string? family, bool fromTheRight = false)
 	{
 		SKFont font = GetFont(family, CreditFontSize);
 		string[] lines = text.Split('\n');

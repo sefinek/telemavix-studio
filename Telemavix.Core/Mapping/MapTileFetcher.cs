@@ -25,7 +25,7 @@ public static class MapTileFetcher
 
 	private static HttpClient CreateHttpClient()
 	{
-		var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+		var client = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(10) };
 		client.DefaultRequestHeaders.UserAgent.ParseAdd(AppUpdates.UserAgent);
 		return client;
 	}
@@ -70,37 +70,52 @@ public static class MapTileFetcher
 			}
 		}
 
+		return await WithRetriesAsync(async () =>
+		{
+			(SKBitmap bitmap, byte[]? bytes, TimeSpan? lifetime) = await DownloadTileAsync(urlTemplate, zoom, x, y, store, ct);
+			if (!FollowsHeaders(urlTemplate)) lifetime = null;
+			if (lifetime == TimeSpan.Zero) bytes = null;
+
+			if (bytes is not null)
+			{
+				try
+				{
+					Directory.CreateDirectory(Path.GetDirectoryName(cachePath)!);
+					MapTileCache.NoteServer(serverFolder, urlTemplate);
+					await AtomicFile.WriteAllBytesAsync(cachePath, bytes, ct);
+					ShortenLife(cachePath, cacheMaxAge, lifetime, DateTime.UtcNow);
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					// The tile itself is fine - a failed cache write only means it's fetched again next time.
+					AppLogger.Warn(ex, string.Format(CoreStrings.Map_CacheTileFailed, $"z={zoom} x={x} y={y}"));
+				}
+				catch
+				{
+					bitmap.Dispose();
+					throw;
+				}
+			}
+
+			retrieved?.Invoke(DateTime.UtcNow);
+			return bitmap;
+		}, zoom, x, y, ct);
+	}
+
+	/// <summary>One file through the downloads every map shares, with their cooldowns and refusals.</summary>
+	internal static Task<byte[]> DownloadAsync(string url, CancellationToken ct)
+	{
+		return Downloads.GetBytesAsync(url, ct);
+	}
+
+	/// <summary>Null after MaxFetchAttempts failures, or at once for one a second try can't change. The coordinates are for the log.</summary>
+	internal static async Task<T?> WithRetriesAsync<T>(Func<Task<T>> fetch, int zoom, int x, int y, CancellationToken ct) where T : class
+	{
 		for (int attempt = 1; attempt <= MaxFetchAttempts; attempt++)
 		{
 			try
 			{
-				(SKBitmap bitmap, byte[]? bytes, TimeSpan? lifetime) = await DownloadTileAsync(urlTemplate, zoom, x, y, store, ct);
-				if (!FollowsHeaders(urlTemplate)) lifetime = null;
-				if (lifetime == TimeSpan.Zero) bytes = null;
-
-				if (bytes is not null)
-				{
-					try
-					{
-						Directory.CreateDirectory(Path.GetDirectoryName(cachePath)!);
-						MapTileCache.NoteServer(serverFolder, urlTemplate);
-						await AtomicFile.WriteAllBytesAsync(cachePath, bytes, ct);
-						ShortenLife(cachePath, cacheMaxAge, lifetime, DateTime.UtcNow);
-					}
-					catch (Exception ex) when (ex is not OperationCanceledException)
-					{
-						// The tile itself is fine - a failed cache write only means it's fetched again next time.
-						AppLogger.Warn(ex, string.Format(CoreStrings.Map_CacheTileFailed, $"z={zoom} x={x} y={y}"));
-					}
-					catch
-					{
-						bitmap.Dispose();
-						throw;
-					}
-				}
-
-				retrieved?.Invoke(DateTime.UtcNow);
-				return bitmap;
+				return await fetch();
 			}
 			catch (Exception ex) when (!ct.IsCancellationRequested)
 			{

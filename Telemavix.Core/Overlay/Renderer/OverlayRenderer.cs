@@ -484,18 +484,17 @@ public sealed partial class OverlayRenderer : IDisposable
 	///     frame's time - and the results go onto the frame in layout order. Source-over is associative, so that's the same
 	///     picture as drawing them straight on, to a rounding. Without a shadow to blur, drawing them straight on is faster.
 	///     The map credit follows the maps on screen (MapCreditAt): a credit their terms require is drawn whatever its own
-	///     widget's timing and visibility say, and at the default spot when the layout has no such widget.
+	///     widget's timing and visibility say, and at the default spot when the layout has no such widget. The credits go
+	///     over every other widget and stay inside the frame (InsideFrame), so nothing in a layout can hide one.
 	/// </summary>
 	private void DrawWidgets(SKCanvas canvas, DerivedFrame frame)
 	{
 		double sampleTime = frame.Raw.SampleTimeSeconds;
 		MapCredit? credit = MapCreditAt(sampleTime);
 		_mapCreditText = credit?.Text;
-		_mapCreditLogo = credit?.Logo ?? false;
-		bool creditPlaced = false, creditShown = false;
+		_mapCreditLogo = false;
+		bool creditShown = false;
 		IEnumerable<OverlayElement> drawn = Layout;
-		if (credit is { Required: true } && !Layout.Any(e => e is MapAttributionElement { Id: not OverlayPreset.BackdropCreditId }))
-			drawn = drawn.Append(DefaultMapCredit);
 		if (ShowWatermark && !Layout.Any(e => e is WatermarkElement))
 			drawn = drawn.Append(DefaultWatermark);
 
@@ -523,28 +522,20 @@ public sealed partial class OverlayRenderer : IDisposable
 		{
 			foreach (OverlayElement element in drawn)
 			{
-				ElementState state;
-				if (element is MapAttributionElement { Id: OverlayPreset.BackdropCreditId }) continue;
+				if (element is MapAttributionElement || (element is WatermarkElement ? !ShowWatermark : !element.Visible)) continue;
 
-				if (element is MapAttributionElement)
-				{
-					// One credit line on screen, even with several credit widgets in the layout.
-					if (credit is not { } shown || creditPlaced) continue;
-					creditPlaced = true;
-					state = shown.Required ? ElementState.Shown
-						: element.Visible ? ElementAnimation.At(element, sampleTime, OutputDurationSeconds) : ElementState.Hidden;
-				}
-				else
-				{
-					if (element is WatermarkElement ? !ShowWatermark : !element.Visible) continue;
-					state = ElementAnimation.At(AsShown(element), sampleTime, OutputDurationSeconds);
-				}
+				ElementState state = ElementAnimation.At(AsShown(element), sampleTime, OutputDurationSeconds);
+				if (state.Progress > 0f) Emit(element, state);
+			}
 
-				if (state.Progress <= 0f) continue;
-
-				creditShown |= element is MapAttributionElement;
-				Emit(element is MapAttributionElement && credit is { } mapCredit
-					? WithMinimumCreditOpacity(element, mapCredit.MinimumOpacity) : element, state);
+			// One credit line on screen, even with several credit widgets in the layout.
+			if (credit is { } shown && (Layout.OfType<MapAttributionElement>().FirstOrDefault(e => e.Id != OverlayPreset.BackdropCreditId)
+				    ?? (shown.Required ? DefaultMapCredit : null)) is { } creditElement)
+			{
+				ElementState state = shown.Required ? ElementState.Shown
+					: creditElement.Visible ? ElementAnimation.At(creditElement, sampleTime, OutputDurationSeconds) : ElementState.Hidden;
+				creditShown = state.Progress > 0f;
+				if (creditShown) Emit(InsideFrame(WithMinimumCreditOpacity(creditElement, shown.MinimumOpacity)), state);
 			}
 
 			// The map under the picture itself, when it isn't the one a widget's credit on screen already says.
@@ -552,10 +543,11 @@ public sealed partial class OverlayRenderer : IDisposable
 			{
 				_mapCreditText = backdropText;
 				_mapCreditLogo = BackdropNeedsLogo();
-				Emit(WithMinimumCreditOpacity(backdropElement, MapSources.MinimumCreditOpacity(Backdrop!.ProviderId)), ElementState.Shown);
+				Emit(InsideFrame(WithMinimumCreditOpacity(backdropElement, MapSources.MinimumCreditOpacity(Backdrop!.ProviderId))), ElementState.Shown);
 			}
 
 			Composite(canvas, widgets);
+			foreach (MapWidgetElement map in Layout.OfType<MapWidgetElement>()) DrawMapLogo(canvas, map, sampleTime);
 		}
 		finally
 		{
@@ -564,9 +556,67 @@ public sealed partial class OverlayRenderer : IDisposable
 		}
 	}
 
-	private static OverlayElement WithMinimumCreditOpacity(OverlayElement credit, float minimumOpacity)
+	/// <summary>
+	///     MapTiler's logo in the bottom right corner of a Map widget's square, which its disc leaves free - over every widget, inside the
+	///     frame and moving with the map, but never faded by the widget's own opacity: the provider's terms ask for it to be seen.
+	/// </summary>
+	private void DrawMapLogo(SKCanvas canvas, MapWidgetElement map, double seconds)
+	{
+		if (!map.Visible || !NeedsMapTilerLogo(map.MapProviderId)) return;
+		ElementState state = ElementAnimation.At(map, seconds, OutputDurationSeconds);
+		if (state.Progress <= 0f) return;
+
+		(float x, float y) = OverlayElementBounds.ToPixels(map.X, map.Y, _width, _height);
+		float corner = OverlayElementBounds.MapRadius * _scale * map.Scale;
+		float height = OverlayElementBounds.MapLogoHeight * _scale * Math.Max(map.Scale, OverlayElementBounds.MinMapCreditScale);
+		float width = MapTilerLogo.WidthFor(height);
+		SKRect logo = OverlayElementBounds.FitIntoFrame(SKRect.Create(x + corner - width, y + corner - height, width, height), _width, _height);
+		(float slideX, float slideY) = SlideOffset(state);
+
+		int saveCount = canvas.Save();
+		canvas.Translate(slideX, slideY);
+		if (state.Progress < 1f) canvas.SaveLayer(logo, AlphaPaint(state.Progress));
+		MapTilerLogo.Draw(canvas, logo.Left, logo.Top, logo.Height);
+		canvas.RestoreToCount(saveCount);
+	}
+
+	private bool NeedsMapTilerLogo(string? providerId)
+	{
+		return MapSources.TermsOf(providerId) is { MapTilerLogo: true };
+	}
+
+	private static MapAttributionElement WithMinimumCreditOpacity(MapAttributionElement credit, float minimumOpacity)
 	{
 		return credit.Opacity < minimumOpacity ? credit with { Opacity = minimumOpacity } : credit;
+	}
+
+	/// <summary>The credit moved (and made smaller, when it is bigger than the frame) so all of it is in the picture - itself when it already is.</summary>
+	private MapAttributionElement InsideFrame(MapAttributionElement credit)
+	{
+		SKRect content = CreditBounds(credit);
+		float scale = _scale * credit.Scale;
+		(float x, float y) = OverlayElementBounds.ToPixels(credit.X, credit.Y, _width, _height);
+		var box = new SKRect(x + content.Left * scale, y + content.Top * scale, x + content.Right * scale, y + content.Bottom * scale);
+		SKRect inside = OverlayElementBounds.FitIntoFrame(box, _width, _height);
+		if (inside == box) return credit;
+
+		float shrink = inside.Width / box.Width;
+		(float referenceX, float referenceY) = OverlayElementBounds.ToReference(
+			inside.Left - content.Left * scale * shrink, inside.Top - content.Top * scale * shrink, _width, _height);
+		return credit with { X = referenceX, Y = referenceY, Scale = credit.Scale * shrink };
+	}
+
+	/// <summary>What DrawCredit draws for the credit shown now, around its anchor in reference pixels.</summary>
+	private SKRect CreditBounds(MapAttributionElement credit)
+	{
+		(string text, bool logo) = ShownMapCredit();
+		bool right = credit.TextAlign == TextAlign.Right;
+		SKRect lines = OverlayElementBounds.MeasureCredit(text, credit.FontFamily, right);
+		if (!logo) return lines;
+
+		SKRect logoBox = CreditLogoBox(TextFont(credit, OverlayElementBounds.CreditFontSize), text.Split('\n'), right, out float textShift);
+		lines.Offset(textShift, 0);
+		return SKRect.Union(lines, logoBox);
 	}
 
 	public const double TripProgressSpeedGateDefaultKmh = 2;
@@ -704,7 +754,7 @@ public sealed partial class OverlayRenderer : IDisposable
 	}
 
 	/// <summary>The credit line of the maps on screen and whether any of their terms require it (MapCreditRule.WhileMapVisible).</summary>
-	private readonly record struct MapCredit(string Text, bool Required, float MinimumOpacity, bool Logo);
+	private readonly record struct MapCredit(string Text, bool Required, float MinimumOpacity);
 
 	/// <summary>Where the watermark goes, and for how long, in a layout without a watermark widget - the default preset's.</summary>
 	private static readonly WatermarkElement DefaultWatermark =
@@ -732,18 +782,19 @@ public sealed partial class OverlayRenderer : IDisposable
 
 		float minimumOpacity = maps.Max(m => MapSources.MinimumCreditOpacity(m.MapProviderId));
 		bool required = maps.Any(m => MapSources.CreditRule(m.MapProviderId) == MapCreditRule.WhileMapVisible);
-		return new MapCredit(text, required, minimumOpacity, maps.Any(m => MapSources.TermsOf(m.MapProviderId) is { MapTilerLogo: true }));
+		return new MapCredit(text, required, minimumOpacity);
 	}
 
 	/// <summary>
 	///     The credit widget's text: the maps on screen while a frame is drawn, otherwise (measuring it for the editor) every
-	///     visible Map widget's, or a sample so the widget has a size without one.
+	///     visible Map widget's, or a sample so the widget has a size without one. Logo: beside the text for the backdrop's credit only,
+	///     a Map widget has it in its own corner (DrawMapLogo).
 	/// </summary>
 	private (string Text, bool Logo) ShownMapCredit()
 	{
 		if (_mapCreditText is { } text) return (text, _mapCreditLogo);
 		return CreditOf([.. Layout.OfType<MapWidgetElement>().Where(m => m.Visible)]) is { } credit
-			? (credit.Text, credit.Logo)
+			? (credit.Text, false)
 			: (OverlayElementBounds.SampleMapCredit, false);
 	}
 
@@ -890,7 +941,7 @@ public sealed partial class OverlayRenderer : IDisposable
 				break;
 			case MapAttributionElement mapCredit:
 				(string creditText, bool creditLogo) = ShownMapCredit();
-				DrawCredit(canvas, creditText, 0, 0, TextFont(mapCredit, OverlayElementBounds.CreditFontSize), TextColorOf(mapCredit),
+				DrawCredit(canvas, creditText, 0, 0, TextFont(mapCredit, OverlayElementBounds.CreditFontSize), TextColorOf(mapCredit).WithAlpha(byte.MaxValue),
 					1f, OutlineColorOf(mapCredit), mapCredit.OutlineWidth * 0.6f, mapCredit.TextAlign == TextAlign.Right ? SKTextAlign.Right : SKTextAlign.Left,
 					creditLogo);
 				break;
@@ -1041,6 +1092,16 @@ public sealed partial class OverlayRenderer : IDisposable
 		canvas.DrawText(text, x, y, align, font, _outlineFillPaint);
 	}
 
+	/// <summary>MapTiler's logo to the right of a credit's lines and centered on them, around the credit's anchor; `textShift` is how far lines ending on the anchor move to make room.</summary>
+	private static SKRect CreditLogoBox(SKFont font, string[] lines, bool fromTheRight, out float textShift)
+	{
+		float height = font.Size * 1.8f, width = MapTilerLogo.WidthFor(height), gap = font.Size * 0.6f;
+		textShift = fromTheRight ? -width - gap : 0;
+		float left = fromTheRight ? -width : lines.Max(line => font.MeasureText(line)) + gap;
+		float middle = (font.Metrics.Ascent - (lines.Length - 1) * font.Spacing + font.Metrics.Descent) / 2;
+		return SKRect.Create(left, middle - height / 2, width, height);
+	}
+
 	/// <summary>
 	///     A map credit split at its own line breaks, its last line on the baseline at (x, y) and the rest above it - a credit
 	///     of several lines grows away from the frame's edge it sits at, never past it.
@@ -1051,11 +1112,10 @@ public sealed partial class OverlayRenderer : IDisposable
 		string[] lines = text.Split('\n');
 		if (mapTilerLogo)
 		{
-			// Beside the lines, on the side the block grows to, and never faded with them: the provider's terms ask for it to be seen.
-			float height = font.Size * 1.8f, width = MapTilerLogo.WidthFor(height), gap = font.Size * 0.4f;
-			float left = align == SKTextAlign.Right ? x - lines.Max(line => font.MeasureText(line)) - gap - width : x;
-			MapTilerLogo.Draw(canvas, left, y + font.Metrics.Descent - height, height);
-			if (align == SKTextAlign.Left) x += width + gap;
+			// Never faded with the lines: the provider's terms ask for it to be seen.
+			SKRect logo = CreditLogoBox(font, lines, align == SKTextAlign.Right, out float textShift);
+			MapTilerLogo.Draw(canvas, x + logo.Left, y + logo.Top, logo.Height);
+			x += textShift;
 		}
 
 		for (int i = 0; i < lines.Length; i++)

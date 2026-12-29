@@ -21,6 +21,15 @@
 17. The speed gauge now shows "--" instead of 0 while the GPS signal is lost, or passes smoothly to the scooter's speed if you turn that on in the widget's settings.
 18. The alert widget now also reports when the scooter or thermometer loses its connection and when it reconnects. You can turn off either one in the widget's settings.
 19. Fixed a widget's settings staying open after the widget was deleted.
+20. The map credit is now always drawn on top of the other widgets, stays inside the picture, and its text can't be made transparent. In the map comparison window, it is now shown on the map itself. MapTiler's logo is no longer in front of the text, but in the bottom-right corner of the map.
+21. Custom map URLs on OpenStreetMap France's servers (CyclOSM, Humanitarian) are no longer used, because those servers aren't meant for downloading a route's map in advance.
+22. The connection check in the welcome guide no longer contacts Esri's servers.
+23. The export notice and render log now remind you to include `openstreetmap.org/copyright` in the video description or end credits when a map with OpenStreetMap data is a major part of the video.
+24. Shortened the list of maps: seven rarely useful Thunderforest styles are no longer offered. Presets that already use one keep it.
+25. Fixed some map names and notes being shown in the system's language instead of the one chosen in Settings.
+26. Added OpenFreeMap in a light and a dark style: free street maps of the whole world that need no key or account. The dark one is now the default map, so maps work right away. If you used the default satellite map, select it again in the map settings.
+27. Added MapTiler Topo (dark), and MapTiler Topo and Outdoor now use MapTiler's newer versions of these maps.
+28. Rebuilt the map step of the welcome guide: you can now pick any map from the full list, enter its API key, and see a large preview.
 
 ## 0.7.1
 

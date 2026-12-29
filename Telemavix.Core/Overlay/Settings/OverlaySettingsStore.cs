@@ -21,7 +21,7 @@ namespace Telemavix.Core.Overlay;
 ///     (one key per MapProvider.KeyGroup, filling a literal "{api_key}" in the URL) and the custom provider's
 ///     CustomMapUrlTemplate/CustomMapAttribution, and CustomMapCreditBriefly - the user's word that the custom server's
 ///     terms let its credit be shown only for a while (the built-in providers' rule is their own: MapTerms.Credit).
-///     Defaults to satellite imagery free of a key, since it reads better than a street map alongside the rest of the HUD.
+///     Defaults to a dark street map that needs no key.
 ///     RouteIntro* configures the optional fullscreen "whole route" card shown for the first
 ///     RouteIntroDurationSeconds of the render - on by default, same as MapWidget, even though it
 ///     also needs network access to fetch map tiles. RouteIntroStats picks which stats appear alongside the
@@ -47,8 +47,8 @@ public sealed record OverlaySettings(
 	string? CustomMapUrlTemplate = null,
 	string? CustomMapAttribution = null,
 	string? RouteIntroMapProvider = null,
-	// What a map with no provider of its own shows: null = satellite, "streets" (MapProviders.StreetsAutoId) as the
-	// first-run window's Map step chose.
+	// What a map with no provider of its own shows: null = MapProviders.DefaultId, else the map picked in the
+	// first-run window's Map step.
 	string? DefaultMapProvider = null,
 	bool CustomMapCreditBriefly = false,
 	bool ShowEsriMapLabels = true,

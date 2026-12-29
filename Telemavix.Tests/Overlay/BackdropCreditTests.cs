@@ -134,6 +134,34 @@ public sealed class BackdropCreditTests
 		Assert.AreEqual(logo, orange);
 	}
 
+	/// <summary>The logo is the map's, not the text's: in the bottom right corner of the widget's square, outside its disc, and in the frame with a map at its edge.</summary>
+	[TestMethod]
+	[DataRow(1000f, 1000f, 1f)]
+	[DataRow(3800f, 2100f, 1f)]
+	[DataRow(1000f, 1000f, 2f)]
+	public void AMapWidgetCarriesMapTilersLogoInItsOwnCorner(float x, float y, float scale)
+	{
+		List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
+		OverlayElement[] layout =
+		[
+			new MapAttributionElement { X = 12, Y = 2100 },
+			new MapWidgetElement { X = x, Y = y, Scale = scale, Opacity = 0.2f, MapProviderId = MapProviders.MapTilerSatelliteId }
+		];
+		using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false);
+		byte[] bgra = new byte[Width * Height * 4];
+		renderer.RenderInto(frames[0], bgra);
+
+		List<(int X, int Y)> orange = [];
+		for (int i = 0; i < bgra.Length; i += 4)
+			if (bgra[i + 3] == 255 && bgra[i + 2] > 240 && bgra[i + 1] is > 155 and < 185 && bgra[i] < 30) orange.Add((i / 4 % Width, i / 4 / Width));
+
+		float pixels = OverlayElementBounds.GetScale(Width, Height), radius = OverlayElementBounds.MapRadius * scale * pixels;
+		float right = Math.Min(Width, x * pixels + radius), bottom = Math.Min(Height, y * pixels + radius);
+		Assert.IsNotEmpty(orange);
+		Assert.IsTrue(orange.All(p => p.X < right && p.X > right - radius / 2 && p.Y < bottom && p.Y > bottom - radius / 4));
+		if (right < Width) Assert.IsTrue(orange.All(p => Math.Sqrt(Math.Pow(p.X - x * pixels, 2) + Math.Pow(p.Y - y * pixels, 2)) > radius), "outside the disc");
+	}
+
 	[TestMethod]
 	[DataRow(MapProviders.OpenTopoMapId, 0.05f, 255)]
 	[DataRow(MapProviders.EsriImageryId, null, 216)]
@@ -164,6 +192,77 @@ public sealed class BackdropCreditTests
 
 			int maxAlpha = bgra.Skip(Width * 600 * 4).Where((_, i) => i % 4 == 3).Max();
 			Assert.AreEqual(expectedAlpha, maxAlpha, backdrop ? "backdrop credit" : "map widget credit");
+		}
+	}
+
+	/// <summary>However far out of the frame, however big and however see-through a layout makes the credit, all of it is drawn - as if it had been placed at the edge.</summary>
+	[TestMethod]
+	[DataRow(false, MapProviders.EsriImageryId, -5000f, 9000f, 1f)]
+	[DataRow(false, MapProviders.MapTilerSatelliteId, 3830f, 5f, 1f)]
+	[DataRow(true, MapProviders.EsriImageryId, 3840f, 2160f, 1f)]
+	[DataRow(true, MapProviders.MapTilerSatelliteId, 10f, -300f, 2f)]
+	[DataRow(true, MapProviders.EsriImageryId, 1900f, 1000f, 40f)]
+	public void ACreditPlacedOutOfTheFrameIsDrawnInsideIt(bool right, string providerId, float x, float y, float scale)
+	{
+		var credit = new MapAttributionElement
+		{
+			X = x, Y = y, Scale = scale, ShadowEnabled = false, TextColor = "#00FFFFFF", OutlineColor = "#00000000",
+			TextAlign = right ? TextAlign.Right : TextAlign.Left, Id = OverlayPreset.BackdropCreditId
+		};
+
+		(int Width, int Height) placed = InkSize(credit), centered = InkSize(credit with { X = right ? 3000 : 900, Y = 1000, Scale = Math.Min(scale, 2f) });
+
+		Assert.IsGreaterThan(0, centered.Width);
+		if (scale <= 2f)
+		{
+			Assert.AreEqual(centered.Width, placed.Width, 2);
+			Assert.AreEqual(centered.Height, placed.Height, 2);
+		}
+		else
+		{
+			Assert.AreEqual((double)centered.Width / centered.Height, (double)placed.Width / placed.Height, 1.5, "only smaller, none of it cut off");
+		}
+
+		(int Width, int Height) InkSize(OverlayElement element)
+		{
+			List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
+			using var renderer = new OverlayRenderer(Width, Height, 0, [element], frames, showWatermark: false) { Backdrop = new BackdropMap(providerId, false) };
+			byte[] bgra = new byte[Width * Height * 4];
+			renderer.RenderInto(frames[0], bgra);
+
+			int left = Width, top = Height, end = -1, bottom = -1;
+			for (int row = 0; row < Height; row++)
+			for (int column = 0; column < Width; column++)
+			{
+				if (bgra[(row * Width + column) * 4 + 3] == 0) continue;
+				left = Math.Min(left, column);
+				end = Math.Max(end, column);
+				top = Math.Min(top, row);
+				bottom = row;
+			}
+
+			return (end - left + 1, bottom - top + 1);
+		}
+	}
+
+	/// <summary>A widget over the credit in the layout's order would hide it, so the credit is drawn after all of them.</summary>
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void NoWidgetCoversACredit(bool shadow)
+	{
+		var map = new MapWidgetElement { X = 1920, Y = 1080, Scale = 2, MapProviderId = MapProviders.MapTilerSatelliteId, ShadowEnabled = shadow };
+		var credit = new MapAttributionElement { X = 1700, Y = 1080, Scale = 2, ShadowEnabled = shadow };
+
+		CollectionAssert.AreEqual(Render(map, credit), Render(credit, map));
+
+		static byte[] Render(params OverlayElement[] layout)
+		{
+			List<DerivedFrame> frames = TelemetryProcessor.Process([new TelemetryFrame(0, 0, 50, 20, 100, null, 0, 0, 1)], null);
+			using var renderer = new OverlayRenderer(Width, Height, 0, layout, frames, showWatermark: false);
+			byte[] bgra = new byte[Width * Height * 4];
+			renderer.RenderInto(frames[0], bgra);
+			return bgra;
 		}
 	}
 

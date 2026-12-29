@@ -27,7 +27,7 @@ public sealed record AccessDecision(bool Blocked, NuGetVersion? MinVersion, stri
 /// </summary>
 public static class RemoteAccess
 {
-	private const string Endpoint = "https://api.sefinek.net/api/v2/telemavix/access";
+	public const string Endpoint = "https://api.sefinek.net/api/v2/telemavix/access";
 
 	// The public halves (SubjectPublicKeyInfo, base64) of the keys the API may sign with (TELEMAVIX_SIGNING_KEY there): the one in use,
 	// then a spare whose private half is kept offline. Rotating means putting the spare's private key on the server.

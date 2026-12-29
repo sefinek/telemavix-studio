@@ -193,8 +193,12 @@ public sealed class RouteMapMosaic : IDisposable
 			for (int ty = minTileY; ty <= maxTileY; ty++)
 				coordinates.Add((tx, ty));
 
-			var options = new ParallelOptions { MaxDegreeOfParallelism = MaxConcurrentFetches, CancellationToken = ct };
+			var openFreeMap = OpenFreeMap.For(urlTemplate, MapTileCache.Root, cacheMaxAge);
+			if (openFreeMap is not null) coordinates = OpenFreeMap.Ordered(coordinates, zoom);
+
+			var options = new ParallelOptions { MaxDegreeOfParallelism = openFreeMap is null ? MaxConcurrentFetches : OpenFreeMap.ParallelTiles, CancellationToken = ct };
 			await Parallel.ForEachAsync(coordinates, options, FetchAndDrawAsync);
+			openFreeMap?.DrawLabels(canvas, minTileX, minTileY);
 			imagery = await imageryTask;
 			streets = await streetsTask;
 			labelSources = [.. (await labelSourcesTask).SelectMany(names => names ?? []).Distinct()];
@@ -203,7 +207,7 @@ public sealed class RouteMapMosaic : IDisposable
 			{
 				(int tileX, int tileY) = coordinate;
 				// The labels come in parallel with the tile, not after it.
-				Task<SKBitmap?> tileTask = MapTileFetcher.FetchAsync(MapTileCache.Root, urlTemplate, zoom, tileX, tileY, cacheMaxAge, token, retrieved =>
+				Task<SKBitmap?> tileTask = openFreeMap?.DrawAsync(zoom, tileX, tileY, token) ?? MapTileFetcher.FetchAsync(MapTileCache.Root, urlTemplate, zoom, tileX, tileY, cacheMaxAge, token, retrieved =>
 				{
 					lock (drawLock)
 					{

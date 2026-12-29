@@ -299,7 +299,7 @@ public sealed partial class OverlayRenderer
 		if (MapSources.Attribution(RouteIntro.MapProviderId, true, data: _routeIntroMosaic?.DataCredit) is { } credit)
 		{
 			DrawCredit(canvas, credit, mapRect.Left + 24f, mapRect.Bottom - 24f, _smallFont, White,
-				mapTilerLogo: MapSources.TermsOf(RouteIntro.MapProviderId) is { MapTilerLogo: true });
+				mapTilerLogo: NeedsMapTilerLogo(RouteIntro.MapProviderId));
 		}
 	}
 

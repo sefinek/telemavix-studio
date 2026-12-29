@@ -26,8 +26,12 @@ internal sealed class MapComparisonWindow : Window
 	private const double StartLat = 54.18318143337505;
 	private const double StartLon = 15.599115397435279;
 
-	private sealed class Card(string id, Image image, TextBlock status)
+	// Clear of MapTiler's logo, which its picture carries in the bottom right corner.
+	private const double CreditRightMargin = 110;
+
+	private sealed class Card(string id, Image image, TextBlock status, Border credit)
 	{
+		public Border Credit { get; } = credit;
 		public string Id { get; } = id;
 		public Image Image { get; } = image;
 		public TextBlock Status { get; } = status;
@@ -103,12 +107,12 @@ internal sealed class MapComparisonWindow : Window
 		string[] satellite =
 		[
 			MapProviders.AutoSatelliteId,
-			.. MapProviders.BuiltIn.Where(p => MapSourcePicker.SatelliteIds.Contains(p.Id) && !MapSourcePicker.EsriDuplicates.Contains(p.Id)).Select(p => p.Id)
+			.. MapProviders.BuiltIn.Where(p => MapSourcePicker.SatelliteIds.Contains(p.Id) && !MapSourcePicker.NotOffered.Contains(p.Id)).Select(p => p.Id)
 		];
 		string[] streets =
 		[
 			MapProviders.StreetsAutoId,
-			.. MapProviders.BuiltIn.Where(p => !MapSourcePicker.SatelliteIds.Contains(p.Id) && !MapSourcePicker.EsriDuplicates.Contains(p.Id)).Select(p => p.Id)
+			.. MapProviders.BuiltIn.Where(p => !MapSourcePicker.SatelliteIds.Contains(p.Id) && !MapSourcePicker.NotOffered.Contains(p.Id)).Select(p => p.Id)
 		];
 		var sections = new StackPanel { Spacing = 10, Margin = new Thickness(24, 8, 12, 24) };
 		sections.SizeChanged += (_, e) => OnSectionsResized(e.NewSize.Width);
@@ -168,7 +172,17 @@ internal sealed class MapComparisonWindow : Window
 			Classes = { "hint" }, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(16),
 			HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
 		};
-		_cards.Add(new Card(id, image, status));
+		// The providers' terms ask for the credit on their map wherever it is shown, a thumbnail included.
+		var credit = new Border
+		{
+			Background = Palette.Tint(Palette.SurfaceSunken, 0.75), Padding = new Thickness(6, 2), Margin = new Thickness(0, 0, CreditRightMargin, 0),
+			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, IsHitTestVisible = false, IsVisible = false,
+			Child = new TextBlock
+			{
+				Text = _sources.Attribution(id), Foreground = Palette.TextPrimary, FontSize = 11, TextWrapping = TextWrapping.Wrap
+			}
+		};
+		_cards.Add(new Card(id, image, status, credit));
 
 		(Geometry icon, IBrush color, string verdict) = terms.Video switch
 		{
@@ -184,15 +198,13 @@ internal sealed class MapComparisonWindow : Window
 		Grid.SetColumn(verdictText, 1);
 		verdictRow.Children.Add(verdictText);
 
-		var picture = new Panel { ClipToBounds = true, Children = { image, status } };
+		var picture = new Panel { ClipToBounds = true, Children = { image, status, credit } };
 		picture.SizeChanged += (_, e) =>
 		{
 			double height = e.NewSize.Width / 2;
 			if (double.IsNaN(picture.Height) || Math.Abs(picture.Height - height) > 0.5) picture.Height = height;
 		};
 		var body = new StackPanel { Spacing = 6, Children = { picture } };
-		// The providers' terms ask for the credit wherever their map is shown, a thumbnail included.
-		if (_sources.Attribution(id) is { } credit) body.Children.Add(new TextBlock { Text = credit, Classes = { "hint" }, FontSize = 11, TextWrapping = TextWrapping.Wrap });
 		body.Children.Add(new TextBlock { Text = _sources.NameOf(id), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
 		body.Children.Add(verdictRow);
 		var card = new Border
@@ -302,6 +314,7 @@ internal sealed class MapComparisonWindow : Window
 	private async Task LoadAsync(Card card, int zoom, CancellationToken ct)
 	{
 		card.Image.Source = null;
+		card.Credit.IsVisible = false;
 		card.Bitmap?.Dispose();
 		card.Bitmap = null;
 		if (_sources.MissesApiKey(card.Id))
@@ -343,6 +356,7 @@ internal sealed class MapComparisonWindow : Window
 
 		card.Bitmap = bitmap;
 		card.Image.Source = bitmap;
+		card.Credit.IsVisible = bitmap is not null && _sources.Attribution(card.Id) is not null;
 		card.Status.Text = bitmap is null ? Strings.Welcome_MapPreviewFailed : "";
 	}
 

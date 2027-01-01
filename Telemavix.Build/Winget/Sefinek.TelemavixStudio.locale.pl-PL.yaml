@@ -3,6 +3,7 @@
 PackageIdentifier: Sefinek.TelemavixStudio
 PackageVersion: __VERSION__
 PackageLocale: pl-PL
+PrivacyUrl: https://sefinek.net/pl/projects/telemavix/privacy-policy
 PackageUrl: https://sefinek.net/pl/projects/telemavix
 ShortDescription: Dodaje HUD z telemetrią do nagrań z kamer DJI Osmo i GoPro oraz z dronów DJI.
 Description: |-
